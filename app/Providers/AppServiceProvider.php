@@ -27,7 +27,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
 
-        View::composer(['components.site.header', 'components.site.footer'], SiteLayoutComposer::class);
+        View::composer(['components.site.header', 'components.site.menu', 'components.site.footer'], SiteLayoutComposer::class);
     }
 
     /**

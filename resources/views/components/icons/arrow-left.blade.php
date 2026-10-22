@@ -1,1 +1,1 @@
-<svg {{ $attributes }} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
+<svg {{ $attributes }} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" fill="none" stroke-width="2" aria-hidden="true"><path d="M11.5856 6.01707L3.7485 13.8542L11.5856 21.6913M3.7485 13.8542H23.96" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></svg>

@@ -20,6 +20,12 @@ export default defineConfig({
                     optimizedFallbacks: false,
                     preload: false,
                 }),
+                google('Fragment Mono', {
+                    weights: [400],
+                    subsets: ['latin', 'latin-ext'],
+                    optimizedFallbacks: false,
+                    preload: false,
+                }),
             ],
         }),
         tailwindcss(),

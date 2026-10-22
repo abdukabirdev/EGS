@@ -35,7 +35,7 @@ class ManageSiteContent extends Page
      *
      * @var list<string>
      */
-    public const array GROUPS = ['hero', 'about', 'services', 'advantages', 'news', 'quote', 'footer', 'contacts'];
+    public const array GROUPS = ['hero', 'about', 'services', 'advantages', 'news', 'quote', 'footer', 'company', 'contacts'];
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
@@ -147,6 +147,16 @@ class ManageSiteContent extends Page
                                         ->rows(3),
                                 ], 'footer'),
                             ]),
+                        Tab::make('Меню')
+                            ->schema([
+                                TranslatableTabs::make(fn (string $locale, bool $isRequired): array => [
+                                    TextInput::make("company.tagline.{$locale}")
+                                        ->label('Чем занимается компания')
+                                        ->placeholder('International logistics & freight forwarding'),
+                                    TextInput::make("company.address.{$locale}")
+                                        ->label('Адрес головного офиса'),
+                                ], 'company'),
+                            ]),
                         Tab::make('Контакты')
                             ->schema([
                                 Section::make()
@@ -158,6 +168,18 @@ class ManageSiteContent extends Page
                                         TextInput::make('contacts.phone')
                                             ->label('Телефон')
                                             ->tel(),
+                                        TextInput::make('contacts.office_phone')
+                                            ->label('Телефон головного офиса (меню)')
+                                            ->tel(),
+                                        TextInput::make('contacts.sales_email')
+                                            ->label('Email для бизнеса (меню)')
+                                            ->email(),
+                                        TextInput::make('contacts.careers_email')
+                                            ->label('Email для соискателей (меню)')
+                                            ->email(),
+                                        TextInput::make('contacts.account_url')
+                                            ->label('Ссылка на личный кабинет (меню)')
+                                            ->url(),
                                         TextInput::make('contacts.linkedin')
                                             ->label('LinkedIn')
                                             ->url(),
@@ -166,6 +188,12 @@ class ManageSiteContent extends Page
                                             ->url(),
                                         TextInput::make('contacts.facebook')
                                             ->label('Facebook')
+                                            ->url(),
+                                        TextInput::make('contacts.instagram')
+                                            ->label('Instagram')
+                                            ->url(),
+                                        TextInput::make('contacts.telegram')
+                                            ->label('Telegram')
                                             ->url(),
                                     ]),
                             ]),

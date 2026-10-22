@@ -3,34 +3,37 @@
         src="{{ asset('images/footer-earth.jpg') }}"
         alt=""
         loading="lazy"
-        class="absolute inset-0 -z-10 size-full object-cover object-[70%_top]"
+        class="absolute inset-0 -z-20 size-full object-cover object-center lg:object-top"
     >
+    <div class="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.3),transparent_82.692%)]"></div>
 
-    <div class="container-page flex flex-col gap-16 pt-16 pb-8 md:pt-20 md:pb-10">
-        <div class="flex flex-col justify-between gap-12 lg:flex-row">
-            <div class="max-w-md">
-                <h2 class="max-w-xs text-3xl leading-tight md:text-[2rem]">{{ $footerContent['heading'] ?? '' }}</h2>
-                @if (filled($footerContent['text'] ?? null))
-                    <p class="mt-4 text-lg leading-snug md:text-xl">{{ $footerContent['text'] }}</p>
-                @endif
-                <x-site.quote-button class="mt-8 bg-white px-8 py-4 text-base text-ink hover:bg-white/85">
+    <div class="container-page flex flex-col gap-16 pt-8 pb-8 md:pt-16 lg:gap-64">
+        <div class="flex flex-col gap-12 lg:h-[280px] lg:flex-row lg:justify-between lg:gap-0">
+            <div class="flex flex-col items-start gap-6 lg:w-[612px]">
+                <div class="flex flex-col gap-3 lg:w-[411px]">
+                    <h2 class="text-[32px] leading-[1.2] font-medium tracking-[-0.03em] md:max-w-[589px] md:text-5xl md:leading-[1.4] md:tracking-[-0.04em] lg:text-[32px] lg:leading-[1.2] lg:font-normal lg:tracking-[-0.02em]">{{ $footerContent['heading'] ?? '' }}</h2>
+                    @if (filled($footerContent['text'] ?? null))
+                        <p class="max-w-[317px] text-base leading-[1.4] tracking-[-0.02em] md:max-w-[601px] md:text-2xl lg:text-xl lg:leading-[1.3]">{{ $footerContent['text'] }}</p>
+                    @endif
+                </div>
+                <x-site.quote-button class="rounded-xl bg-white p-4 text-base leading-[1.4] font-medium text-ink hover:bg-white/85 md:px-6 lg:px-8">
                     {{ __('Request a Quote') }}
                 </x-site.quote-button>
             </div>
 
-            <div class="flex gap-16 text-lg md:gap-32 md:text-xl">
-                <nav aria-label="{{ __('Footer navigation') }}">
+            <div class="flex text-2xl leading-[1.4] tracking-[-0.04em] max-md:hidden md:gap-16 lg:justify-end lg:gap-32 lg:text-xl lg:leading-[1.2]">
+                <nav class="flex flex-col gap-6 max-lg:flex-1 lg:gap-8" aria-label="{{ __('Footer navigation') }}">
                     <p>{{ __('Navigation') }}</p>
-                    <ul class="mt-6 flex flex-col gap-3 md:mt-8 md:gap-4">
+                    <ul class="flex flex-col gap-3 lg:gap-4">
                         @foreach ($navigation as $item)
                             <li><a href="{{ $item['url'] }}" class="transition hover:text-white/70">{{ $item['label'] }}</a></li>
                         @endforeach
                     </ul>
                 </nav>
 
-                <div>
+                <div class="flex flex-col gap-6 max-lg:flex-1 lg:gap-8">
                     <p>{{ __('Links') }}</p>
-                    <ul class="mt-6 flex flex-col gap-3 md:mt-8 md:gap-4">
+                    <ul class="flex flex-col gap-3 lg:gap-4">
                         @foreach (['linkedin' => 'LinkedIn', 'twitter' => 'Twitter', 'facebook' => 'Facebook'] as $network => $label)
                             @if (filled($contacts[$network] ?? null))
                                 <li><a href="{{ $contacts[$network] }}" target="_blank" rel="noopener" class="transition hover:text-white/70">{{ $label }}</a></li>
@@ -41,24 +44,26 @@
             </div>
         </div>
 
-        <div class="mt-8 flex flex-col justify-between gap-10 md:mt-40 md:flex-row md:items-end">
-            <x-icons.logo class="h-16 w-auto self-start md:h-[100px]" />
+        <div class="flex flex-col gap-8 md:gap-11">
+            <div class="flex flex-col-reverse gap-8 md:flex-row md:items-center md:justify-between">
+                <x-icons.logo class="h-auto w-full md:w-[220px] lg:w-[266px]" />
 
-            <div class="flex flex-col gap-2 text-2xl md:text-[2rem] md:leading-tight">
-                @if (filled($contacts['email'] ?? null))
-                    <a href="mailto:{{ $contacts['email'] }}" class="transition hover:text-white/70">{{ $contacts['email'] }}</a>
-                @endif
-                @if (filled($contacts['phone'] ?? null))
-                    <a href="tel:{{ preg_replace('/[^\d+]/', '', $contacts['phone']) }}" class="transition hover:text-white/70">{{ $contacts['phone'] }}</a>
-                @endif
+                <div class="flex justify-between text-base leading-[1.4] tracking-[-0.04em] md:flex-col md:gap-3 md:text-right md:text-2xl lg:text-left lg:text-[32px] lg:leading-[1.3]">
+                    @if (filled($contacts['email'] ?? null))
+                        <a href="mailto:{{ $contacts['email'] }}" class="transition hover:text-white/70">{{ $contacts['email'] }}</a>
+                    @endif
+                    @if (filled($contacts['phone'] ?? null))
+                        <a href="tel:{{ preg_replace('/[^\d+]/', '', $contacts['phone']) }}" class="transition hover:text-white/70">{{ $contacts['phone'] }}</a>
+                    @endif
+                </div>
             </div>
-        </div>
 
-        <div class="flex flex-col justify-between gap-4 border-t border-white/25 pt-8 text-sm md:flex-row md:text-base">
-            <p>© {{ now()->year }} EGS Group, Inc. {{ __('All rights reserved.') }}</p>
-            <div class="flex gap-8 md:gap-32">
-                <a href="#" class="transition hover:text-white/70">{{ __('Terms of use') }}</a>
-                <a href="#" class="transition hover:text-white/70">{{ __('Privacy Policy') }}</a>
+            <div class="flex flex-col gap-2 border-t border-white/30 pt-8 text-base leading-[1.4] tracking-[-0.04em] md:flex-row md:items-end md:justify-between md:pt-11 lg:leading-[1.2]">
+                <p class="text-center md:text-left">© {{ now()->year }} EGS Group, Inc. {{ __('All rights reserved.') }}</p>
+                <div class="flex justify-between md:gap-6 lg:gap-32">
+                    <a href="#" class="transition hover:text-white/70">{{ __('Terms of use') }}</a>
+                    <a href="#" class="transition hover:text-white/70">{{ __('Privacy Policy') }}</a>
+                </div>
             </div>
         </div>
     </div>

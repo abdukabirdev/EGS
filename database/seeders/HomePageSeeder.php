@@ -125,12 +125,30 @@ class HomePageSeeder extends Seeder
                     'uz' => 'Yukingiz uchun ishonchli logistika yechimini oling. Uni qayerga yetkazish kerakligini ayting — qolganini oʻzimiz hal qilamiz.',
                 ],
             ],
+            'company' => [
+                'tagline' => [
+                    'en' => 'International logistics & freight forwarding',
+                    'ru' => 'Международная логистика и экспедирование грузов',
+                    'uz' => 'Xalqaro logistika va yuk ekspeditorligi',
+                ],
+                'address' => [
+                    'en' => 'Head office — Uzbekistan, Tashkent, Alisher Navoi 21-house',
+                    'ru' => 'Головной офис — Узбекистан, Ташкент, ул. Алишера Навои, 21',
+                    'uz' => 'Bosh ofis — Oʻzbekiston, Toshkent, Alisher Navoiy koʻchasi, 21-uy',
+                ],
+            ],
             'contacts' => [
                 'email' => 'hello@egsgroup.com',
                 'phone' => '+45 121 231 289',
+                'office_phone' => '+998 00 000 00 00',
+                'sales_email' => 'sales@egsgroup.example',
+                'careers_email' => 'hr@egsgroup.example',
+                'account_url' => null,
                 'linkedin' => 'https://www.linkedin.com/',
                 'twitter' => 'https://x.com/',
                 'facebook' => 'https://www.facebook.com/',
+                'instagram' => 'https://www.instagram.com/',
+                'telegram' => 'https://t.me/',
             ],
         ];
 

@@ -1,10 +1,10 @@
 @props(['dark' => false])
 
 <p {{ $attributes->class([
-    'flex items-center gap-3 font-mono text-xs uppercase tracking-[0.08em]',
+    'flex items-center gap-2 font-mono text-xs leading-[1.4] uppercase lg:leading-none',
     'text-white' => $dark,
     'text-muted' => ! $dark,
 ]) }}>
-    <x-icons.plus class="size-3 shrink-0" />
+    <x-icons.plus class="size-4 shrink-0" />
     <span>{{ $slot }}</span>
 </p>
