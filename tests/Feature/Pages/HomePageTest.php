@@ -26,6 +26,30 @@ test('renders the content managed in the admin panel', function () {
         ->assertSeeText('Why Central Asia is becoming a key logistics corridor');
 });
 
+test('shows the company details and contacts in the menu', function () {
+    Setting::factory()->create(['key' => 'company', 'value' => [
+        'tagline' => ['en' => 'International logistics & freight forwarding'],
+        'address' => ['en' => 'Head office — Uzbekistan, Tashkent'],
+    ]]);
+    Setting::factory()->create(['key' => 'contacts', 'value' => [
+        'office_phone' => '+998 71 200 00 00',
+        'sales_email' => 'sales@egsgroup.com',
+        'careers_email' => 'hr@egsgroup.com',
+        'account_url' => 'https://my.egsgroup.com',
+        'telegram' => 'https://t.me/egsgroup',
+    ]]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSeeText('International logistics & freight forwarding')
+        ->assertSeeText('Head office — Uzbekistan, Tashkent')
+        ->assertSee('tel:+998712000000', false)
+        ->assertSee('mailto:sales@egsgroup.com', false)
+        ->assertSee('mailto:hr@egsgroup.com', false)
+        ->assertSee('href="https://my.egsgroup.com"', false)
+        ->assertSee('href="https://t.me/egsgroup"', false);
+});
+
 test('does not render content hidden in the admin panel', function () {
     Statistic::factory()->inactive()->create(['label' => ['en' => 'Hidden statistic']]);
     Solution::factory()->inactive()->create(['title' => ['en' => 'Hidden solution']]);
