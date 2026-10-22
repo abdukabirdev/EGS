@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Models;
+
+use App\Support\Translation;
+use Database\Factories\SettingFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+
+/**
+ * A group of site-wide content values (e.g. the hero block or contact details), edited on the admin "Site content" page.
+ *
+ * @property int $id
+ * @property string $key
+ * @property array<string, mixed>|null $value
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
+#[Fillable(['key', 'value'])]
+class Setting extends Model
+{
+    /** @use HasFactory<SettingFactory> */
+    use HasFactory;
+
+    public const string CACHE_KEY = 'settings';
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'value' => 'array',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => Cache::forget(self::CACHE_KEY));
+        static::deleted(fn () => Cache::forget(self::CACHE_KEY));
+    }
+
+    /**
+     * Get every settings group keyed by its key.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function groups(): array
+    {
+        return Cache::rememberForever(
+            self::CACHE_KEY,
+            fn (): array => static::query()->pluck('value', 'key')->map(fn ($value) => (array) $value)->all(),
+        );
+    }
+
+    /**
+     * Get a single settings group, e.g. `Setting::group('hero')`.
+     *
+     * @return array<string, mixed>
+     */
+    public static function group(string $key): array
+    {
+        return static::groups()[$key] ?? [];
+    }
+
+    /**
+     * Get a settings group with its translatable values resolved to the current website language.
+     *
+     * @return array<string, mixed>
+     */
+    public static function localizedGroup(string $key): array
+    {
+        return Translation::resolveAll(static::group($key));
+    }
+}
