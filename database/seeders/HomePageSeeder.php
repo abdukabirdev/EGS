@@ -18,6 +18,10 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * Fills the home page with the content from the approved design (EN) and its RU / UZ translations.
+ *
+ * Safe to run again: settings only receive the keys they are missing, and each list
+ * (statistics, solutions, ...) is seeded only while its table is still empty,
+ * so content edited in the admin panel is never overwritten or duplicated.
  */
 class HomePageSeeder extends Seeder
 {
@@ -27,12 +31,21 @@ class HomePageSeeder extends Seeder
     public function run(): void
     {
         $this->seedSettings();
-        $this->seedStatistics();
-        $this->seedSolutions();
-        $this->seedBrands();
-        $this->seedAdvantages();
-        $this->seedTestimonials();
-        $this->seedPosts();
+
+        $lists = [
+            Statistic::class => $this->seedStatistics(...),
+            Solution::class => $this->seedSolutions(...),
+            Brand::class => $this->seedBrands(...),
+            Advantage::class => $this->seedAdvantages(...),
+            Testimonial::class => $this->seedTestimonials(...),
+            Post::class => $this->seedPosts(...),
+        ];
+
+        foreach ($lists as $model => $seed) {
+            if (! $model::query()->exists()) {
+                $seed();
+            }
+        }
     }
 
     protected function seedSettings(): void
@@ -152,8 +165,11 @@ class HomePageSeeder extends Seeder
             ],
         ];
 
-        foreach ($groups as $key => $value) {
-            Setting::query()->updateOrCreate(['key' => $key], ['value' => $value]);
+        foreach ($groups as $key => $defaults) {
+            $setting = Setting::query()->firstOrNew(['key' => $key]);
+
+            $setting->value = array_replace_recursive($defaults, $setting->value ?? []);
+            $setting->save();
         }
 
         Cache::forget(Setting::CACHE_KEY);
