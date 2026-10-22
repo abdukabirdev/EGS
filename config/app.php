@@ -86,6 +86,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Supported Locales
+    |--------------------------------------------------------------------------
+    |
+    | The languages the public website is available in. The keys are locale
+    | codes and the values are the native names shown in the switcher.
+    |
+    */
+
+    'supported_locales' => [
+        'en' => 'English',
+        'ru' => 'Русский',
+        'uz' => 'O‘zbekcha',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Encryption Key
     |--------------------------------------------------------------------------
     |
