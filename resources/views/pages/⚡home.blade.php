@@ -113,11 +113,13 @@ new class extends Component
     $services = $this->content['services'];
     $quote = $this->content['quote'];
     $publicUrl = fn (?string $path): ?string => filled($path) ? Storage::disk('public')->url($path) : null;
+    $video = $publicUrl($hero['video'] ?? null);
+    $darkWords = Str::of($about['heading'] ?? '')->squish()->explode(' ')->filter()->values();
+    $aboutWords = $darkWords->merge(Str::of($about['heading_muted'] ?? '')->squish()->explode(' ')->filter());
 @endphp
 
 <div>
     {{-- Hero: the video autoplays muted (browsers block sound until a tap), so a tap anywhere outside the links and buttons toggles its sound. --}}
-    @php($video = $publicUrl($hero['video'] ?? null))
     <section
         @if ($video)
             x-data="{
@@ -192,10 +194,28 @@ new class extends Component
         <div class="flex flex-col gap-8 md:gap-12 lg:gap-24">
             <div class="flex flex-col gap-4 md:gap-6">
                 <x-site.section-label>{{ __('About us') }}</x-site.section-label>
-                <h2 class="text-4xl leading-[1.12] font-medium tracking-[-0.04em] md:text-6xl lg:text-[64px] lg:leading-[1.2]">
-                    <span class="text-ink">{{ $about['heading'] ?? '' }}</span>
-                    <span class="text-muted">{{ $about['heading_muted'] ?? '' }}</span>
-                </h2>
+                {{-- Words fill from grey to dark while the heading scrolls through the viewport; before that (and with reduced motion) it shows the two-tone design. --}}
+                <h2
+                    x-data="{
+                        lit: {{ $darkWords->count() }},
+                        update() {
+                            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                                return;
+                            }
+
+                            const { top, height } = $el.getBoundingClientRect();
+                            const start = window.innerHeight * 0.9;
+                            const end = window.innerHeight * 0.4;
+                            const progress = Math.min(Math.max((start - top) / (start - end + height), 0), 1);
+
+                            this.lit = Math.round(progress * {{ $aboutWords->count() }});
+                        },
+                    }"
+                    x-init="update()"
+                    x-on:scroll.window.passive="update()"
+                    x-on:resize.window="update()"
+                    class="text-4xl leading-[1.12] font-medium tracking-[-0.04em] text-muted md:text-6xl lg:text-[64px] lg:leading-[1.2]"
+                >@foreach ($aboutWords as $index => $word)<span x-bind:class="{ 'text-ink': {{ $index }} < lit }" @class(['transition-colors duration-300', 'text-ink' => $index < $darkWords->count()])>{{ $word }}</span>{{ $loop->last ? '' : ' ' }}@endforeach</h2>
             </div>
 
             <div class="flex flex-col gap-8 lg:flex-row lg:gap-20">

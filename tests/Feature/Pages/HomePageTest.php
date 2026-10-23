@@ -39,6 +39,21 @@ test('plays the hero background video uploaded in the admin panel', function () 
         ->assertSee('Turn sound on');
 });
 
+test('splits the about heading into words that fill with colour on scroll', function () {
+    Setting::factory()->create(['key' => 'about', 'value' => [
+        'heading' => ['en' => 'EGS connects businesses.'],
+        'heading_muted' => ['en' => 'We make logistics simple.'],
+    ]]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSeeText('EGS connects businesses. We make logistics simple.')
+        ->assertSee('lit: 3,', false)
+        ->assertSee('Math.round(progress * 7)', false)
+        ->assertSee('<span x-bind:class="{ \'text-ink\': 2 < lit }" class="transition-colors duration-300 text-ink">businesses.</span>', false)
+        ->assertSee('<span x-bind:class="{ \'text-ink\': 3 < lit }" class="transition-colors duration-300">We</span>', false);
+});
+
 test('shows the company details and contacts in the menu', function () {
     Setting::factory()->create(['key' => 'company', 'value' => [
         'tagline' => ['en' => 'International logistics & freight forwarding'],
