@@ -26,6 +26,19 @@ test('renders the content managed in the admin panel', function () {
         ->assertSeeText('Why Central Asia is becoming a key logistics corridor');
 });
 
+test('plays the hero background video uploaded in the admin panel', function () {
+    $this->get(route('home'))->assertDontSee('<video', false);
+
+    Setting::factory()->create(['key' => 'hero', 'value' => ['title' => ['en' => 'Hero'], 'video' => 'site/hero.mp4']]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('<video', false)
+        ->assertSee('site/hero.mp4', false)
+        ->assertSee('toggleSound()', false)
+        ->assertSee('Turn sound on');
+});
+
 test('shows the company details and contacts in the menu', function () {
     Setting::factory()->create(['key' => 'company', 'value' => [
         'tagline' => ['en' => 'International logistics & freight forwarding'],

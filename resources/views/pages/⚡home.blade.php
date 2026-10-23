@@ -116,14 +116,41 @@ new class extends Component
 @endphp
 
 <div>
-    {{-- Hero --}}
-    <section class="relative isolate h-[700px] overflow-hidden bg-black text-white md:h-[850px] lg:h-svh lg:min-h-[760px]">
+    {{-- Hero: the video autoplays muted (browsers block sound until a tap), so a tap anywhere outside the links and buttons toggles its sound. --}}
+    @php($video = $publicUrl($hero['video'] ?? null))
+    <section
+        @if ($video)
+            x-data="{
+                muted: true,
+                toggleSound() {
+                    $refs.video.muted = ! $refs.video.muted;
+                    this.muted = $refs.video.muted;
+                    $refs.video.play();
+                },
+            }"
+            x-on:click="if (! $event.target.closest('a, button')) toggleSound()"
+        @endif
+        class="relative isolate h-[700px] overflow-hidden bg-black text-white md:h-[850px] lg:h-svh lg:min-h-[760px]"
+    >
         <img
             src="{{ $publicUrl($hero['image'] ?? null) ?? asset('images/hero-earth.jpg') }}"
             alt=""
             fetchpriority="high"
             class="absolute inset-0 -z-10 size-full object-cover object-[35%_center]"
         >
+        @if ($video)
+            <video
+                x-ref="video"
+                src="{{ $video }}"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="auto"
+                aria-hidden="true"
+                class="absolute inset-0 -z-10 size-full object-cover object-[35%_center] motion-reduce:hidden"
+            ></video>
+        @endif
 
         <div class="container-page h-full">
             <div class="relative h-full">
@@ -142,6 +169,20 @@ new class extends Component
 
                 <x-icons.wordmark class="absolute bottom-10 left-0 h-auto w-full lg:bottom-16 lg:w-[75.4%]" />
                 <p class="sr-only">EGS Group</p>
+
+                @if ($video)
+                    <button
+                        type="button"
+                        x-on:click="toggleSound()"
+                        x-bind:aria-label="muted ? @js(__('Turn sound on')) : @js(__('Turn sound off'))"
+                        x-bind:aria-pressed="(! muted).toString()"
+                        aria-label="{{ __('Turn sound on') }}"
+                        class="absolute right-0 bottom-1 flex size-8 cursor-pointer items-center justify-center rounded-full bg-white/15 backdrop-blur transition hover:bg-white/30 motion-reduce:hidden lg:bottom-16 lg:size-11"
+                    >
+                        <x-icons.sound-off x-show="muted" class="size-5 lg:size-6" />
+                        <x-icons.sound-on x-show="! muted" x-cloak class="size-5 lg:size-6" />
+                    </button>
+                @endif
             </div>
         </div>
     </section>

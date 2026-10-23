@@ -78,7 +78,14 @@ class ManageSiteContent extends Page
                                         ->rows(3),
                                 ], 'hero'),
                                 $this->imageUpload('hero.image', 'Фоновое изображение')
-                                    ->helperText('Если не загружено — используется изображение Земли из макета.'),
+                                    ->helperText('Если не загружено — используется изображение Земли из макета. Пока грузится видео, показывается это изображение.'),
+                                FileUpload::make('hero.video')
+                                    ->label('Фоновое видео')
+                                    ->helperText('MP4 или WebM до 20 МБ, зациклено. Запускается без звука, звук включается касанием экрана или кнопкой. На телефонах с режимом «уменьшить движение» показывается изображение.')
+                                    ->acceptedFileTypes(['video/mp4', 'video/webm'])
+                                    ->disk('public')
+                                    ->directory('site')
+                                    ->maxSize(20480),
                             ]),
                         Tab::make('О компании')
                             ->schema([

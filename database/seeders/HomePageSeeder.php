@@ -63,6 +63,7 @@ class HomePageSeeder extends Seeder
                     'uz' => 'Masofa, bojxona, oʻzgaruvchan yoʻnalishlar — logistika hech qachon oddiy emas. Biz 15 yildan beri uni oddiy koʻrinishga keltirib kelmoqdamiz.',
                 ],
                 'image' => null,
+                'video' => $this->storeImage('hero.mp4', 'site'),
             ],
             'about' => [
                 'heading' => [
