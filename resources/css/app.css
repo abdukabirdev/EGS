@@ -34,7 +34,8 @@
 }
 
 @layer base {
-    html {
+    /* Smooth only for in-page jumps (a clicked link has focus), so the browser restores the scroll position on reload instantly. */
+    html:focus-within {
         scroll-behavior: smooth;
     }
 
