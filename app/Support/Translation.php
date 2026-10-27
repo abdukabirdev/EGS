@@ -27,15 +27,31 @@ class Translation
 
     /**
      * Resolve every translatable value of a settings group, leaving plain values (paths, emails) untouched.
+     * Lists of items (e.g. the steps of a block, edited with a repeater) are resolved item by item.
      *
-     * @param  array<string, mixed>  $values
-     * @return array<string, mixed>
+     * @param  array<array-key, mixed>  $values
+     * @return array<array-key, mixed>
      */
     public static function resolveAll(array $values, ?string $locale = null): array
     {
         return collect($values)
-            ->map(fn (mixed $value): mixed => static::isTranslationMap($value) ? static::pick($value, $locale) : $value)
+            ->map(fn (mixed $value): mixed => match (true) {
+                static::isTranslationMap($value) => static::pick($value, $locale),
+                static::isItemList($value) => array_map(fn (array $item): array => static::resolveAll($item, $locale), $value),
+                default => $value,
+            })
             ->all();
+    }
+
+    /**
+     * Whether the value is a list of items with fields of their own, e.g. `[['title' => [...], 'text' => [...]], ...]`.
+     */
+    public static function isItemList(mixed $value): bool
+    {
+        return is_array($value)
+            && $value !== []
+            && array_is_list($value)
+            && collect($value)->every(fn (mixed $item): bool => is_array($item) && ! array_is_list($item));
     }
 
     /**

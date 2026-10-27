@@ -21,8 +21,11 @@ class StatisticFactory extends Factory
         return [
             'label' => ['en' => fake()->words(2, true), 'ru' => fake()->words(2, true), 'uz' => fake()->words(2, true)],
             'value' => fake()->numberBetween(5, 900).'+',
+            'caption' => ['en' => fake()->sentence(4)],
             'icon' => fake()->randomElement(StatisticIcon::cases()),
             'sort_order' => fake()->numberBetween(0, 10),
+            'show_on_home' => true,
+            'show_on_about' => true,
             'is_active' => true,
         ];
     }

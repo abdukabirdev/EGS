@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * A group of site-wide content values (e.g. the hero block or contact details), edited on the admin "Site content" page.
@@ -39,20 +40,24 @@ class Setting extends Model
         ];
     }
 
+    /**
+     * The cache is cleared once the change is committed: clearing it inside the transaction would let a page
+     * requested meanwhile put the old values back into the cache.
+     */
     protected static function booted(): void
     {
-        static::saved(fn () => Cache::forget(self::CACHE_KEY));
-        static::deleted(fn () => Cache::forget(self::CACHE_KEY));
+        static::saved(fn () => DB::afterCommit(fn () => Cache::memo()->forget(self::CACHE_KEY)));
+        static::deleted(fn () => DB::afterCommit(fn () => Cache::memo()->forget(self::CACHE_KEY)));
     }
 
     /**
-     * Get every settings group keyed by its key.
+     * Get every settings group keyed by its key. They are read from the cache once per request.
      *
      * @return array<string, array<string, mixed>>
      */
     public static function groups(): array
     {
-        return Cache::rememberForever(
+        return Cache::memo()->rememberForever(
             self::CACHE_KEY,
             fn (): array => static::query()->pluck('value', 'key')->map(fn ($value) => (array) $value)->all(),
         );

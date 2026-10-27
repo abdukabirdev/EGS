@@ -40,4 +40,12 @@ class Brand extends Model
             'is_active' => 'boolean',
         ];
     }
+
+    /**
+     * @return list<string>
+     */
+    public function publicFileAttributes(): array
+    {
+        return ['logo'];
+    }
 }

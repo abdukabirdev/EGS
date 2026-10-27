@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Post;
+use App\Models\PostCategory;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -23,13 +24,25 @@ class PostFactory extends Factory
         return [
             'title' => ['en' => $title, 'ru' => fake()->sentence(6), 'uz' => fake()->sentence(6)],
             'slug' => Str::slug($title).'-'.Str::lower(Str::random(5)),
-            'category' => ['en' => fake()->words(2, true)],
+            'post_category_id' => PostCategory::factory(),
             'image' => null,
+            'image_caption' => null,
             'excerpt' => ['en' => fake()->sentence(20)],
-            'content' => ['en' => fake()->paragraphs(4, true)],
+            'content' => ['en' => collect(range(1, 4))->map(fn (): string => '<p>'.fake()->paragraph().'</p>')->implode('')],
             'is_published' => true,
+            'is_featured' => false,
             'published_at' => fake()->dateTimeBetween('-1 year', '-1 day'),
         ];
+    }
+
+    /**
+     * Indicate that the post is pinned to the top of the news page.
+     */
+    public function featured(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_featured' => true,
+        ]);
     }
 
     /**

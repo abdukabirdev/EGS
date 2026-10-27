@@ -44,4 +44,12 @@ class Testimonial extends Model
             'is_active' => 'boolean',
         ];
     }
+
+    /**
+     * @return list<string>
+     */
+    public function publicFileAttributes(): array
+    {
+        return ['photo'];
+    }
 }
