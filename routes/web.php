@@ -10,6 +10,8 @@ Route::livewire('/solutions/{solution}', 'pages::solutions.show')->name('solutio
 Route::livewire('/team', 'pages::team')->name('team');
 Route::livewire('/vacancies', 'pages::vacancies')->name('vacancies');
 Route::livewire('/certificates', 'pages::certificates')->name('certificates');
+Route::livewire('/news', 'pages::news.index')->name('news.index');
+Route::livewire('/news/{post}', 'pages::news.show')->name('news.show');
 Route::livewire('/request-a-quote', 'pages::request-quote')->name('quote');
 
 Route::get('/locale/{locale}', SwitchLocaleController::class)->name('locale.switch');

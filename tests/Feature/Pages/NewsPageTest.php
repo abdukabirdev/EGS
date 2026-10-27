@@ -1,0 +1,116 @@
+<?php
+
+use App\Models\Post;
+use App\Models\PostCategory;
+use Livewire\Livewire;
+
+test('shows the featured post above the list of the other published posts', function () {
+    Post::factory()->featured()->create(['title' => ['en' => 'Featured story'], 'published_at' => now()->subDays(5)]);
+    Post::factory()->create(['title' => ['en' => 'Latest story'], 'published_at' => now()->subDay()]);
+    Post::factory()->draft()->create(['title' => ['en' => 'Draft story']]);
+    Post::factory()->scheduled()->create(['title' => ['en' => 'Scheduled story']]);
+
+    $this->get(route('news.index'))
+        ->assertOk()
+        ->assertSeeTextInOrder(['Featured', 'Featured story', 'Read article', 'Latest story'])
+        ->assertDontSeeText('Draft story')
+        ->assertDontSeeText('Scheduled story');
+});
+
+test('filters the posts by rubric', function () {
+    $guides = PostCategory::factory()->create(['name' => ['en' => 'Guides'], 'slug' => 'guides']);
+    Post::factory()->for($guides, 'category')->create(['title' => ['en' => 'How to pack cargo']]);
+    Post::factory()->featured()->create(['title' => ['en' => 'Company story']]);
+
+    Livewire::test('pages::news.index')
+        ->call('filter', 'guides')
+        ->assertSet('category', 'guides')
+        ->assertSeeText('How to pack cargo')
+        ->assertDontSeeText('Company story');
+
+    $this->get(route('news.index', ['category' => 'guides']))
+        ->assertOk()
+        ->assertSeeText('How to pack cargo')
+        ->assertDontSeeText('Company story');
+});
+
+test('splits the list into pages of nine posts', function () {
+    Post::factory()->count(10)->sequence(fn ($sequence) => [
+        'title' => ['en' => 'Story '.($sequence->index + 1)],
+        'published_at' => now()->subDays($sequence->index + 1),
+    ])->create();
+
+    Livewire::test('pages::news.index')
+        ->assertSeeText('Page 1 of 2')
+        ->assertSeeText('Story 9')
+        ->assertDontSeeText('Story 10')
+        ->call('gotoPage', 2)
+        ->assertSeeText('Story 10')
+        ->assertDontSeeText('Story 9');
+});
+
+test('shows an article with its rubric, reading time and other news', function () {
+    $category = PostCategory::factory()->create(['name' => ['en' => 'Trade routes'], 'slug' => 'trade-routes']);
+    $post = Post::factory()->for($category, 'category')->create([
+        'title' => ['en' => 'How trade routes change'],
+        'content' => ['en' => '<p>'.str_repeat('word ', 450).'</p><blockquote><p>A quote.</p><p>Timur Abdullaev</p></blockquote>'],
+    ]);
+    Post::factory()->create(['title' => ['en' => 'Another story']]);
+
+    $this->get(route('news.show', $post))
+        ->assertOk()
+        ->assertSeeText('How trade routes change')
+        ->assertSeeText('3 min read')
+        ->assertSee('<blockquote><p>A quote.</p><p>Timur Abdullaev</p></blockquote>', false)
+        ->assertSee(e(route('news.index', ['category' => 'trade-routes'])), false)
+        ->assertSeeText('Another story');
+});
+
+test('removes scripts from the article text', function () {
+    $post = Post::factory()->create(['content' => ['en' => '<p>Safe text</p><script>alert(1)</script>']]);
+
+    $this->get(route('news.show', $post))
+        ->assertOk()
+        ->assertSee('<p>Safe text</p>', false)
+        ->assertDontSee('<script>alert(1)</script>', false);
+});
+
+test('returns not found for a post that is not published yet', function () {
+    $this->get(route('news.show', Post::factory()->draft()->create()))->assertNotFound();
+    $this->get(route('news.show', Post::factory()->scheduled()->create()))->assertNotFound();
+});
+
+test('links the pages of the list so search engines can follow them', function () {
+    Post::factory()->count(10)->create();
+
+    $this->get('/ru/news')
+        ->assertOk()
+        ->assertSee('href="'.url('/ru/news?page=2').'"', false);
+});
+
+test('offers the first page when the link points past the last one', function () {
+    Post::factory()->featured()->create();
+    Post::factory()->count(2)->create();
+
+    Livewire::withQueryParams(['page' => 5])
+        ->test('pages::news.index')
+        ->assertSeeText('No posts on this page.')
+        ->assertSeeText('Show all news');
+});
+
+test('shows all news when the link names a rubric that does not exist', function () {
+    Post::factory()->create(['title' => ['en' => 'Visible story']]);
+
+    Livewire::withQueryParams(['category' => 'no-such-rubric'])
+        ->test('pages::news.index')
+        ->assertSet('category', '')
+        ->assertSeeText('Visible story');
+});
+
+test('dates a post published without a date with the moment it was published', function () {
+    $this->freezeSecond();
+
+    $post = Post::factory()->create(['published_at' => null]);
+
+    expect($post->published_at->equalTo(now()))->toBeTrue();
+});
