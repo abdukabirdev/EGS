@@ -1,3 +1,14 @@
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * Smooth, eased page scrolling. Lenis honours reduced motion by itself, follows in-page anchor links (with their scroll-margin)
+ * and pauses while a dialog locks the page scroll; scrollable dialogs opt out of it with `data-lenis-prevent`.
+ */
+window.lenis = new Lenis({ autoRaf: true, anchors: true, autoToggle: true });
+
 document.addEventListener('alpine:init', () => {
     /**
      * Switches the steps of a section, e.g. the logistics solutions.
@@ -65,7 +76,147 @@ document.addEventListener('alpine:init', () => {
             const sectionTop = window.scrollY + this.$el.getBoundingClientRect().top;
             const stepHeight = this.scrollRange() / this.count;
 
-            window.scrollTo({ top: sectionTop - this.stickyTop() + (index + 0.5) * stepHeight, behavior: 'smooth' });
+            window.lenis.scrollTo(sectionTop - this.stickyTop() + (index + 0.5) * stepHeight, { force: true });
         },
     }));
+
+    /**
+     * Counts a figure such as "640+" up from zero when it scrolls into view (`x-intersect.once="start()"`).
+     * The text around the number and its thousands separator are kept; a value without a number is shown as is.
+     */
+    window.Alpine.data('countUp', (value, duration = 2000) => ({
+        display: value,
+
+        init() {
+            if (this.parts() && ! prefersReducedMotion()) {
+                this.display = this.format(0);
+            }
+        },
+
+        /**
+         * Splits the value into the text around the number and the number itself. A "." or "," followed by one or two
+         * digits at the end is a decimal mark ("98.5%", "1,5M"); any other separator groups thousands ("1 250", "12,000").
+         */
+        parts() {
+            const [, prefix, digits, suffix] = value.match(/^(\D*)(\d[\d\s.,]*\d|\d)(.*)$/) ?? [];
+
+            if (digits === undefined) {
+                return null;
+            }
+
+            const [, integer, decimalMark = '', fraction = ''] = digits.match(/^(.*?)(?:([.,])(\d{1,2}))?$/);
+
+            return {
+                prefix,
+                suffix,
+                decimalMark,
+                decimals: fraction.length,
+                target: Number(`${integer.replace(/\D/g, '')}.${fraction || '0'}`),
+                separator: integer.match(/\D/)?.[0] ?? '',
+            };
+        },
+
+        format(number) {
+            const { prefix, suffix, separator, decimalMark, decimals } = this.parts();
+            const [integer, fraction] = number.toFixed(decimals).split('.');
+            const digits = separator ? integer.replace(/\B(?=(\d{3})+(?!\d))/g, separator) : integer;
+
+            return `${prefix}${digits}${fraction ? decimalMark + fraction : ''}${suffix}`;
+        },
+
+        start() {
+            if (! this.parts() || prefersReducedMotion()) {
+                return;
+            }
+
+            const { target } = this.parts();
+            const startedAt = performance.now();
+
+            const tick = (now) => {
+                const progress = Math.min((now - startedAt) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 4);
+
+                this.display = this.format(target * eased);
+
+                if (progress < 1) {
+                    requestAnimationFrame(tick);
+                }
+            };
+
+            requestAnimationFrame(tick);
+        },
+    }));
+
+    /**
+     * Moves the satellites of an SVG illustration around an elliptical orbit while it is on screen.
+     * Each satellite is a `[data-orbit-angle]` group with a `circle` (the node) and a `line` (the spoke from the node to the centre).
+     */
+    window.Alpine.data('orbit', ({ cx, cy, rx, ry, degreesPerSecond = 12 }) => ({
+        frame: null,
+        observer: null,
+
+        init() {
+            if (prefersReducedMotion()) {
+                return;
+            }
+
+            const satellites = [...this.$el.querySelectorAll('[data-orbit-angle]')].map((satellite) => ({
+                angle: Number(satellite.dataset.orbitAngle),
+                node: satellite.querySelector('circle'),
+                spoke: satellite.querySelector('line'),
+            }));
+            let previousTime = null;
+
+            const tick = (time) => {
+                const turn = previousTime === null ? 0 : ((time - previousTime) / 1000) * degreesPerSecond;
+
+                previousTime = time;
+
+                satellites.forEach((satellite) => {
+                    satellite.angle = (satellite.angle + turn) % 360;
+
+                    const radians = (satellite.angle * Math.PI) / 180;
+                    const x = cx + rx * Math.cos(radians);
+                    const y = cy + ry * Math.sin(radians);
+
+                    satellite.node?.setAttribute('cx', x);
+                    satellite.node?.setAttribute('cy', y);
+                    satellite.spoke?.setAttribute('x1', x);
+                    satellite.spoke?.setAttribute('y1', y);
+                });
+
+                this.frame = requestAnimationFrame(tick);
+            };
+
+            this.observer = new IntersectionObserver(([entry]) => {
+                cancelAnimationFrame(this.frame);
+
+                if (entry.isIntersecting) {
+                    previousTime = null;
+                    this.frame = requestAnimationFrame(tick);
+                }
+            });
+            this.observer.observe(this.$el);
+        },
+
+        destroy() {
+            this.observer?.disconnect();
+            cancelAnimationFrame(this.frame);
+        },
+    }));
+
+    /**
+     * `x-reveal` marks the element with [data-revealed] once a fifth of it is on screen, which starts its `reveal-*` transitions.
+     */
+    window.Alpine.directive('reveal', (el, directive, { cleanup }) => {
+        const observer = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting) {
+                el.setAttribute('data-revealed', '');
+                observer.disconnect();
+            }
+        }, { threshold: 0.2 });
+
+        observer.observe(el);
+        cleanup(() => observer.disconnect());
+    });
 });

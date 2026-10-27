@@ -1,0 +1,1 @@
+<svg {{ $attributes }} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21.5v-8.2h2.75l.42-3.2H13.5V8.06c0-.92.26-1.56 1.59-1.56h1.7V3.64a22.6 22.6 0 0 0-2.47-.13c-2.45 0-4.12 1.5-4.12 4.23v2.36H7.43v3.2h2.77v8.2h3.3Z"/></svg>

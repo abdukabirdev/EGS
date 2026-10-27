@@ -23,7 +23,7 @@ new class extends Component
     #[Computed]
     public function content(): array
     {
-        return collect(['hero', 'about', 'services', 'advantages', 'news', 'quote'])
+        return collect(['hero', 'about', 'services', 'advantages', 'news'])
             ->mapWithKeys(fn (string $group): array => [$group => Setting::localizedGroup($group)])
             ->all();
     }
@@ -34,7 +34,7 @@ new class extends Component
     #[Computed]
     public function statistics(): Collection
     {
-        return Statistic::query()->visible()->get();
+        return Statistic::query()->visible()->where('show_on_home', true)->get();
     }
 
     /**
@@ -43,24 +43,16 @@ new class extends Component
     #[Computed]
     public function solutions(): Collection
     {
-        return Solution::query()->visible()->get();
+        return Solution::query()->onHomePage()->get();
     }
 
     /**
-     * The brand logos repeated enough times to fill a seamless marquee loop.
-     *
-     * @return \Illuminate\Support\Collection<int, Brand>
+     * @return Collection<int, Brand>
      */
     #[Computed]
-    public function marqueeBrands(): \Illuminate\Support\Collection
+    public function brands(): Collection
     {
-        $brands = Brand::query()->visible()->get();
-
-        if ($brands->isEmpty()) {
-            return collect();
-        }
-
-        return collect(array_fill(0, (int) ceil(8 / $brands->count()), $brands))->flatten(1);
+        return Brand::query()->visible()->get();
     }
 
     /**
@@ -87,7 +79,7 @@ new class extends Component
     #[Computed]
     public function posts(): Collection
     {
-        return Post::query()->published()->limit(3)->get();
+        return Post::query()->published()->with('category')->limit(3)->get();
     }
 
     /**
@@ -102,7 +94,9 @@ new class extends Component
 
     public function render(): View
     {
-        return $this->view()->title(__('EGS Group — Global cargo transportation'));
+        return $this->view()
+            ->title(__('EGS Group — Global cargo transportation'))
+            ->layoutData(['darkHeader' => true]);
     }
 };
 ?>
@@ -111,25 +105,45 @@ new class extends Component
     $hero = $this->content['hero'];
     $about = $this->content['about'];
     $services = $this->content['services'];
-    $quote = $this->content['quote'];
     $publicUrl = fn (?string $path): ?string => filled($path) ? Storage::disk('public')->url($path) : null;
     $video = $publicUrl($hero['video'] ?? null);
-    $darkWords = Str::of($about['heading'] ?? '')->squish()->explode(' ')->filter()->values();
-    $aboutWords = $darkWords->merge(Str::of($about['heading_muted'] ?? '')->squish()->explode(' ')->filter());
 @endphp
 
 <div>
-    {{-- Hero: the video autoplays muted (browsers block sound until a tap), so a tap anywhere outside the links and buttons toggles its sound. --}}
+    {{-- Hero: the video plays muted (browsers block sound until a tap), so a tap anywhere outside the links and buttons toggles its sound.
+         With reduced motion the video is neither loaded nor played; it pauses while the hero is off screen. --}}
     <section
         @if ($video)
             x-data="{
                 muted: true,
+                playing: false,
+                reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+                init() {
+                    if (! this.reducedMotion) {
+                        this.play();
+                    }
+                },
+                play() {
+                    $refs.video.play().then(() => this.playing = true).catch(() => this.playing = false);
+                },
+                pause() {
+                    $refs.video.pause();
+                },
                 toggleSound() {
+                    if (this.reducedMotion) {
+                        return;
+                    }
+
                     $refs.video.muted = ! $refs.video.muted;
                     this.muted = $refs.video.muted;
-                    $refs.video.play();
+
+                    if (! this.playing) {
+                        this.play();
+                    }
                 },
             }"
+            x-intersect:leave="pause()"
+            x-intersect:enter="playing && play()"
             x-on:click="if (! $event.target.closest('a, button')) toggleSound()"
         @endif
         class="relative isolate h-[700px] overflow-hidden bg-black text-white md:h-[850px] lg:h-svh lg:min-h-[760px]"
@@ -144,11 +158,10 @@ new class extends Component
             <video
                 x-ref="video"
                 src="{{ $video }}"
-                autoplay
                 muted
                 loop
                 playsinline
-                preload="auto"
+                preload="none"
                 aria-hidden="true"
                 class="absolute inset-0 -z-10 size-full object-cover object-[35%_center] motion-reduce:hidden"
             ></video>
@@ -160,9 +173,9 @@ new class extends Component
                     <div class="flex items-start gap-2 md:gap-3 lg:gap-5">
                         <x-icons.arrow-up-right stroke-width="1.5" class="order-last size-8 shrink-0 md:order-first lg:mt-[7px]" />
                         <div class="flex flex-1 flex-col gap-2 md:gap-3 lg:gap-6">
-                            <h1 class="text-[32px] leading-[1.12] font-medium tracking-[-0.04em] md:w-[306px] md:text-5xl lg:w-auto lg:text-[52px] lg:leading-[1.1]">{{ $hero['title'] ?? '' }}</h1>
+                            <h1 class="text-[32px] leading-[1.12] font-medium tracking-[-0.04em] text-shadow-soft md:w-[306px] md:text-5xl lg:w-auto lg:text-[52px] lg:leading-[1.1]">{{ $hero['title'] ?? '' }}</h1>
                             @if (filled($hero['text'] ?? null))
-                                <p class="max-w-[235px] text-sm leading-[1.4] tracking-[-0.02em] md:max-w-[405px] md:text-2xl lg:max-w-none lg:leading-8">{{ $hero['text'] }}</p>
+                                <p class="max-w-[235px] text-sm leading-[1.4] tracking-[-0.02em] text-shadow-soft md:max-w-[405px] md:text-2xl lg:max-w-none lg:leading-8">{{ $hero['text'] }}</p>
                             @endif
                         </div>
                     </div>
@@ -190,32 +203,16 @@ new class extends Component
     </section>
 
     {{-- About --}}
-    <section id="about" class="container-page flex scroll-mt-8 flex-col gap-16 py-16">
+    <section id="about" class="container-page flex scroll-mt-12 flex-col gap-16 py-16">
         <div class="flex flex-col gap-8 md:gap-12 lg:gap-24">
             <div class="flex flex-col gap-4 md:gap-6">
                 <x-site.section-label>{{ __('About us') }}</x-site.section-label>
-                {{-- Words fill from grey to dark while the heading scrolls through the viewport; before that (and with reduced motion) it shows the two-tone design. --}}
-                <h2
-                    x-data="{
-                        lit: {{ $darkWords->count() }},
-                        update() {
-                            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                                return;
-                            }
-
-                            const { top, height } = $el.getBoundingClientRect();
-                            const start = window.innerHeight * 0.9;
-                            const end = window.innerHeight * 0.4;
-                            const progress = Math.min(Math.max((start - top) / (start - end + height), 0), 1);
-
-                            this.lit = Math.round(progress * {{ $aboutWords->count() }});
-                        },
-                    }"
-                    x-init="update()"
-                    x-on:scroll.window.passive="update()"
-                    x-on:resize.window="update()"
+                {{-- Words fill from grey to dark while the heading scrolls through the viewport. --}}
+                <x-site.fill-words
+                    :lit="$about['heading'] ?? ''"
+                    :muted="$about['heading_muted'] ?? ''"
                     class="text-4xl leading-[1.12] font-medium tracking-[-0.04em] text-muted md:text-6xl lg:text-[64px] lg:leading-[1.2]"
-                >@foreach ($aboutWords as $index => $word)<span x-bind:class="{ 'text-ink': {{ $index }} < lit }" @class(['transition-colors duration-300', 'text-ink' => $index < $darkWords->count()])>{{ $word }}</span>{{ $loop->last ? '' : ' ' }}@endforeach</h2>
+                />
             </div>
 
             <div class="flex flex-col gap-8 lg:flex-row lg:gap-20">
@@ -230,7 +227,7 @@ new class extends Component
                         @endforeach
                     </div>
 
-                    <a href="#solutions" class="inline-flex items-center gap-3 rounded-xl bg-brand-soft px-5 py-4 text-xl leading-[1.4] font-medium text-brand transition hover:bg-brand hover:text-white lg:pr-4 lg:pl-8">
+                    <a href="{{ localized_route('about') }}" class="inline-flex items-center gap-3 rounded-xl bg-brand-soft px-5 py-4 text-xl leading-[1.4] font-medium text-brand transition hover:bg-brand hover:text-white lg:pr-4 lg:pl-8">
                         {{ __('More about EGS') }}
                         <x-icons.arrow-up-right class="size-6" />
                     </a>
@@ -247,7 +244,7 @@ new class extends Component
                     <div wire:key="statistic-{{ $statistic->id }}" class="flex flex-col items-center gap-16 md:gap-24 lg:flex-1 lg:items-start">
                         <div class="flex w-full flex-col gap-3 md:gap-4">
                             <p class="text-2xl leading-[1.12] tracking-[-0.5px] text-ink md:text-[40px] lg:leading-[1.4]">{{ $statistic->translate('label') }}</p>
-                            <p class="text-[80px] leading-[1.12] font-medium tracking-[-0.02em] text-black md:text-[120px] lg:leading-[1.1]">{{ $statistic->value }}</p>
+                            <p x-data="countUp(@js($statistic->value))" x-intersect.once="start()" x-text="display" class="text-[80px] leading-[1.12] font-medium tracking-[-0.02em] text-black md:text-[120px] lg:leading-[1.1]">{{ $statistic->value }}</p>
                         </div>
                         @if ($statistic->icon)
                             <x-dynamic-component :component="$statistic->icon->component()" class="h-[300px] w-auto text-brand md:h-[400px] lg:h-[240px]" />
@@ -277,18 +274,18 @@ new class extends Component
 
     {{-- Solutions --}}
     @if ($this->solutions->isNotEmpty())
-        {{-- On desktop the section is taller than its panel: the panel stays pinned while scrolling switches the solutions one by one. --}}
+        {{-- On desktop the section is taller than its full-screen panel: the panel stays pinned while scrolling switches the solutions one by one. --}}
         <div class="pb-16">
             <section
                 id="solutions"
-                class="relative scroll-mt-8 lg:h-[calc(min(832px,100svh)+var(--steps)*50svh)]"
+                class="relative lg:h-[calc(100svh+var(--steps)*50svh)]"
                 style="--steps: {{ $this->solutions->count() }}"
                 x-data="scrollSteps({{ $this->solutions->count() }})"
                 x-on:scroll.window.passive="update()"
                 x-on:resize.window="update()"
             >
-                <div x-ref="panel" class="bg-night lg:sticky lg:top-[max(0px,calc((100svh-832px)/2))] lg:flex lg:h-[min(832px,100svh)] lg:gap-16">
-                    <div class="flex gap-4 px-4 py-8 md:px-6 lg:flex-1 lg:gap-8 lg:p-8">
+                <div x-ref="panel" class="bg-night lg:sticky lg:top-0 lg:flex lg:h-svh lg:gap-16">
+                    <div class="flex gap-4 px-4 py-8 md:px-6 lg:flex-1 lg:gap-8 lg:p-8 lg:pt-28">
                         <div class="relative w-px shrink-0 self-stretch overflow-hidden bg-white/30" aria-hidden="true">
                             <span class="absolute top-0 left-0 h-[69px] w-px bg-white transition-transform duration-300 md:h-[125px]" x-bind:style="{ transform: `translateY(${markerOffset}px)` }"></span>
                         </div>
@@ -346,26 +343,7 @@ new class extends Component
         </div>
     @endif
 
-    {{-- Trusted brands --}}
-    @if ($this->marqueeBrands->isNotEmpty())
-        <section class="container-page flex flex-col items-center gap-2 py-4 md:gap-4 md:py-16 lg:flex-row lg:justify-between lg:gap-8">
-            <x-site.section-label class="shrink-0">{{ __('Trusted brands') }}</x-site.section-label>
-
-            <div class="group mask-fade-x relative h-[82px] w-full overflow-hidden md:h-28 lg:w-[84.7%]">
-                <div class="flex h-full w-max animate-marquee items-center group-hover:[animation-play-state:paused]">
-                    @foreach ([0, 1] as $copy)
-                        <ul class="flex shrink-0 items-center" @if ($copy) aria-hidden="true" @endif>
-                            @foreach ($this->marqueeBrands as $brand)
-                                <li wire:key="brand-{{ $copy }}-{{ $loop->index }}" class="px-[27px] md:px-16">
-                                    <img src="{{ $brand->fileUrl('logo') }}" alt="{{ $copy ? '' : $brand->name }}" loading="lazy" class="h-[22px] w-auto max-w-[140px] object-contain md:h-[31px]">
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endforeach
-                </div>
-            </div>
-        </section>
-    @endif
+    <x-site.brands-strip :brands="$this->brands" />
 
     {{-- Why EGS --}}
     @if ($this->advantages->isNotEmpty())
@@ -375,23 +353,27 @@ new class extends Component
                 <h2 class="text-4xl leading-[1.12] font-medium tracking-[-0.04em] text-ink md:text-6xl lg:text-[64px] lg:leading-[1.2]">{{ $this->content['advantages']['heading'] ?? '' }}</h2>
             </div>
 
-            <div class="grid lg:grid-cols-3">
+            {{-- The cards open one after another as they scroll into view; side by side (desktop) each waits for the previous one. --}}
+            <div class="grid lg:grid-cols-3 lg:[--reveal-step:250ms]">
                 @foreach ($this->advantages as $advantage)
-                    <article wire:key="advantage-{{ $advantage->id }}" class="relative isolate flex h-[480px] flex-col justify-end gap-8 overflow-hidden bg-night px-4 py-8 text-white md:h-[640px] md:px-6 lg:h-[600px] lg:p-8">
-                        @if ($image = $advantage->fileUrl('image'))
-                            <img src="{{ $image }}" alt="" loading="lazy" class="absolute inset-0 -z-20 size-full object-cover">
-                        @endif
-                        <div class="absolute inset-0 -z-10 bg-black/50"></div>
-                        <div class="scroll-edge-soft absolute inset-x-0 bottom-0 -z-10 h-1/2"></div>
+                    {{-- The observer sits on a wrapper: a fully clipped element does not count as visible. --}}
+                    <div wire:key="advantage-{{ $advantage->id }}" x-data x-reveal style="--reveal-index: {{ $loop->index }}">
+                        <article class="reveal-open relative isolate flex h-[480px] flex-col justify-end gap-8 overflow-hidden bg-night px-4 py-8 text-white md:h-[640px] md:px-6 lg:h-[600px] lg:p-8">
+                            @if ($image = $advantage->fileUrl('image'))
+                                <img src="{{ $image }}" alt="" loading="lazy" class="reveal-zoom absolute inset-0 -z-20 size-full object-cover">
+                            @endif
+                            <div class="absolute inset-0 -z-10 bg-black/50"></div>
+                            <div class="scroll-edge-soft absolute inset-x-0 bottom-0 -z-10 h-1/2"></div>
 
-                        @if ($advantage->icon)
-                            <x-dynamic-component :component="$advantage->icon->component()" class="size-[52px] md:size-16" />
-                        @endif
-                        <div class="flex flex-col gap-2 md:gap-4">
-                            <h3 class="text-2xl leading-[1.12] font-medium tracking-[-0.02em] md:text-4xl lg:text-[44px] lg:leading-[1.1]">{{ $advantage->translate('title') }}</h3>
-                            <p class="text-base leading-[1.4] tracking-[-0.5px] text-white/70 md:text-2xl lg:text-xl">{{ $advantage->translate('description') }}</p>
-                        </div>
-                    </article>
+                            @if ($advantage->icon)
+                                <x-dynamic-component :component="$advantage->icon->component()" class="reveal-rise size-[52px] md:size-16" />
+                            @endif
+                            <div class="reveal-rise flex flex-col gap-2 md:gap-4">
+                                <h3 class="text-2xl leading-[1.12] font-medium tracking-[-0.02em] md:text-4xl lg:text-[44px] lg:leading-[1.1]">{{ $advantage->translate('title') }}</h3>
+                                <p class="text-base leading-[1.4] tracking-[-0.5px] text-white/70 md:text-2xl lg:text-xl">{{ $advantage->translate('description') }}</p>
+                            </div>
+                        </article>
+                    </div>
                 @endforeach
             </div>
         </section>
@@ -445,28 +427,33 @@ new class extends Component
 
     {{-- News --}}
     @if ($this->posts->isNotEmpty())
-        <section id="news" class="container-page flex scroll-mt-8 flex-col gap-8 py-16 md:pt-20 lg:pt-32">
+        <section id="news" class="container-page flex scroll-mt-12 flex-col gap-8 py-16 md:pt-20 lg:pt-32">
             <div class="flex flex-col gap-4 md:gap-6">
                 <x-site.section-label>{{ __('News & insights') }}</x-site.section-label>
                 <h2 class="text-4xl leading-[1.12] font-medium tracking-[-0.04em] text-ink md:text-6xl lg:text-[64px] lg:leading-[1.2]">{{ $this->content['news']['heading'] ?? '' }}</h2>
             </div>
 
-            <div class="grid gap-16 md:gap-10 lg:grid-cols-3 lg:gap-6">
+            {{-- The photos open one after another as they scroll into view; side by side (desktop) each waits for the previous one. --}}
+            <div class="grid gap-16 md:gap-10 lg:grid-cols-3 lg:gap-6 lg:[--reveal-step:250ms]">
                 @foreach ($this->posts as $post)
-                    <article wire:key="post-{{ $post->id }}" class="flex flex-col gap-6">
+                    <article wire:key="post-{{ $post->id }}" x-data x-reveal style="--reveal-index: {{ $loop->index }}" class="group relative flex flex-col gap-6">
                         @if ($image = $post->fileUrl('image'))
-                            <img src="{{ $image }}" alt="" loading="lazy" class="aspect-[370/360] w-full object-cover md:aspect-[762/440] lg:aspect-[442/477]">
+                            <div class="reveal-open overflow-hidden">
+                                <img src="{{ $image }}" alt="" loading="lazy" class="reveal-zoom aspect-[370/360] w-full object-cover md:aspect-[762/440] lg:aspect-[442/477]">
+                            </div>
                         @endif
-                        <div class="flex flex-col gap-2 md:gap-[19px]">
+                        <div class="reveal-rise flex flex-col gap-2 md:gap-[19px]">
                             <div class="flex flex-wrap items-center gap-3 font-mono text-xs leading-[1.4] uppercase">
-                                @if (filled($category = $post->translate('category')))
-                                    <span class="flex items-center rounded-[4px] border border-faint bg-mist px-4 py-1.5 text-ink md:px-6 lg:h-6 lg:px-3 lg:py-0 lg:leading-3">{{ $category }}</span>
+                                @if ($post->category)
+                                    <span class="flex items-center rounded-[4px] border border-faint bg-mist px-4 py-1.5 text-ink md:px-6 lg:h-6 lg:px-3 lg:py-0 lg:leading-3">{{ $post->category->translate('name') }}</span>
                                 @endif
                                 @if ($post->published_at)
-                                    <time datetime="{{ $post->published_at->toDateString() }}" class="text-muted lg:leading-[1.2]">{{ $post->published_at->locale(app()->getLocale())->translatedFormat('j F Y') }}</time>
+                                    <time datetime="{{ $post->published_at->toDateString() }}" class="text-muted lg:leading-[1.2]">{{ $post->published_at->locale(\App\Support\Localization::dateLocale())->translatedFormat('j F Y') }}</time>
                                 @endif
                             </div>
-                            <h3 class="text-2xl leading-[1.4] tracking-[-0.02em] text-heading md:tracking-[-0.04em] lg:text-[30px] lg:leading-[1.3]">{{ $post->translate('title') }}</h3>
+                            <h3 class="text-2xl leading-[1.4] tracking-[-0.02em] text-heading transition-colors group-hover:text-brand md:tracking-[-0.04em] lg:text-[30px] lg:leading-[1.3]">
+                                <a href="{{ localized_route('news.show', $post) }}" class="after:absolute after:inset-0">{{ $post->translate('title') }}</a>
+                            </h3>
                         </div>
                     </article>
                 @endforeach
@@ -474,28 +461,5 @@ new class extends Component
         </section>
     @endif
 
-    {{-- Request a quote --}}
-    <section class="container-page flex flex-col gap-8 py-16 md:py-20 lg:flex-row lg:items-center lg:gap-4 lg:py-32">
-        <div class="flex flex-col gap-8 md:gap-9 lg:flex-1">
-            <div class="flex flex-col gap-4 md:gap-6">
-                <x-site.section-label>{{ __('Request a quote') }}</x-site.section-label>
-                <div class="flex flex-col gap-6">
-                    <h2 class="text-4xl leading-[1.12] font-medium tracking-[-0.04em] text-ink md:text-6xl lg:max-w-[519px] lg:text-[64px] lg:leading-[1.1]">{{ $quote['heading'] ?? '' }}</h2>
-                    @if (filled($quote['text'] ?? null))
-                        <p class="text-base leading-[1.4] tracking-[-0.02em] text-muted md:text-xl lg:max-w-[582px] lg:leading-8">{{ $quote['text'] }}</p>
-                    @endif
-                </div>
-            </div>
-            <div class="flex gap-3 lg:gap-4">
-                <x-site.quote-button class="flex-1 rounded-xl bg-brand px-6 py-4 text-base leading-[1.4] font-medium text-white hover:bg-brand/85 md:w-[190px] md:flex-none lg:w-auto lg:px-8">
-                    {{ __('Request a Quote') }}
-                </x-site.quote-button>
-                <a href="#contact" class="inline-flex flex-1 items-center justify-center rounded-xl bg-mist px-6 py-4 text-base leading-[1.4] font-medium text-ink transition hover:bg-line md:w-[190px] md:flex-none lg:w-auto lg:px-8">{{ __('Track Shipment') }}</a>
-            </div>
-        </div>
-
-        @if ($image = $publicUrl($quote['image'] ?? null))
-            <img src="{{ $image }}" alt="" loading="lazy" class="h-[400px] w-full border border-mist object-cover md:h-[520px] lg:h-[740px] lg:w-auto lg:min-w-0 lg:flex-1">
-        @endif
-    </section>
+    <x-site.quote-cta />
 </div>

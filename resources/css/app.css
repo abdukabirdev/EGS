@@ -9,7 +9,8 @@
     --font-mono: var(--font-fragment-mono), var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
     --color-ink: #333333;
-    --color-muted: rgb(60 60 67 / 0.64);
+    /* Darker than the 0.64 of the design so that small grey text passes WCAG AA (4.5:1) on white and mist. */
+    --color-muted: rgb(60 60 67 / 0.76);
     --color-faint: rgb(60 60 67 / 0.16);
     --color-line: rgb(0 0 0 / 0.08);
     --color-divider: rgb(60 60 67 / 0.12);
@@ -21,7 +22,12 @@
     --color-mist: #f5f6f7;
     --color-snow: #f0f0f0;
 
+    --text-shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 24px rgb(0 0 0 / 0.45);
+
     --animate-marquee: marquee 40s linear infinite;
+    --animate-hop: hop 2.4s ease-in-out infinite;
+    --animate-travel: travel 3.2s linear infinite;
+    --animate-meridian: meridian 9s cubic-bezier(0.37, 0, 0.63, 1) infinite;
 
     @keyframes marquee {
         from {
@@ -31,14 +37,41 @@
             transform: translateX(-50%);
         }
     }
+
+    /* A box of the cargo illustration jumps and lands back. */
+    @keyframes hop {
+        0%,
+        40%,
+        100% {
+            transform: translateY(0);
+        }
+        20% {
+            transform: translateY(-14px);
+        }
+    }
+
+    /* A dash runs along a path drawn with pathLength="100". */
+    @keyframes travel {
+        from {
+            stroke-dashoffset: 100;
+        }
+        to {
+            stroke-dashoffset: 0;
+        }
+    }
+
+    /* With the sine easing the width follows a cosine, so a meridian of the globe seems to turn around its axis. */
+    @keyframes meridian {
+        from {
+            transform: scaleX(1);
+        }
+        to {
+            transform: scaleX(-1);
+        }
+    }
 }
 
 @layer base {
-    /* Smooth only for in-page jumps (a clicked link has focus), so the browser restores the scroll position on reload instantly. */
-    html:focus-within {
-        scroll-behavior: smooth;
-    }
-
     body {
         @apply bg-white font-sans text-ink antialiased;
     }
@@ -48,8 +81,55 @@
     }
 }
 
+/* The layout stretches to the full window: the design keeps only the 32px page padding on wide screens. */
 @utility container-page {
-    @apply mx-auto w-full max-w-[1440px] px-4 md:px-6 lg:px-8;
+    @apply w-full px-4 md:px-6 lg:px-8;
+}
+
+/*
+ * Scroll reveal: an element opens like a curtain from the bottom once it or an ancestor gets [data-revealed].
+ * Items of one row open in turn: --reveal-index is the item's position, --reveal-step the pause between items.
+ */
+@utility reveal-open {
+    @media (prefers-reduced-motion: no-preference) {
+        clip-path: inset(100% 0 0 0);
+        transition: clip-path 1.1s cubic-bezier(0.65, 0, 0.35, 1);
+        transition-delay: calc(var(--reveal-index, 0) * var(--reveal-step, 0ms));
+
+        &:is([data-revealed], [data-revealed] *) {
+            clip-path: inset(0 0 0 0);
+        }
+    }
+}
+
+/* The photo inside an opening element settles from a slight zoom. */
+@utility reveal-zoom {
+    @media (prefers-reduced-motion: no-preference) {
+        scale: 1.2;
+        transition: scale 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+        transition-delay: calc(var(--reveal-index, 0) * var(--reveal-step, 0ms));
+
+        &:is([data-revealed], [data-revealed] *) {
+            scale: 1;
+        }
+    }
+}
+
+/* Text that follows an opening element fades in from below. */
+@utility reveal-rise {
+    @media (prefers-reduced-motion: no-preference) {
+        opacity: 0;
+        translate: 0 24px;
+        transition:
+            opacity 0.8s ease-out,
+            translate 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        transition-delay: calc(var(--reveal-index, 0) * var(--reveal-step, 0ms) + 400ms);
+
+        &:is([data-revealed], [data-revealed] *) {
+            opacity: 1;
+            translate: 0 0;
+        }
+    }
 }
 
 /* "Soft scroll edge" from the design: the bottom of a photo card fades into a slight blur behind its text. */
@@ -60,4 +140,63 @@
 
 @utility mask-fade-x {
     mask-image: linear-gradient(to right, transparent, black 31%, black 68%, transparent);
+}
+
+/* Text of a news article from the rich editor of the admin panel; the first paragraph is the lead. */
+@layer components {
+    .article-content {
+        @apply text-base leading-[1.6] tracking-[-0.02em] text-ink md:text-lg md:leading-[30px];
+
+        & > * + * {
+            @apply mt-6;
+        }
+
+        & > p:first-child {
+            @apply text-xl leading-[1.4] tracking-[-0.03em] md:text-[26px];
+        }
+
+        & :is(h2, h3, h4) {
+            @apply text-2xl leading-[1.25] font-medium tracking-[-0.04em] md:text-[32px];
+        }
+
+        & :is(h2, h3, h4):not(:first-child) {
+            @apply mt-8;
+        }
+
+        & blockquote {
+            @apply border-l-2 border-brand py-2 pl-6 md:pl-8;
+
+            & p {
+                @apply text-xl leading-[1.35] tracking-[-0.03em] md:text-[28px];
+            }
+
+            & p + p {
+                @apply mt-4 text-base leading-[1.4] tracking-[-0.02em] text-muted md:text-base;
+            }
+        }
+
+        & :is(ul, ol) {
+            @apply flex flex-col gap-2 pl-6;
+        }
+
+        & ul {
+            @apply list-disc;
+        }
+
+        & ol {
+            @apply list-decimal;
+        }
+
+        & a {
+            @apply text-brand underline underline-offset-2 transition hover:text-brand/75;
+        }
+
+        & strong {
+            @apply font-semibold;
+        }
+
+        & img {
+            @apply h-auto w-full;
+        }
+    }
 }
