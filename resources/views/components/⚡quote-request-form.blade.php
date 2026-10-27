@@ -1,47 +1,119 @@
 <?php
 
+use App\Enums\CargoType;
+use App\Enums\QuoteRequestSource;
+use App\Livewire\Concerns\HandlesSiteForms;
 use App\Models\QuoteRequest;
 use App\Models\Solution;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\RateLimiter;
+use App\Notifications\QuoteRequestReceived;
+use App\Support\Countries;
+use Illuminate\Support\Number;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 new class extends Component
 {
-    /**
-     * How many requests one visitor may send within the decay window.
-     */
-    public const int MAX_ATTEMPTS = 5;
+    use HandlesSiteForms;
 
-    public const int DECAY_SECONDS = 600;
+    /**
+     * 1 — route and cargo, 2 — contact details.
+     */
+    public int $step = 1;
+
+    public string $originCountry = '';
+
+    public string $originCity = '';
+
+    public string $destinationCountry = '';
+
+    public string $destinationCity = '';
+
+    public string $cargoType = '';
+
+    public string $cargoName = '';
+
+    public string $weight = '';
+
+    public string $places = '';
+
+    public string $comment = '';
 
     public string $name = '';
 
-    public string $company = '';
+    public string $phone = '';
 
     public string $email = '';
 
-    public string $phone = '';
+    public string $company = '';
 
-    public string $origin = '';
-
-    public string $destination = '';
-
-    public ?int $solutionId = null;
-
-    public string $cargoDetails = '';
-
-    public bool $submitted = false;
+    public bool $consent = false;
 
     /**
-     * @return Collection<int, Solution>
+     * The service chosen on its page ("Use this service"), if any.
+     */
+    #[Locked]
+    public ?int $solutionId = null;
+
+    /**
+     * The number of the request once it was sent.
+     */
+    #[Locked]
+    public ?string $requestNumber = null;
+
+    #[Locked]
+    public string $requesterName = '';
+
+    /**
+     * Pre-fill the form from the link that opened it: a route ("?from=China&to=Uzbekistan") or a service ("?service=road-freight").
+     */
+    public function mount(?string $from = null, ?string $to = null, ?string $service = null): void
+    {
+        $this->originCountry = Countries::code($from) ?? '';
+        $this->destinationCountry = Countries::code($to) ?? '';
+        $this->solutionId = filled($service) ? Solution::query()->where('slug', $service)->where('is_active', true)->value('id') : null;
+    }
+
+    /**
+     * @return array<string, string>
      */
     #[Computed]
-    public function solutions(): Collection
+    public function countries(): array
     {
-        return Solution::query()->visible()->get();
+        return Countries::options();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function routeRules(): array
+    {
+        return [
+            'originCountry' => ['required', Rule::in(array_keys($this->countries))],
+            'originCity' => ['required', 'string', 'max:120'],
+            'destinationCountry' => ['required', Rule::in(array_keys($this->countries))],
+            'destinationCity' => ['required', 'string', 'max:120'],
+            'cargoType' => ['required', Rule::enum(CargoType::class)],
+            'cargoName' => ['required', 'string', 'max:160'],
+            'weight' => ['required', 'numeric', 'min:0.1', 'max:10000000'],
+            'places' => ['required', 'integer', 'min:1', 'max:100000'],
+            'comment' => ['nullable', 'string', 'max:2000'],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function contactRules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:120'],
+            'phone' => ['required', 'string', 'max:40', 'regex:/^[\d\s()+\-]{6,}$/'],
+            'email' => ['required', 'email', 'max:160'],
+            'company' => ['required', 'string', 'max:160'],
+            'consent' => ['accepted'],
+        ];
     }
 
     /**
@@ -49,199 +121,260 @@ new class extends Component
      */
     protected function rules(): array
     {
-        return [
-            'name' => ['required', 'string', 'max:120'],
-            'company' => ['nullable', 'string', 'max:160'],
-            'email' => ['required', 'email', 'max:160'],
-            'phone' => ['required', 'string', 'max:40', 'regex:/^[\d\s()+\-]{6,}$/'],
-            'origin' => ['required', 'string', 'max:160'],
-            'destination' => ['required', 'string', 'max:160'],
-            'solutionId' => ['nullable', 'integer', Rule::exists(Solution::class, 'id')->where('is_active', true)],
-            'cargoDetails' => ['nullable', 'string', 'max:2000'],
-        ];
+        return [...$this->routeRules(), ...$this->contactRules()];
     }
 
-    /**
-     * @return array<string, string>
-     */
-    protected function messages(): array
+    public function next(): void
     {
-        return [
-            'required' => __('Please fill in this field.'),
-            'email' => __('Please enter a valid email address.'),
-            'phone.regex' => __('Please enter a valid phone number.'),
-            'max' => __('This value is too long.'),
-            'solutionId.exists' => __('Please choose a service from the list.'),
-        ];
+        $this->validate($this->routeRules());
+
+        $this->step = 2;
+    }
+
+    public function back(): void
+    {
+        $this->resetValidation();
+        $this->step = 1;
     }
 
     public function submit(): void
     {
-        $rateLimitKey = 'quote-request:'.request()->ip();
+        $this->validate($this->routeRules());
+        $validated = $this->validate();
 
-        if (RateLimiter::tooManyAttempts($rateLimitKey, self::MAX_ATTEMPTS)) {
-            $this->addError('form', __('Too many requests. Please try again in a few minutes.'));
-
+        if (! $this->attemptSubmission('quote-request')) {
             return;
         }
 
-        $validated = $this->validate();
-
-        RateLimiter::hit($rateLimitKey, self::DECAY_SECONDS);
-
-        QuoteRequest::query()->create([
+        $quoteRequest = QuoteRequest::query()->create([
+            'source' => QuoteRequestSource::QuotePage,
+            'solution_id' => $this->solutionId,
+            'origin_country' => Countries::name($validated['originCountry'], 'en'),
+            'origin_city' => $validated['originCity'],
+            'destination_country' => Countries::name($validated['destinationCountry'], 'en'),
+            'destination_city' => $validated['destinationCity'],
+            'cargo_type' => $validated['cargoType'],
+            'cargo_name' => $validated['cargoName'],
+            'weight' => $validated['weight'],
+            'places' => (int) $validated['places'],
+            'comment' => $validated['comment'] ?: null,
             'name' => $validated['name'],
-            'company' => $validated['company'] ?: null,
-            'email' => $validated['email'],
             'phone' => $validated['phone'],
-            'origin' => $validated['origin'],
-            'destination' => $validated['destination'],
-            'solution_id' => $validated['solutionId'],
-            'cargo_details' => $validated['cargoDetails'] ?: null,
+            'email' => $validated['email'],
+            'company' => $validated['company'],
             'locale' => app()->getLocale(),
             'ip_address' => request()->ip(),
         ]);
 
-        $this->reset(['name', 'company', 'email', 'phone', 'origin', 'destination', 'solutionId', 'cargoDetails']);
-        $this->submitted = true;
+        $this->notifyStaff(new QuoteRequestReceived($quoteRequest));
+
+        $this->requestNumber = $quoteRequest->number();
+        $this->requesterName = $validated['name'];
+        $this->reset([
+            'step', 'originCountry', 'originCity', 'destinationCountry', 'destinationCity', 'cargoType', 'cargoName',
+            'weight', 'places', 'comment', 'name', 'phone', 'email', 'company', 'consent',
+        ]);
     }
 
-    public function startOver(): void
+    /**
+     * The route and cargo of step 1 in one line, e.g. "Guangzhou, China → Tashkent, Uzbekistan · Spare parts · 1 200 kg · 8 places".
+     */
+    public function summary(): string
     {
-        $this->submitted = false;
-        $this->resetValidation();
+        $place = fn (string $city, string $country): string => collect([$city, $this->countries[$country] ?? null])->filter()->implode(', ');
+
+        return collect([
+            $place($this->originCity, $this->originCountry).' → '.$place($this->destinationCity, $this->destinationCountry),
+            $this->cargoName,
+            is_numeric($this->weight) ? __(':weight kg', ['weight' => Number::format((float) $this->weight, locale: app()->getLocale())]) : null,
+            is_numeric($this->places) ? trans_choice(':count place|:count places', (int) $this->places) : null,
+        ])->filter()->implode(' · ');
     }
 };
 ?>
 
-<div
-    x-data="{ open: false }"
-    x-on:open-quote-request.window="open = true; if ($wire.submitted) { $wire.startOver() }"
-    x-on:keydown.escape.window="open = false"
->
-    <div
-        x-cloak
-        x-show="open"
-        x-transition.opacity.duration.200ms
-        class="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 md:items-center md:p-6"
-        x-on:click.self="open = false"
-    >
-        <div
-            x-show="open"
-            x-transition.duration.200ms
-            x-trap.noscroll="open"
-            class="relative max-h-[95svh] w-full max-w-2xl overflow-y-auto rounded-t-2xl bg-white p-6 shadow-2xl md:rounded-2xl md:p-10"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="quote-request-title"
-        >
-            <button
-                type="button"
-                class="absolute top-4 right-4 flex size-10 cursor-pointer items-center justify-center rounded-full bg-mist text-ink transition hover:bg-line md:top-6 md:right-6"
-                x-on:click="open = false"
-                aria-label="{{ __('Close') }}"
-            >
-                <x-icons.close class="size-5" />
-            </button>
+@php
+    $contacts = \App\Models\Setting::group('contacts');
+@endphp
 
-            @if ($submitted)
-                <div class="py-10 text-center">
-                    <div class="mx-auto flex size-16 items-center justify-center rounded-full bg-brand-soft text-brand">
-                        <svg class="size-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>
-                    </div>
-                    <h2 id="quote-request-title" class="mt-6 text-3xl tracking-tight text-ink">{{ __('Thank you!') }}</h2>
-                    <p class="mt-3 text-lg text-muted">{{ __('We have received your request and will contact you shortly.') }}</p>
-                    <button type="button" class="mt-8 cursor-pointer rounded-lg bg-mist px-8 py-4 text-base text-ink transition hover:bg-line" x-on:click="open = false">
-                        {{ __('Close') }}
-                    </button>
+<div>
+    @if ($requestNumber)
+        {{-- Success --}}
+        <div class="flex flex-col items-center gap-6 rounded-2xl bg-mist px-6 py-12 text-center md:px-12 md:py-14" role="status">
+            <span class="flex size-[72px] items-center justify-center rounded-full bg-brand text-white">
+                <x-icons.check class="size-8" />
+            </span>
+            <div class="flex flex-col gap-3">
+                <p class="text-[32px] leading-[1.2] font-medium tracking-[-0.04em] text-ink">{{ __('Request sent') }}</p>
+                <p class="mx-auto max-w-[400px] text-base leading-[1.4] tracking-[-0.02em] text-muted">{{ __('Thank you, :name! Your manager will contact you within 2 working hours with a fixed quote.', ['name' => $requesterName]) }}</p>
+            </div>
+            <p class="inline-flex items-center gap-2 rounded-md border border-line bg-white px-3 py-2 font-mono text-xs leading-none uppercase">
+                <span class="text-muted">{{ __('Request no.') }}</span>
+                <span class="text-ink">{{ $requestNumber }}</span>
+            </p>
+            <div class="flex w-full max-w-[432px] flex-col gap-3">
+                @if (filled($contacts['telegram'] ?? null))
+                    <a href="{{ $contacts['telegram'] }}" target="_blank" rel="noopener" class="inline-flex h-[58px] items-center justify-center gap-2.5 rounded-xl bg-brand px-6 text-base leading-[1.4] font-medium text-white transition hover:bg-brand/85">
+                        <x-icons.telegram class="size-5" />
+                        {{ __('Message us on Telegram') }}
+                    </a>
+                @endif
+                <x-site.button :href="localized_route('home')" variant="white" class="h-[58px]">{{ __('Back to home') }}</x-site.button>
+            </div>
+        </div>
+    @else
+        <div class="flex flex-col gap-8 rounded-2xl bg-mist p-5 md:p-10">
+            {{-- Stepper --}}
+            <div class="flex items-center gap-3 md:gap-4">
+                <div class="flex shrink-0 items-center gap-3">
+                    <span @class([
+                        'flex size-8 items-center justify-center rounded-full font-mono text-sm leading-none',
+                        'bg-brand text-white',
+                    ])>
+                        @if ($step > 1)
+                            <x-icons.check class="size-4" />
+                        @else
+                            1
+                        @endif
+                    </span>
+                    <span class="text-base leading-[1.4] tracking-[-0.02em] text-ink max-md:hidden">{{ __('Route & cargo') }}</span>
                 </div>
-            @else
-                <x-site.section-label>{{ __('Request a quote') }}</x-site.section-label>
-                <h2 id="quote-request-title" class="mt-4 pr-12 text-3xl leading-tight tracking-tight text-ink md:text-4xl">{{ __('Tell us about your cargo') }}</h2>
-                <p class="mt-3 text-base text-muted">{{ __('We will estimate the cost and get back to you within one business day.') }}</p>
+                <span @class(['h-0.5 flex-1 rounded-full', 'bg-brand' => $step > 1, 'bg-line' => $step === 1])></span>
+                <div class="flex shrink-0 items-center gap-3">
+                    <span @class([
+                        'flex size-8 items-center justify-center rounded-full font-mono text-sm leading-none',
+                        'bg-brand text-white' => $step === 2,
+                        'border border-line bg-white text-muted' => $step === 1,
+                    ])>2</span>
+                    <span @class(['text-base leading-[1.4] tracking-[-0.02em] max-md:hidden', 'text-ink' => $step === 2, 'text-muted' => $step === 1])>{{ __('Contact details') }}</span>
+                </div>
+                <span class="ml-auto shrink-0 font-mono text-xs leading-none text-muted uppercase md:ml-4">{{ __('Step :step of 2', ['step' => $step]) }}</span>
+            </div>
 
-                <form wire:submit="submit" class="mt-8 grid gap-5 md:grid-cols-2" novalidate>
-                    @php
-                        $fields = [
-                            ['model' => 'name', 'label' => __('Your name'), 'type' => 'text', 'autocomplete' => 'name', 'required' => true],
-                            ['model' => 'company', 'label' => __('Company'), 'type' => 'text', 'autocomplete' => 'organization', 'required' => false],
-                            ['model' => 'email', 'label' => __('Email'), 'type' => 'email', 'autocomplete' => 'email', 'required' => true],
-                            ['model' => 'phone', 'label' => __('Phone'), 'type' => 'tel', 'autocomplete' => 'tel', 'required' => true],
-                            ['model' => 'origin', 'label' => __('From (city, country)'), 'type' => 'text', 'autocomplete' => 'off', 'required' => true],
-                            ['model' => 'destination', 'label' => __('To (city, country)'), 'type' => 'text', 'autocomplete' => 'off', 'required' => true],
-                        ];
-                    @endphp
+            @if ($step === 1)
+                <form wire:submit="next" class="flex flex-col gap-8" novalidate>
+                    <div class="flex flex-col gap-2">
+                        <h2 class="text-2xl leading-[1.2] font-medium tracking-[-0.03em] text-ink md:text-[32px]">{{ __('Where and what are we shipping?') }}</h2>
+                        <p class="text-base leading-[1.4] tracking-[-0.02em] text-muted">{{ __('Approximate values are fine — your manager will confirm the details.') }}</p>
+                    </div>
 
-                    @foreach ($fields as $field)
-                        <div wire:key="quote-field-{{ $field['model'] }}">
-                            <label for="quote-{{ $field['model'] }}" class="text-sm text-ink">
-                                {{ $field['label'] }}@if ($field['required'])<span class="text-brand"> *</span>@endif
-                            </label>
-                            <input
-                                id="quote-{{ $field['model'] }}"
-                                type="{{ $field['type'] }}"
-                                wire:model="{{ $field['model'] }}"
-                                autocomplete="{{ $field['autocomplete'] }}"
-                                @class([
-                                    'mt-2 w-full rounded-lg border bg-white px-4 py-3 text-base text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20',
-                                    'border-red-500' => $errors->has($field['model']),
-                                    'border-line' => ! $errors->has($field['model']),
-                                ])
-                            >
-                            @error($field['model'])
-                                <p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>
-                            @enderror
+                    <fieldset class="flex flex-col gap-6">
+                        <legend class="mb-6 flex w-full items-center gap-3 font-mono text-xs leading-none text-muted uppercase">{{ __('Route') }}<span class="h-px flex-1 bg-line"></span></legend>
+                        <div class="grid gap-6 md:grid-cols-2 md:gap-x-4">
+                            <x-site.form.field :label="__('Country of departure')" for="quote-origin-country" error="originCountry" required>
+                                <x-site.form.select id="quote-origin-country" wire:model="originCountry" tone="white" :invalid="$errors->has('originCountry')">
+                                    <option value="">{{ __('Select country') }}</option>
+                                    @foreach ($this->countries as $code => $country)
+                                        <option value="{{ $code }}">{{ $country }}</option>
+                                    @endforeach
+                                </x-site.form.select>
+                            </x-site.form.field>
+                            <x-site.form.field :label="__('City of departure')" for="quote-origin-city" error="originCity" required>
+                                <x-site.form.input id="quote-origin-city" wire:model="originCity" autocomplete="off" :placeholder="__('Enter city')" tone="white" :invalid="$errors->has('originCity')" />
+                            </x-site.form.field>
+                            <x-site.form.field :label="__('Country of destination')" for="quote-destination-country" error="destinationCountry" required>
+                                <x-site.form.select id="quote-destination-country" wire:model="destinationCountry" tone="white" :invalid="$errors->has('destinationCountry')">
+                                    <option value="">{{ __('Select country') }}</option>
+                                    @foreach ($this->countries as $code => $country)
+                                        <option value="{{ $code }}">{{ $country }}</option>
+                                    @endforeach
+                                </x-site.form.select>
+                            </x-site.form.field>
+                            <x-site.form.field :label="__('City of destination')" for="quote-destination-city" error="destinationCity" required>
+                                <x-site.form.input id="quote-destination-city" wire:model="destinationCity" autocomplete="off" :placeholder="__('Enter city')" tone="white" :invalid="$errors->has('destinationCity')" />
+                            </x-site.form.field>
                         </div>
-                    @endforeach
+                    </fieldset>
 
-                    <div class="md:col-span-2">
-                        <label for="quote-solution" class="text-sm text-ink">{{ __('Type of transport') }}</label>
-                        <select
-                            id="quote-solution"
-                            wire:model="solutionId"
-                            class="mt-2 w-full rounded-lg border border-line bg-white px-4 py-3 text-base text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
-                        >
-                            <option value="">{{ __('Not sure yet') }}</option>
-                            @foreach ($this->solutions as $solution)
-                                <option wire:key="quote-solution-{{ $solution->id }}" value="{{ $solution->id }}">{{ $solution->translate('title') }}</option>
-                            @endforeach
-                        </select>
-                        @error('solutionId')
-                            <p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>
+                    <fieldset class="flex flex-col gap-6">
+                        <legend class="mb-6 flex w-full items-center gap-3 font-mono text-xs leading-none text-muted uppercase">{{ __('Cargo') }}<span class="h-px flex-1 bg-line"></span></legend>
+                        <div class="grid gap-6 md:grid-cols-2 md:gap-x-4">
+                            <x-site.form.field :label="__('Cargo type')" for="quote-cargo-type" error="cargoType" required>
+                                <x-site.form.select id="quote-cargo-type" wire:model="cargoType" tone="white" :invalid="$errors->has('cargoType')">
+                                    <option value="">{{ __('Select cargo type') }}</option>
+                                    @foreach (CargoType::cases() as $type)
+                                        <option value="{{ $type->value }}">{{ $type->getLabel() }}</option>
+                                    @endforeach
+                                </x-site.form.select>
+                            </x-site.form.field>
+                            <x-site.form.field :label="__('Cargo name')" for="quote-cargo-name" error="cargoName" required>
+                                <x-site.form.input id="quote-cargo-name" wire:model="cargoName" :placeholder="__('e.g. Spare parts, textiles')" tone="white" :invalid="$errors->has('cargoName')" />
+                            </x-site.form.field>
+                            <x-site.form.field :label="__('Weight, kg')" for="quote-weight" error="weight" required>
+                                <x-site.form.input id="quote-weight" type="number" inputmode="decimal" min="0" step="any" wire:model="weight" placeholder="0" tone="white" :invalid="$errors->has('weight')" />
+                            </x-site.form.field>
+                            <x-site.form.field :label="__('Number of places')" for="quote-places" error="places" required>
+                                <x-site.form.input id="quote-places" type="number" inputmode="numeric" min="1" step="1" wire:model="places" placeholder="0" tone="white" :invalid="$errors->has('places')" />
+                            </x-site.form.field>
+                            <x-site.form.field :label="__('Comment (optional)')" for="quote-comment" error="comment" class="md:col-span-2">
+                                <x-site.form.textarea id="quote-comment" wire:model="comment" :placeholder="__('Dimensions, desired dates, special requirements…')" tone="white" :invalid="$errors->has('comment')" />
+                            </x-site.form.field>
+                        </div>
+                    </fieldset>
+
+                    <div class="flex flex-col-reverse gap-4 md:flex-row md:items-center md:justify-between">
+                        <p class="flex items-center gap-2 text-sm leading-[1.4] tracking-[-0.02em] text-muted"><x-icons.lock class="size-4 shrink-0" />{{ __('Your data is used only to prepare the quote') }}</p>
+                        <x-site.button type="submit" icon="arrow-right-small" class="h-[58px]" wire:loading.attr="disabled" wire:target="next">{{ __('Next: contact details') }}</x-site.button>
+                    </div>
+                </form>
+            @else
+                <form wire:submit="submit" class="flex flex-col gap-8" novalidate>
+                    <div class="flex items-center justify-between gap-4 rounded-xl bg-white px-5 py-4">
+                        <div class="flex min-w-0 flex-col gap-1.5">
+                            <p class="font-mono text-xs leading-none text-muted uppercase">{{ __('Your shipment') }}</p>
+                            <p class="text-sm leading-[1.4] tracking-[-0.02em] text-ink md:text-base">{{ $this->summary() }}</p>
+                        </div>
+                        <button type="button" wire:click="back" class="shrink-0 cursor-pointer text-base text-brand transition hover:text-brand/75">{{ __('Edit') }}</button>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <h2 class="text-2xl leading-[1.2] font-medium tracking-[-0.03em] text-ink md:text-[32px]">{{ __('How can we reach you?') }}</h2>
+                        <p class="text-base leading-[1.4] tracking-[-0.02em] text-muted">{{ __('We will send the quote and call only about this shipment.') }}</p>
+                    </div>
+
+                    <div class="grid gap-6 md:grid-cols-2 md:gap-x-4">
+                        <x-site.form.field :label="__('Full name')" for="quote-name" error="name" required>
+                            <x-site.form.input id="quote-name" wire:model="name" autocomplete="name" :placeholder="__('Your full name')" tone="white" :invalid="$errors->has('name')" />
+                        </x-site.form.field>
+                        <x-site.form.field :label="__('Phone')" for="quote-phone" error="phone" required>
+                            <x-site.form.input id="quote-phone" type="tel" wire:model="phone" autocomplete="tel" placeholder="+998 __ ___ __ __" tone="white" :invalid="$errors->has('phone')" />
+                        </x-site.form.field>
+                        <x-site.form.field :label="__('Email')" for="quote-email" error="email" required>
+                            <x-site.form.input id="quote-email" type="email" wire:model="email" autocomplete="email" placeholder="name@company.com" tone="white" :invalid="$errors->has('email')" />
+                        </x-site.form.field>
+                        <x-site.form.field :label="__('Company name')" for="quote-company" error="company" required>
+                            <x-site.form.input id="quote-company" wire:model="company" autocomplete="organization" :placeholder="__('Company')" tone="white" :invalid="$errors->has('company')" />
+                        </x-site.form.field>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label class="flex cursor-pointer items-start gap-3 text-sm leading-[1.4] tracking-[-0.02em] text-muted">
+                            <input type="checkbox" wire:model="consent" class="mt-0.5 size-[18px] shrink-0 cursor-pointer rounded accent-brand">
+                            <x-site.privacy-text :text="__('I agree to the processing of my personal data in accordance with the [Privacy policy]')" />
+                        </label>
+                        @error('consent')
+                            <p class="text-sm text-red-600">{{ $message }}</p>
                         @enderror
                     </div>
 
-                    <div class="md:col-span-2">
-                        <label for="quote-cargo-details" class="text-sm text-ink">{{ __('Cargo details') }}</label>
-                        <textarea
-                            id="quote-cargo-details"
-                            wire:model="cargoDetails"
-                            rows="3"
-                            placeholder="{{ __('Type of goods, weight, volume, desired dates…') }}"
-                            class="mt-2 w-full resize-y rounded-lg border border-line bg-white px-4 py-3 text-base text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
-                        ></textarea>
-                        @error('cargoDetails')
-                            <p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
+                    <x-site.form.spam-protection />
 
                     @error('form')
-                        <p class="text-sm text-red-600 md:col-span-2">{{ $message }}</p>
+                        <p class="text-sm text-red-600">{{ $message }}</p>
                     @enderror
 
-                    <div class="md:col-span-2">
-                        <button
-                            type="submit"
-                            class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-8 py-4 text-base text-white transition hover:bg-brand/85 disabled:opacity-60 md:w-auto"
-                            wire:loading.attr="disabled"
-                            wire:target="submit"
-                        >
+                    <div class="flex items-center justify-between gap-4">
+                        <x-site.button wire:click="back" variant="outline" class="h-[58px] px-6">
+                            <x-icons.arrow-left class="size-5" />
+                            {{ __('Back') }}
+                        </x-site.button>
+                        <x-site.button type="submit" icon="arrow-right-small" class="h-[58px]" wire:loading.attr="disabled" wire:target="submit">
                             <span wire:loading.remove wire:target="submit">{{ __('Send request') }}</span>
                             <span wire:loading wire:target="submit">{{ __('Sending…') }}</span>
-                        </button>
+                        </x-site.button>
                     </div>
                 </form>
             @endif
         </div>
-    </div>
+    @endif
 </div>
