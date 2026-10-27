@@ -2,9 +2,10 @@
 
 namespace App\Filament\Resources\Solutions\Tables;
 
+use App\Filament\Resources\Solutions\SolutionResource;
+use App\Filament\Support\DeleteWhenUnused;
 use App\Models\Solution;
 use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -25,15 +26,17 @@ class SolutionsTable
                 TextColumn::make('title')
                     ->label('Название')
                     ->state(fn (Solution $record): string => $record->translate('title')),
+                ToggleColumn::make('show_on_home')
+                    ->label('На главной'),
                 ToggleColumn::make('is_active')
-                    ->label('На сайте'),
+                    ->label('В каталоге'),
             ])
             ->recordActions([
                 EditAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteWhenUnused::bulkAction(Solution::class, SolutionResource::isInUse(...), SolutionResource::KEPT_WHEN_IN_USE),
                 ]),
             ]);
     }

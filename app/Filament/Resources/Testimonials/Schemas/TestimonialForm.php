@@ -2,8 +2,9 @@
 
 namespace App\Filament\Resources\Testimonials\Schemas;
 
+use App\Filament\Support\ImageUpload;
+use App\Filament\Support\SortOrderInput;
 use App\Filament\Support\TranslatableTabs;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -24,12 +25,8 @@ class TestimonialForm
                             ->label('Имя автора')
                             ->required()
                             ->maxLength(100),
-                        FileUpload::make('photo')
+                        ImageUpload::avatar('photo', 'testimonials')
                             ->label('Фото автора')
-                            ->image()
-                            ->avatar()
-                            ->disk('public')
-                            ->directory('testimonials')
                             ->maxSize(2048),
                     ]),
                 TranslatableTabs::make(fn (string $locale, bool $isRequired): array => [
@@ -47,10 +44,7 @@ class TestimonialForm
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
-                        TextInput::make('sort_order')
-                            ->label('Порядок')
-                            ->numeric()
-                            ->default(0),
+                        SortOrderInput::make(),
                         Toggle::make('is_active')
                             ->label('Показывать на сайте')
                             ->default(true)

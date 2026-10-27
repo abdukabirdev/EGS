@@ -21,13 +21,23 @@ class SolutionResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTruck;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Главная страница';
+    protected static string|UnitEnum|null $navigationGroup = 'Услуги';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 1;
 
     protected static ?string $modelLabel = 'услугу';
 
-    protected static ?string $pluralModelLabel = 'Услуги (Solutions)';
+    protected static ?string $pluralModelLabel = 'Услуги';
+
+    /**
+     * Why a service named in quote requests is not deleted: it would disappear from those requests.
+     */
+    public const string KEPT_WHEN_IN_USE = 'Услуги, указанные в заявках клиентов, не удаляются — иначе они пропадут из этих заявок. Чтобы убрать услугу с сайта, выключите «Опубликовать в каталоге услуг» и «Показывать в слайдере на главной».';
+
+    public static function isInUse(Solution $solution): bool
+    {
+        return $solution->quoteRequests()->exists();
+    }
 
     public static function form(Schema $schema): Schema
     {

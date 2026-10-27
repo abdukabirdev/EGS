@@ -28,13 +28,18 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->profile(isSimple: false)
             ->brandName('EGS Group')
             ->colors([
                 'primary' => Color::Blue,
             ])
             ->navigationGroups([
                 'Заявки',
+                'Страницы сайта',
                 'Главная страница',
+                'Услуги',
+                'О компании',
+                'Команда и карьера',
                 'Новости',
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')

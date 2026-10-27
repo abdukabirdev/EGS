@@ -3,8 +3,9 @@
 namespace App\Filament\Resources\Advantages\Schemas;
 
 use App\Enums\AdvantageIcon;
+use App\Filament\Support\ImageUpload;
+use App\Filament\Support\SortOrderInput;
 use App\Filament\Support\TranslatableTabs;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -33,20 +34,14 @@ class AdvantageForm
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
-                        FileUpload::make('image')
+                        ImageUpload::make('image', 'advantages')
                             ->label('Фоновое фото')
-                            ->image()
-                            ->disk('public')
-                            ->directory('advantages')
                             ->maxSize(5120)
                             ->columnSpanFull(),
                         Select::make('icon')
                             ->label('Иконка')
                             ->options(AdvantageIcon::class),
-                        TextInput::make('sort_order')
-                            ->label('Порядок')
-                            ->numeric()
-                            ->default(0),
+                        SortOrderInput::make(),
                         Toggle::make('is_active')
                             ->label('Показывать на сайте')
                             ->default(true)

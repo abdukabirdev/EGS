@@ -2,7 +2,8 @@
 
 namespace App\Filament\Resources\Brands\Schemas;
 
-use Filament\Forms\Components\FileUpload;
+use App\Filament\Support\ImageUpload;
+use App\Filament\Support\SortOrderInput;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -26,20 +27,13 @@ class BrandForm
                             ->label('Ссылка на сайт')
                             ->url()
                             ->maxLength(255),
-                        FileUpload::make('logo')
+                        ImageUpload::make('logo', 'brands')
                             ->label('Логотип')
-                            ->helperText('PNG или SVG на прозрачном фоне, тёмный логотип.')
-                            ->image()
-                            ->acceptedFileTypes(['image/png', 'image/svg+xml', 'image/webp'])
-                            ->disk('public')
-                            ->directory('brands')
+                            ->helperText('PNG или WebP на прозрачном фоне, тёмный логотип.')
                             ->maxSize(2048)
                             ->required()
                             ->columnSpanFull(),
-                        TextInput::make('sort_order')
-                            ->label('Порядок')
-                            ->numeric()
-                            ->default(0),
+                        SortOrderInput::make(),
                         Toggle::make('is_active')
                             ->label('Показывать на сайте')
                             ->default(true)

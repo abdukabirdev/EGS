@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Statistics\Schemas;
 
 use App\Enums\StatisticIcon;
+use App\Filament\Support\SortOrderInput;
 use App\Filament\Support\TranslatableTabs;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -22,6 +23,10 @@ class StatisticForm
                         ->placeholder('Clients Served')
                         ->required($isRequired)
                         ->maxLength(100),
+                    TextInput::make("caption.{$locale}")
+                        ->label('Пояснение (страница «О компании»)')
+                        ->placeholder('On the market since 2014')
+                        ->maxLength(120),
                 ]),
                 Section::make()
                     ->columns(2)
@@ -33,12 +38,17 @@ class StatisticForm
                             ->required()
                             ->maxLength(20),
                         Select::make('icon')
-                            ->label('Иллюстрация')
+                            ->label('Иллюстрация (главная)')
                             ->options(StatisticIcon::class),
-                        TextInput::make('sort_order')
-                            ->label('Порядок')
-                            ->numeric()
-                            ->default(0),
+                        Toggle::make('show_on_home')
+                            ->label('Показывать на главной')
+                            ->default(true)
+                            ->inline(false),
+                        Toggle::make('show_on_about')
+                            ->label('Показывать на странице «О компании»')
+                            ->default(true)
+                            ->inline(false),
+                        SortOrderInput::make(),
                         Toggle::make('is_active')
                             ->label('Показывать на сайте')
                             ->default(true)

@@ -2,11 +2,13 @@
 
 namespace App\Filament\Resources\Posts\Schemas;
 
+use App\Filament\Support\ArticleEditor;
+use App\Filament\Support\ImageUpload;
 use App\Filament\Support\TranslatableTabs;
 use App\Models\Post;
+use App\Models\PostCategory;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -32,16 +34,16 @@ class PostForm
                                 $set('slug', Str::slug((string) $state));
                             }
                         }),
-                    TextInput::make("category.{$locale}")
-                        ->label('Рубрика')
-                        ->placeholder('Trade routes')
-                        ->maxLength(50),
                     Textarea::make("excerpt.{$locale}")
                         ->label('Краткое описание')
                         ->rows(2)
                         ->maxLength(300),
-                    RichEditor::make("content.{$locale}")
-                        ->label('Текст статьи'),
+                    ArticleEditor::make("content.{$locale}")
+                        ->label('Текст статьи')
+                        ->helperText('Первый абзац показывается крупнее (лид). Для цитаты используйте блок цитаты, а второй строкой в нём — автора.'),
+                    TextInput::make("image_caption.{$locale}")
+                        ->label('Подпись к обложке')
+                        ->maxLength(200),
                 ]),
                 Section::make()
                     ->columns(2)
@@ -49,23 +51,31 @@ class PostForm
                     ->schema([
                         TextInput::make('slug')
                             ->label('URL (slug)')
+                            ->validationAttribute('URL (slug)')
                             ->required()
                             ->alphaDash()
                             ->maxLength(200)
                             ->unique(Post::class, 'slug', ignoreRecord: true),
+                        Select::make('post_category_id')
+                            ->label('Рубрика')
+                            ->options(fn (): array => PostCategory::query()
+                                ->orderBy('sort_order')
+                                ->get()
+                                ->mapWithKeys(fn (PostCategory $category): array => [$category->id => $category->translate('name')])
+                                ->all())
+                            ->searchable(),
                         DateTimePicker::make('published_at')
                             ->label('Дата публикации')
                             ->default(now()),
-                        FileUpload::make('image')
+                        ImageUpload::make('image', 'posts')
                             ->label('Обложка')
-                            ->image()
-                            ->disk('public')
-                            ->directory('posts')
                             ->maxSize(5120)
                             ->columnSpanFull(),
                         Toggle::make('is_published')
                             ->label('Опубликовано')
                             ->default(true),
+                        Toggle::make('is_featured')
+                            ->label('Главная новость (крупно вверху страницы новостей)'),
                     ]),
             ]);
     }

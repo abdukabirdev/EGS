@@ -2,13 +2,21 @@
 
 namespace App\Filament\Resources\Solutions\Schemas;
 
+use App\Enums\FeatureIcon;
+use App\Filament\Support\ImageUpload;
+use App\Filament\Support\SortOrderInput;
 use App\Filament\Support\TranslatableTabs;
-use Filament\Forms\Components\FileUpload;
+use App\Models\Solution;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Str;
 
 class SolutionForm
 {
@@ -16,36 +24,145 @@ class SolutionForm
     {
         return $schema
             ->components([
-                TranslatableTabs::make(fn (string $locale, bool $isRequired): array => [
-                    TextInput::make("title.{$locale}")
-                        ->label('Название')
-                        ->placeholder('Road Freight')
-                        ->required($isRequired)
-                        ->maxLength(100),
-                    Textarea::make("description.{$locale}")
-                        ->label('Описание')
-                        ->rows(3)
-                        ->maxLength(500),
-                ]),
+                Section::make('Название и описания')
+                    ->columnSpanFull()
+                    ->schema([
+                        TranslatableTabs::make(fn (string $locale, bool $isRequired): array => [
+                            TextInput::make("title.{$locale}")
+                                ->label('Название')
+                                ->placeholder('Road Freight')
+                                ->required($isRequired)
+                                ->maxLength(100)
+                                ->live(onBlur: true)
+                                ->afterStateUpdated(function (?string $state, Set $set, string $operation) use ($isRequired): void {
+                                    if ($isRequired && $operation === 'create') {
+                                        $set('slug', Str::slug((string) $state));
+                                    }
+                                }),
+                            Textarea::make("description.{$locale}")
+                                ->label('Описание на главной (слайдер услуг)')
+                                ->rows(2)
+                                ->maxLength(500),
+                            Textarea::make("summary.{$locale}")
+                                ->label('Описание в каталоге услуг')
+                                ->rows(2)
+                                ->maxLength(300),
+                            Textarea::make("intro.{$locale}")
+                                ->label('Подзаголовок страницы услуги')
+                                ->rows(2)
+                                ->maxLength(300),
+                            Grid::make(2)->schema([
+                                TextInput::make("transit_time.{$locale}")
+                                    ->label('Срок доставки')
+                                    ->placeholder('5–14 days')
+                                    ->maxLength(40),
+                                TextInput::make("best_for.{$locale}")
+                                    ->label('Лучше всего для')
+                                    ->placeholder('Regular B2B supplies')
+                                    ->maxLength(80),
+                            ]),
+                        ], 'main'),
+                    ]),
+                Section::make('Страница услуги')
+                    ->columnSpanFull()
+                    ->collapsible()
+                    ->schema([
+                        TranslatableTabs::make(fn (string $locale): array => [
+                            Textarea::make("overview_heading.{$locale}")
+                                ->label('Заголовок блока «Service overview»')
+                                ->rows(2)
+                                ->maxLength(200),
+                            Textarea::make("overview_body.{$locale}")
+                                ->label('Текст блока «Service overview»')
+                                ->helperText('Пустая строка между абзацами разделяет их.')
+                                ->rows(6)
+                                ->maxLength(3000),
+                            Textarea::make("advantages_heading.{$locale}")
+                                ->label('Заголовок блока преимуществ')
+                                ->helperText('Перенос строки сохраняется на сайте.')
+                                ->rows(2)
+                                ->maxLength(120),
+                            TextInput::make("advantages_intro.{$locale}")
+                                ->label('Текст рядом с заголовком преимуществ')
+                                ->maxLength(200),
+                            TextInput::make("quote_heading.{$locale}")
+                                ->label('Заголовок формы быстрого расчёта')
+                                ->placeholder('Get a road freight quote within 2 hours.')
+                                ->maxLength(120),
+                        ], 'page'),
+                        Repeater::make('facts')
+                            ->label('Ключевые факты (под текстом)')
+                            ->schema([
+                                Grid::make(3)->schema(TranslatableTabs::inline(fn (string $locale, bool $isRequired): TextInput => TextInput::make("label.{$locale}")
+                                    ->label('Подпись')
+                                    ->placeholder('Transit time')
+                                    ->required($isRequired)
+                                    ->maxLength(40))),
+                                Grid::make(3)->schema(TranslatableTabs::inline(fn (string $locale, bool $isRequired): TextInput => TextInput::make("value.{$locale}")
+                                    ->label('Значение')
+                                    ->placeholder('5–14 days')
+                                    ->required($isRequired)
+                                    ->maxLength(60))),
+                            ])
+                            ->defaultItems(0)
+                            ->maxItems(6)
+                            ->reorderable()
+                            ->collapsible()
+                            ->itemLabel(fn (array $state): ?string => $state['label']['en'] ?? null)
+                            ->addActionLabel('Добавить факт'),
+                        Repeater::make('advantages')
+                            ->label('Преимущества (карточки)')
+                            ->schema([
+                                Select::make('icon')
+                                    ->label('Иконка')
+                                    ->options(FeatureIcon::class)
+                                    ->required(),
+                                Grid::make(3)->schema(TranslatableTabs::inline(fn (string $locale, bool $isRequired): TextInput => TextInput::make("title.{$locale}")
+                                    ->label('Заголовок')
+                                    ->required($isRequired)
+                                    ->maxLength(60))),
+                                Grid::make(3)->schema(TranslatableTabs::inline(fn (string $locale, bool $isRequired): Textarea => Textarea::make("text.{$locale}")
+                                    ->label('Текст')
+                                    ->rows(2)
+                                    ->required($isRequired)
+                                    ->maxLength(200))),
+                            ])
+                            ->defaultItems(0)
+                            ->maxItems(9)
+                            ->reorderable()
+                            ->collapsible()
+                            ->itemLabel(fn (array $state): ?string => $state['title']['en'] ?? null)
+                            ->addActionLabel('Добавить преимущество'),
+                    ]),
                 Section::make()
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
-                        FileUpload::make('image')
+                        TextInput::make('slug')
+                            ->label('URL (slug)')
+                            ->validationAttribute('URL (slug)')
+                            ->helperText('Адрес страницы: /solutions/…')
+                            ->required()
+                            ->alphaDash()
+                            ->maxLength(100)
+                            ->unique(Solution::class, 'slug', ignoreRecord: true),
+                        Select::make('icon')
+                            ->label('Иконка в каталоге')
+                            ->options(FeatureIcon::class),
+                        ImageUpload::make('image', 'solutions')
                             ->label('Фото')
-                            ->image()
-                            ->disk('public')
-                            ->directory('solutions')
                             ->maxSize(5120)
                             ->columnSpanFull(),
-                        TextInput::make('sort_order')
-                            ->label('Порядок')
-                            ->numeric()
-                            ->default(0),
-                        Toggle::make('is_active')
-                            ->label('Показывать на сайте')
+                        SortOrderInput::make(),
+                        Toggle::make('show_on_home')
+                            ->label('Показывать в слайдере на главной')
                             ->default(true)
                             ->inline(false),
+                        Toggle::make('is_active')
+                            ->label('Опубликовать в каталоге услуг (страница Solutions и страница услуги)')
+                            ->default(true)
+                            ->inline(false)
+                            ->columnSpanFull(),
                     ]),
             ]);
     }

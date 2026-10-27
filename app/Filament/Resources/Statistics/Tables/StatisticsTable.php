@@ -26,6 +26,10 @@ class StatisticsTable
                 TextColumn::make('icon')
                     ->label('Иллюстрация')
                     ->badge(),
+                ToggleColumn::make('show_on_home')
+                    ->label('На главной'),
+                ToggleColumn::make('show_on_about')
+                    ->label('«О компании»'),
                 ToggleColumn::make('is_active')
                     ->label('На сайте'),
             ])
