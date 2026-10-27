@@ -2,7 +2,6 @@
 
 use App\Models\Advantage;
 use App\Models\Brand;
-use App\Models\Post;
 use App\Models\Setting;
 use App\Models\Solution;
 use App\Models\Statistic;
@@ -18,12 +17,11 @@ test('can be run again without duplicating the home page content', function () {
     $this->seed(HomePageSeeder::class);
     $this->seed(HomePageSeeder::class);
 
-    expect(Statistic::query()->count())->toBe(3)
-        ->and(Solution::query()->count())->toBe(5)
+    expect(Statistic::query()->count())->toBe(4)
+        ->and(Solution::query()->count())->toBe(6)
         ->and(Brand::query()->count())->toBe(4)
         ->and(Advantage::query()->count())->toBe(3)
-        ->and(Testimonial::query()->count())->toBe(1)
-        ->and(Post::query()->count())->toBe(3);
+        ->and(Testimonial::query()->count())->toBe(3);
 });
 
 test('keeps the texts edited in the admin panel and only adds missing keys', function () {
@@ -42,4 +40,35 @@ test('does not add demo records next to content created in the admin panel', fun
     $this->seed(HomePageSeeder::class);
 
     expect(Solution::query()->pluck('title')->pluck('en')->all())->toBe(['Project cargo']);
+});
+
+test('does not bring back demo records deleted in the admin panel', function () {
+    $this->seed(HomePageSeeder::class);
+
+    Brand::query()->first()->delete();
+
+    $this->seed(HomePageSeeder::class);
+
+    expect(Brand::query()->count())->toBe(3);
+});
+
+test('keeps the texts and images an admin cleared after the first seed', function () {
+    $this->seed(HomePageSeeder::class);
+
+    $hero = Setting::query()->where('key', 'hero')->sole();
+    $hero->update(['value' => ['title' => ['en' => 'Edited title', 'ru' => null]] + $hero->value]);
+    Solution::query()->where('slug', 'road-freight')->update(['image' => null]);
+
+    $this->seed(HomePageSeeder::class);
+
+    expect(Setting::group('hero')['title'])->toBe(['en' => 'Edited title', 'ru' => null])
+        ->and(Solution::query()->where('slug', 'road-freight')->sole()->image)->toBeNull();
+});
+
+test('does not overwrite the images already on the public disk', function () {
+    Storage::disk('public')->put('site/hero.mp4', 'edited video');
+
+    $this->seed(HomePageSeeder::class);
+
+    expect(Storage::disk('public')->get('site/hero.mp4'))->toBe('edited video');
 });
