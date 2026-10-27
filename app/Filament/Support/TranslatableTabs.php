@@ -31,4 +31,19 @@ class TranslatableTabs
             ->tabs($tabs)
             ->columnSpanFull();
     }
+
+    /**
+     * One field per website language side by side, marked with the language code — for repeater items, where tabs take too much room.
+     *
+     * @param  Closure(string $locale, bool $isFallbackLocale): Field  $field
+     * @return list<Field>
+     */
+    public static function inline(Closure $field): array
+    {
+        $fallbackLocale = config()->string('app.fallback_locale');
+
+        return array_values(collect(config()->array('app.supported_locales'))
+            ->map(fn (string $language, string $locale): Field => $field($locale, $locale === $fallbackLocale)->hint(mb_strtoupper($locale)))
+            ->all());
+    }
 }

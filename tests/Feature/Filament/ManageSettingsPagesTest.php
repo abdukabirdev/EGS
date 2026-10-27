@@ -1,0 +1,41 @@
+<?php
+
+use App\Filament\Pages\ManageAboutPage;
+use App\Filament\Pages\ManageQuotePage;
+use App\Models\Setting;
+use App\Models\User;
+use Livewire\Livewire;
+
+test('saves the texts and lists of the about page and shows them on the site', function () {
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test(ManageAboutPage::class)
+        ->fillForm([
+            'about_page.title.en' => 'About EGS Group',
+            'about_page.title.ru' => 'О компании',
+            'about_page.story_heading.en' => 'Cargo across three continents',
+            'about_page.milestones' => [
+                ['year' => '2014', 'title' => ['en' => 'Company founded', 'ru' => 'Основание', 'uz' => ''], 'text' => ['en' => 'First office.']],
+            ],
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(Setting::group('about_page'))
+        ->title->toMatchArray(['en' => 'About EGS Group', 'ru' => 'О компании'])
+        ->and(array_values(Setting::group('about_page')['milestones'])[0])->toMatchArray(['year' => '2014']);
+
+    $this->get(route('about'))
+        ->assertSeeText('About EGS Group')
+        ->assertSeeText('Cargo across three continents')
+        ->assertSeeTextInOrder(['2014', 'Company founded']);
+});
+
+test('requires the English page title', function () {
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test(ManageQuotePage::class)
+        ->fillForm(['quote_page.title.en' => ''])
+        ->call('save')
+        ->assertHasFormErrors(['quote_page.title.en' => 'required']);
+});

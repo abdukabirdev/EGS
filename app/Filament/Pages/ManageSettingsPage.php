@@ -1,0 +1,150 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Filament\Support\ImageUpload;
+use App\Filament\Support\TranslatableTabs;
+use App\Models\Setting;
+use BackedEnum;
+use Closure;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Field;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Textarea;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\EmbeddedSchema;
+use Filament\Schemas\Components\Form;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\DB;
+use UnitEnum;
+
+/**
+ * An admin page that edits settings groups (texts and images of a website page), stored in the `settings` table.
+ *
+ * @property-read Schema $form
+ */
+abstract class ManageSettingsPage extends Page
+{
+    protected static string|BackedEnum|null $navigationIcon = null;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Страницы сайта';
+
+    /**
+     * @var array<string, mixed>|null
+     */
+    public ?array $data = [];
+
+    /**
+     * The settings groups edited on the page.
+     *
+     * @return list<string>
+     */
+    abstract public static function groups(): array;
+
+    public function mount(): void
+    {
+        $this->form->fill(collect(static::groups())
+            ->mapWithKeys(fn (string $group): array => [$group => Setting::group($group)])
+            ->all());
+    }
+
+    public function content(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                $this->getFormContentComponent(),
+            ]);
+    }
+
+    public function getFormContentComponent(): Component
+    {
+        return Form::make([EmbeddedSchema::make('form')])
+            ->id('form')
+            ->livewireSubmitHandler('save')
+            ->footer([
+                Actions::make([
+                    Action::make('save')
+                        ->label('Сохранить')
+                        ->submit('save')
+                        ->keyBindings(['mod+s']),
+                ])->sticky(),
+            ]);
+    }
+
+    public function save(): void
+    {
+        $data = $this->form->getState();
+
+        DB::transaction(function () use ($data): void {
+            foreach (static::groups() as $group) {
+                Setting::query()->updateOrCreate(['key' => $group], ['value' => $data[$group] ?? []]);
+            }
+        });
+
+        Notification::make()
+            ->success()
+            ->title('Сохранено')
+            ->send();
+    }
+
+    protected function imageUpload(string $name, string $label): FileUpload
+    {
+        return ImageUpload::make($name, 'site')
+            ->label($label)
+            ->maxSize(5120);
+    }
+
+    /**
+     * The title and the short description at the top of the page.
+     *
+     * @return list<Component>
+     */
+    protected function pageHeaderFields(string $group): array
+    {
+        return [
+            TranslatableTabs::make(fn (string $locale, bool $isRequired): array => [
+                Textarea::make("{$group}.title.{$locale}")
+                    ->label('Заголовок страницы')
+                    ->helperText('Перенос строки сохраняется на сайте.')
+                    ->rows(2)
+                    ->required($isRequired)
+                    ->maxLength(120),
+                Textarea::make("{$group}.intro.{$locale}")
+                    ->label('Описание под заголовком')
+                    ->rows(3)
+                    ->maxLength(300),
+            ], "{$group}-header"),
+        ];
+    }
+
+    /**
+     * A list of items (steps, values, ...) whose fields are given for every language side by side.
+     *
+     * @param  Closure(): list<Component>  $fields
+     */
+    protected function itemsRepeater(string $name, string $label, Closure $fields, string $itemTitle = 'title'): Repeater
+    {
+        return Repeater::make($name)
+            ->label($label)
+            ->schema($fields())
+            ->reorderable()
+            ->collapsible()
+            ->itemLabel(fn (array $state): ?string => $state[$itemTitle]['en'] ?? (is_string($state[$itemTitle] ?? null) ? $state[$itemTitle] : null))
+            ->addActionLabel('Добавить');
+    }
+
+    /**
+     * A row with one field per website language, for repeater items.
+     *
+     * @param  Closure(string $locale, bool $isFallbackLocale): Field  $field
+     */
+    protected function languages(Closure $field): Grid
+    {
+        return Grid::make(3)->schema(TranslatableTabs::inline($field));
+    }
+}
