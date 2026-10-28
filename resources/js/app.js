@@ -9,6 +9,25 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
  */
 window.lenis = new Lenis({ autoRaf: true, anchors: true, autoToggle: true });
 
+let turnstileScript = null;
+
+/**
+ * Loads the Cloudflare Turnstile script once, when the first form with a captcha appears.
+ */
+const loadTurnstile = () => turnstileScript ??= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.onload = () => resolve(window.turnstile);
+    script.onerror = () => {
+        turnstileScript = null;
+        reject(new Error('Turnstile could not be loaded.'));
+    };
+
+    document.head.append(script);
+});
+
 document.addEventListener('alpine:init', () => {
     /**
      * Switches the steps of a section, e.g. the logistics solutions.
@@ -202,6 +221,48 @@ document.addEventListener('alpine:init', () => {
         destroy() {
             this.observer?.disconnect();
             cancelAnimationFrame(this.frame);
+        },
+    }));
+
+    /**
+     * The Cloudflare Turnstile captcha of a form. The token it gives goes into the component's `captchaToken`
+     * (sent with the next submit); the server dispatches `captcha-reset` once it has used the token.
+     */
+    window.Alpine.data('captcha', (siteKey, language) => ({
+        widgetId: null,
+
+        init() {
+            this.$wire.$on('captcha-reset', () => this.reset());
+
+            loadTurnstile().then((turnstile) => {
+                if (! this.$el.isConnected) {
+                    return;
+                }
+
+                this.widgetId = turnstile.render(this.$el, {
+                    sitekey: siteKey,
+                    language,
+                    size: 'flexible',
+                    theme: 'light',
+                    callback: (token) => { this.$wire.captchaToken = token; },
+                    'expired-callback': () => { this.$wire.captchaToken = ''; },
+                    'error-callback': () => { this.$wire.captchaToken = ''; },
+                });
+            }).catch(() => {});
+        },
+
+        reset() {
+            this.$wire.captchaToken = '';
+
+            if (this.widgetId !== null) {
+                window.turnstile.reset(this.widgetId);
+            }
+        },
+
+        destroy() {
+            if (this.widgetId !== null) {
+                window.turnstile.remove(this.widgetId);
+            }
         },
     }));
 
