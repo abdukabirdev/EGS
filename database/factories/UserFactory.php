@@ -42,4 +42,15 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    /**
+     * Indicate that the staff member connected Telegram and gets the bot's notifications.
+     */
+    public function connectedToTelegram(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'telegram_chat_id' => fake()->unique()->numberBetween(100000, 999999999),
+            'telegram_username' => fake()->userName(),
+        ]);
+    }
 }

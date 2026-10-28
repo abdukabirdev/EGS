@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /*
@@ -47,4 +49,25 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * Turn the Telegram bot on; the tests fake the Bot API it calls.
+ */
+function enableTelegramBot(): void
+{
+    config(['services.telegram.bot_token' => '123456:test-token']);
+}
+
+/**
+ * The requests sent to a method of the faked Telegram Bot API, e.g. "sendMessage".
+ *
+ * @return list<Request>
+ */
+function telegramRequests(string $method): array
+{
+    return Http::recorded(fn (Request $request): bool => str_ends_with($request->url(), "/{$method}"))
+        ->map(fn (array $pair): Request => $pair[0])
+        ->values()
+        ->all();
 }
