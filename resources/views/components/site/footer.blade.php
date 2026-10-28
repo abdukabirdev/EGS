@@ -61,8 +61,8 @@
             <div class="flex flex-col gap-2 border-t border-white/30 pt-8 text-base leading-[1.4] tracking-[-0.04em] md:flex-row md:items-end md:justify-between md:pt-11 lg:leading-[1.2]">
                 <p class="text-center md:text-left">© {{ now()->year }} EGS Group, Inc. {{ __('All rights reserved.') }}</p>
                 <div class="flex justify-between md:gap-6 lg:gap-32">
-                    <a href="#" class="transition hover:text-white/70">{{ __('Terms of use') }}</a>
-                    <a href="#" class="transition hover:text-white/70">{{ __('Privacy Policy') }}</a>
+                    <a href="{{ localized_route('terms') }}" class="transition hover:text-white/70">{{ __('Terms of use') }}</a>
+                    <a href="{{ localized_route('privacy') }}" class="transition hover:text-white/70">{{ __('Privacy Policy') }}</a>
                 </div>
             </div>
         </div>

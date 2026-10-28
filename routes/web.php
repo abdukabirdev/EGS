@@ -17,6 +17,8 @@ Localization::routes(function (): void {
     Route::livewire('/news/{post}', 'pages::news.show')->name('news.show');
     Route::livewire('/contacts', 'pages::contacts')->name('contacts');
     Route::livewire('/request-a-quote', 'pages::request-quote')->name('quote');
+    Route::livewire('/privacy', 'pages::legal')->defaults('document', 'privacy')->name('privacy');
+    Route::livewire('/terms', 'pages::legal')->defaults('document', 'terms')->name('terms');
 });
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
