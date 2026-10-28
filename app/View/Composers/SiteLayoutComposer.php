@@ -3,6 +3,7 @@
 namespace App\View\Composers;
 
 use App\Models\Setting;
+use App\Support\Localization;
 use Illuminate\View\View;
 
 /**
@@ -12,29 +13,42 @@ class SiteLayoutComposer
 {
     public function compose(View $view): void
     {
-        $home = route('home');
-
         $view->with([
-            'navigation' => [
-                ['label' => __('Home'), 'url' => $home],
-                ['label' => __('About'), 'url' => "{$home}#about"],
-                ['label' => __('Solutions'), 'url' => "{$home}#solutions"],
-                ['label' => __('Certificates'), 'url' => "{$home}#certificates"],
-                ['label' => __('News'), 'url' => "{$home}#news"],
-                ['label' => __('Contact'), 'url' => "{$home}#contact"],
-            ],
-            'menuNavigation' => [
-                ['label' => __('Home'), 'url' => $home],
-                ['label' => __('About'), 'url' => "{$home}#about"],
-                ['label' => __('Solutions'), 'url' => "{$home}#solutions"],
-                ['label' => __('Careers'), 'url' => "{$home}#contact"],
-                ['label' => __('Insights'), 'url' => "{$home}#news"],
-                ['label' => __('Contacts'), 'url' => "{$home}#contact"],
-            ],
+            'navigation' => $this->links([
+                'home' => __('Home'),
+                'about' => __('About'),
+                'solutions.index' => __('Solutions'),
+                'certificates' => __('Certificates'),
+                'news.index' => __('News'),
+                'contacts' => __('Contact'),
+            ]),
+            'menuNavigation' => $this->links([
+                'home' => __('Home'),
+                'about' => __('About'),
+                'solutions.index' => __('Solutions'),
+                'vacancies' => __('Careers'),
+                'news.index' => __('News'),
+                'contacts' => __('Contacts'),
+            ]),
             'contacts' => Setting::group('contacts'),
             'company' => Setting::localizedGroup('company'),
             'footerContent' => Setting::localizedGroup('footer'),
             'locales' => config('app.supported_locales'),
         ]);
+    }
+
+    /**
+     * Build navigation items from route names; an item is current when its page or one of its sub-pages is open.
+     *
+     * @param  array<string, string>  $labels
+     * @return list<array{label: string, url: string, current: bool}>
+     */
+    protected function links(array $labels): array
+    {
+        return array_map(fn (string $route, string $label): array => [
+            'label' => $label,
+            'url' => localized_route($route),
+            'current' => request()->routeIs(...array_map(Localization::routeName(...), [$route, str_replace('.index', '.*', $route)])),
+        ], array_keys($labels), $labels);
     }
 }

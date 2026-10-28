@@ -4,6 +4,7 @@
     x-show="menuOpen"
     x-transition.opacity.duration.300ms
     x-trap.noscroll="menuOpen"
+    data-lenis-prevent
     class="fixed inset-0 z-50 overflow-y-auto bg-abyss text-white"
     role="dialog"
     aria-modal="true"
@@ -14,10 +15,10 @@
             <p class="text-[32px] leading-none font-medium tracking-[-0.04em] whitespace-nowrap md:text-5xl lg:text-[72px] lg:leading-[76px]">EGS Group</p>
 
             <div class="flex items-center gap-4 md:gap-6">
-                <div class="flex gap-3 font-mono text-sm uppercase md:text-base" aria-label="{{ __('Language') }}">
+                <div class="flex gap-3 font-mono text-sm uppercase md:text-base" role="group" aria-label="{{ __('Language') }}">
                     @foreach ($locales as $code => $language)
                         <a
-                            href="{{ route('locale.switch', $code) }}"
+                            href="{{ \App\Support\Localization::switchUrl($code) }}"
                             @class([
                                 'transition hover:text-white',
                                 'text-white' => app()->getLocale() === $code,
@@ -38,7 +39,7 @@
         </div>
 
         <nav
-            x-data="{ hovered: null }"
+            x-data="{ hovered: null, current: @js(collect($menuNavigation)->search(fn (array $item): bool => $item['current'])) }"
             class="flex flex-col border-white/12 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:h-full lg:border-r"
             aria-label="{{ __('Main navigation') }}"
         >
@@ -49,16 +50,16 @@
                     x-on:mouseenter="hovered = {{ $loop->index }}"
                     x-on:mouseleave="hovered = null"
                     class="group flex flex-1 items-center justify-between border-white/12 py-5 pr-4 pl-4 transition-[background-color,padding] duration-300 not-last:border-b md:pr-6 md:pl-6 lg:py-0 lg:pr-12 lg:pl-14"
-                    x-bind:class="(hovered ?? 0) === {{ $loop->index }} ? 'bg-brand border-transparent md:!pl-16 lg:!pl-[140px]' : ''"
-                    @if ($loop->first) aria-current="page" @endif
+                    x-bind:class="(hovered ?? current) === {{ $loop->index }} ? 'bg-brand border-transparent md:!pl-16 lg:!pl-[140px]' : ''"
+                    @if ($item['current']) aria-current="page" @endif
                 >
                     <span
                         class="text-[40px] leading-[1.1] tracking-[-0.04em] text-white/92 transition-colors md:text-[64px] lg:text-[96px] lg:leading-[104px] lg:tracking-[-4px]"
-                        x-bind:class="(hovered ?? 0) === {{ $loop->index }} && '!text-white'"
+                        x-bind:class="(hovered ?? current) === {{ $loop->index }} && '!text-white'"
                     >{{ $item['label'] }}</span>
                     <span
                         class="flex size-12 shrink-0 items-center justify-center rounded-full border border-white/35 transition-colors lg:size-16"
-                        x-bind:class="(hovered ?? 0) === {{ $loop->index }} && '!border-white'"
+                        x-bind:class="(hovered ?? current) === {{ $loop->index }} && '!border-white'"
                     >
                         <x-icons.arrow-right-small class="size-5" />
                     </span>
@@ -81,7 +82,7 @@
 
             <div class="pt-9">
                 <a
-                    href="{{ $contacts['account_url'] ?? '#contact' }}"
+                    href="{{ $contacts['account_url'] ?? localized_route('contacts') }}"
                     x-on:click="menuOpen = false"
                     class="group flex items-center gap-4 rounded-[20px] border border-white/14 bg-white/6 p-4 transition hover:bg-white/10"
                 >
@@ -126,8 +127,8 @@
                 <div class="flex flex-col gap-3">
                     <p class="text-xl font-medium">{{ __('Legal') }}</p>
                     <ul class="flex flex-col gap-2.5 text-base text-white/60">
-                        <li><a href="#" class="transition hover:text-white">{{ __('Privacy policy') }}</a></li>
-                        <li><a href="#" class="transition hover:text-white">{{ __('Terms of use') }}</a></li>
+                        <li><a href="{{ localized_route('privacy') }}" class="transition hover:text-white">{{ __('Privacy policy') }}</a></li>
+                        <li><a href="{{ localized_route('terms') }}" class="transition hover:text-white">{{ __('Terms of use') }}</a></li>
                     </ul>
                 </div>
             </div>

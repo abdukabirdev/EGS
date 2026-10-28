@@ -2,29 +2,19 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Localization;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Applies the website language chosen by the visitor (stored in the session by the language switcher).
+ * Switches the website to the language of the page's URL (the route group passes it as the parameter).
  */
 class SetLocale
 {
-    public const string SESSION_KEY = 'locale';
-
-    /**
-     * Handle an incoming request.
-     *
-     * @param  Closure(Request): (Response)  $next
-     */
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, ?string $locale = null): Response
     {
-        $locale = $request->session()->get(self::SESSION_KEY);
-
-        if (is_string($locale) && array_key_exists($locale, config('app.supported_locales'))) {
-            app()->setLocale($locale);
-        }
+        app()->setLocale(Localization::isSupported($locale) ? (string) $locale : Localization::fromPath($request->path()));
 
         return $next($request);
     }

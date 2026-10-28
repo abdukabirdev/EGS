@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\SetLocale;
 use App\View\Composers\SiteLayoutComposer;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -28,6 +30,9 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
 
         View::composer(['components.site.header', 'components.site.menu', 'components.site.footer'], SiteLayoutComposer::class);
+
+        // Livewire requests of a page keep the language of the page's URL.
+        Livewire::addPersistentMiddleware([SetLocale::class]);
     }
 
     /**

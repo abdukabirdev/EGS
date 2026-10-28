@@ -1,11 +1,41 @@
+@use('App\Support\Localization')
+
+@php
+    $pageTitle = $title ?? config('app.name');
+    $pageDescription = filled($description ?? null)
+        ? \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', strip_tags($description))), 300)
+        : __('EGS Group — international cargo transportation by road, air, sea and rail across Asia, Europe and the Middle East.');
+    $canonicalUrl = Localization::switchUrl(app()->getLocale(), withQuery: false);
+@endphp
+
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ Localization::htmlLang() }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title>{{ $title ?? config('app.name') }}</title>
-        <meta name="description" content="{{ __('EGS Group — international cargo transportation by road, air, sea and rail across Asia, Europe and the Middle East.') }}">
+        <title>{{ $pageTitle }}</title>
+        <meta name="description" content="{{ $pageDescription }}">
+
+        <link rel="canonical" href="{{ $canonicalUrl }}">
+        @foreach (Localization::locales() as $locale)
+            <link rel="alternate" hreflang="{{ $locale }}" href="{{ Localization::switchUrl($locale, withQuery: false) }}">
+        @endforeach
+        <link rel="alternate" hreflang="x-default" href="{{ Localization::switchUrl(Localization::defaultLocale(), withQuery: false) }}">
+
+        <meta property="og:type" content="{{ $ogType ?? 'website' }}">
+        <meta property="og:site_name" content="EGS Group">
+        <meta property="og:title" content="{{ $pageTitle }}">
+        <meta property="og:description" content="{{ $pageDescription }}">
+        <meta property="og:url" content="{{ $canonicalUrl }}">
+        <meta property="og:image" content="{{ $image ?? asset('images/hero-earth.jpg') }}">
+        <meta property="og:locale" content="{{ Localization::openGraphLocale() }}">
+        @foreach (Localization::locales() as $locale)
+            @if ($locale !== app()->getLocale())
+                <meta property="og:locale:alternate" content="{{ Localization::openGraphLocale($locale) }}">
+            @endif
+        @endforeach
+        <meta name="twitter:card" content="summary_large_image">
 
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -16,14 +46,12 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body>
-        <x-site.header />
+        <x-site.header :dark="$darkHeader ?? false" />
 
         <main>
             {{ $slot }}
         </main>
 
         <x-site.footer />
-
-        <livewire:quote-request-form />
     </body>
 </html>

@@ -1,10 +1,13 @@
 <?php
 
 use App\Http\Middleware\SetLocale;
+use App\Support\Localization;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -15,12 +18,20 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
 
-        $middleware->web(append: [
-            SetLocale::class,
-        ]);
+        // Set the language before route models are resolved, so a missing record shows the 404 page in the page's language.
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: SetLocale::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Error pages of URLs that match no route are shown in the language of the URL prefix.
+        $exceptions->render(function (HttpExceptionInterface $exception, Request $request): null {
+            if ($request->route() === null) {
+                app()->setLocale(Localization::fromPath($request->path()));
+            }
+
+            return null;
+        });
     })->create();

@@ -110,11 +110,10 @@ test('shows only the three latest published posts', function () {
         ->assertDontSeeText('Scheduled post');
 });
 
-test('renders content in the language chosen by the visitor', function () {
+test('renders content in the language of the URL', function () {
     Solution::factory()->create(['title' => ['en' => 'Road Freight', 'ru' => 'Автоперевозки', 'uz' => 'Avtomobil tashuvi']]);
 
-    $this->withSession(['locale' => 'ru'])
-        ->get(route('home'))
+    $this->get(localized_route('home', locale: 'ru'))
         ->assertOk()
         ->assertSeeText('Автоперевозки')
         ->assertSeeText('Наши услуги')
@@ -124,8 +123,7 @@ test('renders content in the language chosen by the visitor', function () {
 test('falls back to English when a translation is missing', function () {
     Solution::factory()->create(['title' => ['en' => 'Rail Freight', 'uz' => '']]);
 
-    $this->withSession(['locale' => 'uz'])
-        ->get(route('home'))
+    $this->get(localized_route('home', locale: 'uz'))
         ->assertOk()
         ->assertSeeText('Rail Freight');
 });
