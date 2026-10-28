@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\RobotsController;
+use App\Http\Controllers\SitemapController;
 use App\Support\Localization;
 use Illuminate\Support\Facades\Route;
 
@@ -16,3 +18,6 @@ Localization::routes(function (): void {
     Route::livewire('/contacts', 'pages::contacts')->name('contacts');
     Route::livewire('/request-a-quote', 'pages::request-quote')->name('quote');
 });
+
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('/robots.txt', RobotsController::class)->name('robots');
