@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Support\Localization;
 use Illuminate\Foundation\Application;
@@ -16,7 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: '*');
+        $middleware->append(AddSecurityHeaders::class);
 
         // Set the language before route models are resolved, so a missing record shows the 404 page in the page's language.
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: SetLocale::class);
