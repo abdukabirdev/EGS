@@ -4,6 +4,7 @@ use App\Enums\ButtonStyle;
 use App\Filament\Pages\ManageSiteContent;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\Turnstile;
 use Livewire\Livewire;
 
 test('saves the site texts and shows them on the home page', function () {
@@ -124,4 +125,30 @@ test('accepts only the known button styles', function () {
         ->fillForm(['appearance.button_style' => 'neon'])
         ->call('save')
         ->assertHasFormErrors(['appearance.button_style']);
+});
+
+test('keeps the captcha on until it is switched off in the admin panel', function () {
+    config(['services.turnstile.site_key' => 'site-key', 'services.turnstile.secret_key' => 'secret-key']);
+    $this->actingAs(User::factory()->create());
+
+    expect(Turnstile::enabled())->toBeTrue();
+
+    Livewire::test(ManageSiteContent::class)
+        ->assertSchemaStateSet(['protection.captcha_disabled' => false])
+        ->fillForm([
+            'hero.title.en' => 'Hero',
+            'about.heading.en' => 'About heading',
+            'services.heading.en' => 'Services heading',
+            'advantages.heading.en' => 'Why heading',
+            'news.heading.en' => 'News heading',
+            'quote.heading.en' => 'Quote heading',
+            'footer.heading.en' => 'Footer heading',
+            'protection.captcha_disabled' => true,
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(Turnstile::enabled())->toBeFalse();
+
+    Livewire::test('contact-form')->assertDontSee('x-data="captcha(', false);
 });

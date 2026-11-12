@@ -9,6 +9,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -30,7 +31,7 @@ class ManageSiteContent extends ManageSettingsPage
 
     public static function groups(): array
     {
-        return ['hero', 'about', 'services', 'advantages', 'news', 'quote', 'footer', 'company', 'contacts', 'appearance'];
+        return ['hero', 'about', 'services', 'advantages', 'news', 'quote', 'footer', 'company', 'contacts', 'appearance', 'protection'];
     }
 
     public function form(Schema $schema): Schema
@@ -200,6 +201,12 @@ class ManageSiteContent extends ManageSettingsPage
                                     ->options(ButtonStyle::class)
                                     ->formatStateUsing(fn (ButtonStyle|string|null $state): ButtonStyle => $state instanceof ButtonStyle ? $state : (ButtonStyle::tryFrom((string) $state) ?? ButtonStyle::Tactical))
                                     ->required(),
+                            ]),
+                        Tab::make('Защита форм')
+                            ->schema([
+                                Toggle::make('protection.captcha_disabled')
+                                    ->label('Отключить капчу «Я не робот» (Cloudflare Turnstile)')
+                                    ->helperText('Включите, если сайт открыт на домене, который не добавлен в Cloudflare Turnstile (тестовый адрес, ngrok): там капча не загружается и формы нельзя отправить. Скрытое поле-ловушка и ограничение частоты отправок работают всегда. Капча также требует ключей TURNSTILE_SITE_KEY и TURNSTILE_SECRET_KEY в .env.'),
                             ]),
                     ]),
             ]);

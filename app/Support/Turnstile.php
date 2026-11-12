@@ -2,12 +2,14 @@
 
 namespace App\Support;
 
+use App\Models\Setting;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Cloudflare Turnstile, the captcha of the public forms. It is off until both keys are set in the environment.
+ * Cloudflare Turnstile, the captcha of the public forms. It is off until both keys are set in the environment,
+ * and it can be switched off in the admin panel ("Защита форм"), e.g. on a domain that Cloudflare does not know.
  */
 class Turnstile
 {
@@ -15,7 +17,9 @@ class Turnstile
 
     public static function enabled(): bool
     {
-        return filled(config('services.turnstile.site_key')) && filled(config('services.turnstile.secret_key'));
+        return filled(config('services.turnstile.site_key'))
+            && filled(config('services.turnstile.secret_key'))
+            && ! (Setting::group('protection')['captcha_disabled'] ?? false);
     }
 
     public static function siteKey(): string
