@@ -1,7 +1,8 @@
 @props(['dark' => false])
 
 {{--
-    Dark: floats over the full-screen hero of the home page; past the hero it gets a dark, blurred backdrop so the white logo and icons stay readable.
+    Dark: floats over the full-screen hero of the home page without a logo (the big wordmark sits at the bottom of the hero; the menu has the logo link);
+    past the hero it gets a dark, blurred backdrop so the white icons stay readable.
     Light: the white bar of the inner pages, which stays on top while the page scrolls.
     Both slide out of view while the page scrolls down and come back as soon as it scrolls up (or a link in them gets the focus).
     The blur lives on a backdrop layer and the menu next to the header, not inside it: the slide (a transform) and a backdrop filter
@@ -60,9 +61,13 @@
             'pt-4 md:h-[68px] md:pt-6 lg:h-[72px] lg:pt-8' => $dark,
             'h-16 md:h-20 lg:h-[88px]' => ! $dark,
         ])>
-            <a href="{{ localized_route('home') }}" @class(['justify-self-start', 'text-white' => $dark, 'text-heading' => ! $dark]) aria-label="EGS Group">
-                <x-icons.logo class="h-9 w-auto" />
-            </a>
+            @if ($dark)
+                <span class="justify-self-start" aria-hidden="true"></span>
+            @else
+                <a href="{{ localized_route('home') }}" class="justify-self-start text-heading" aria-label="EGS Group">
+                    <x-icons.logo class="h-9 w-auto" />
+                </a>
+            @endif
 
             <button
                 type="button"
