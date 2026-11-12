@@ -97,7 +97,18 @@ test('keeps the hero in place while the rest of the page scrolls over it', funct
         ->assertOk()
         ->assertSee('sticky top-[min(0px,calc(100svh_-_var(--hero-height)))]', false)
         ->assertSee('relative z-10 bg-white', false)
-        ->assertSee('wordmark-enter', false);
+        ->assertSee('absolute bottom-10 left-0 h-auto w-[72%]', false);
+});
+
+test('shows the logo only at the bottom of the hero, not in the header', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertDontSee('justify-self-start text-heading', false)
+        ->assertDontSee('wordmark-enter', false);
+
+    $this->get(route('about'))
+        ->assertOk()
+        ->assertSee('justify-self-start text-heading', false);
 });
 
 test('lists the numbered pages with a short note in the menu', function () {

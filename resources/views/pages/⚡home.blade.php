@@ -113,8 +113,8 @@ new class extends Component
     {{-- Hero: the video plays muted (browsers block sound until a tap), so a tap anywhere outside the links and buttons toggles its sound.
          With reduced motion the video is neither loaded nor played; it pauses once the page has covered the hero.
          The hero stays in place (sticky) while the rest of the page scrolls up over it like a sheet. When it is taller than the window (phones),
-         it first scrolls until its bottom is in view, so the wordmark is seen before it gets covered.
-         On load the texts and then the letters of the wordmark slide in from the right. --}}
+         it first scrolls until its bottom is in view, so the logo is seen before it gets covered.
+         On load the texts and then the logo slide in from the right. --}}
     <section
         @if ($video)
             x-data="{
@@ -182,7 +182,7 @@ new class extends Component
 
         <div class="container-page h-full">
             <div class="relative h-full">
-                <div class="absolute inset-x-0 top-[264px] md:top-[220px] md:left-auto lg:top-[295px] lg:w-[472px]">
+                <div class="absolute inset-x-0 top-[264px] md:top-[220px] md:left-auto lg:top-auto lg:bottom-16 lg:w-[536px] lg:pr-16">
                     <div class="flex items-start gap-2 md:gap-3 lg:gap-5">
                         <x-icons.arrow-up-right stroke-width="1.5" class="order-last size-8 shrink-0 motion-safe:animate-enter-right md:order-first lg:mt-[7px]" />
                         <div class="flex flex-1 flex-col gap-2 md:gap-3 lg:gap-6">
@@ -195,7 +195,7 @@ new class extends Component
                     <x-site.quote-button variant="white" size="sm" class="mt-4 motion-safe:animate-enter-right motion-safe:[animation-delay:400ms] md:hidden" />
                 </div>
 
-                <x-icons.wordmark class="wordmark-enter absolute bottom-10 left-0 h-auto w-full lg:bottom-16 lg:w-[75.4%]" />
+                <x-icons.logo class="absolute bottom-10 left-0 h-auto w-[72%] md:w-[48%] lg:bottom-16 lg:w-[42%] motion-safe:animate-enter-right motion-safe:[animation-delay:500ms]" />
                 <p class="sr-only">EGS Group</p>
 
                 @if ($video)
