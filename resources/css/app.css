@@ -90,6 +90,11 @@
 }
 
 @layer base {
+    /* Keeps the scrollbar's place when the menu locks the page scroll, so fixed and sticky blocks do not jump sideways. */
+    html {
+        scrollbar-gutter: stable;
+    }
+
     body {
         @apply bg-white font-sans text-ink antialiased;
     }
