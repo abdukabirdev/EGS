@@ -22,14 +22,14 @@ class SiteLayoutComposer
                 'news.index' => __('News'),
                 'contacts' => __('Contact'),
             ]),
-            'menuNavigation' => $this->links([
+            'menuNavigation' => array_map(fn (array $item, string $note): array => [...$item, 'note' => $note], $this->links([
                 'home' => __('Home'),
                 'about' => __('About'),
                 'solutions.index' => __('Solutions'),
                 'vacancies' => __('Careers'),
                 'news.index' => __('News'),
                 'contacts' => __('Contacts'),
-            ]),
+            ]), [__('Overview'), __('Company'), __('Services'), __('Open roles'), __('Journal'), __('Get in touch')]),
             'contacts' => Setting::group('contacts'),
             'company' => Setting::localizedGroup('company'),
             'footerContent' => Setting::localizedGroup('footer'),

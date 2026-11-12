@@ -5,7 +5,8 @@
         loading="lazy"
         class="absolute inset-0 -z-20 size-full object-cover object-center lg:object-top"
     >
-    <div class="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.3),transparent_82.692%)]"></div>
+    {{-- The photo is darkened all over (most behind the heading at the top) so the white text stays readable on the bright parts of the earth. --}}
+    <div class="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.7),rgb(0_0_0/0.45)_45%,rgb(0_0_0/0.6))]"></div>
 
     <div class="container-page flex flex-col gap-16 pt-8 pb-8 md:pt-16 lg:gap-64">
         <div class="flex flex-col gap-12 lg:h-[280px] lg:flex-row lg:justify-between lg:gap-0">
@@ -16,7 +17,7 @@
                         <p class="max-w-[317px] text-base leading-[1.4] tracking-[-0.02em] md:max-w-[601px] md:text-2xl lg:text-xl lg:leading-[1.3]">{{ $footerContent['text'] }}</p>
                     @endif
                 </div>
-                <x-site.quote-button class="rounded-xl bg-white p-4 text-base leading-[1.4] font-medium text-ink hover:bg-white/85 md:px-6 lg:px-8">
+                <x-site.quote-button variant="white">
                     {{ __('Request a Quote') }}
                 </x-site.quote-button>
             </div>
@@ -45,10 +46,28 @@
         </div>
 
         <div class="flex flex-col gap-8 md:gap-11">
+            @php($emails = array_filter([__('Business') => $contacts['sales_email'] ?? null, __('Careers') => $contacts['careers_email'] ?? null]))
+            @if (filled($company['address'] ?? null) || $emails !== [])
+                <dl class="grid gap-6 text-base leading-[1.4] tracking-[-0.02em] md:grid-cols-3 md:gap-8 lg:text-xl lg:leading-[1.3]">
+                    @if (filled($company['address'] ?? null))
+                        <div class="flex flex-col gap-1.5">
+                            <dt class="text-sm text-white/60 lg:text-base">{{ __('Head office') }}</dt>
+                            <dd>{{ $company['address'] }}</dd>
+                        </div>
+                    @endif
+                    @foreach ($emails as $label => $email)
+                        <div class="flex flex-col gap-1.5">
+                            <dt class="text-sm text-white/60 lg:text-base">{{ $label }}</dt>
+                            <dd><a href="mailto:{{ $email }}" class="break-all transition hover:text-white/70">{{ $email }}</a></dd>
+                        </div>
+                    @endforeach
+                </dl>
+            @endif
+
             <div class="flex flex-col-reverse gap-8 md:flex-row md:items-center md:justify-between">
                 <x-icons.logo class="h-auto w-full md:w-[220px] lg:w-[266px]" />
 
-                <div class="flex justify-between text-base leading-[1.4] tracking-[-0.04em] md:flex-col md:gap-3 md:text-right md:text-2xl lg:text-left lg:text-[32px] lg:leading-[1.3]">
+                <div class="flex flex-wrap justify-between gap-x-4 gap-y-2 text-base leading-[1.4] tracking-[-0.04em] md:flex-col md:gap-3 md:text-right md:text-2xl lg:text-left lg:text-[32px] lg:leading-[1.3]">
                     @if (filled($contacts['email'] ?? null))
                         <a href="mailto:{{ $contacts['email'] }}" class="transition hover:text-white/70">{{ $contacts['email'] }}</a>
                     @endif
@@ -59,7 +78,12 @@
             </div>
 
             <div class="flex flex-col gap-2 border-t border-white/30 pt-8 text-base leading-[1.4] tracking-[-0.04em] md:flex-row md:items-end md:justify-between md:pt-11 lg:leading-[1.2]">
-                <p class="text-center md:text-left">© {{ now()->year }} EGS Group, Inc. {{ __('All rights reserved.') }}</p>
+                <div class="flex flex-col gap-1 text-center md:text-left">
+                    @if (filled($company['tagline'] ?? null))
+                        <p class="text-white/60">{{ $company['tagline'] }}</p>
+                    @endif
+                    <p>© {{ now()->year }} EGS Group, Inc. {{ __('All rights reserved.') }}</p>
+                </div>
                 <div class="flex justify-between md:gap-6 lg:gap-32">
                     <a href="{{ localized_route('terms') }}" class="transition hover:text-white/70">{{ __('Terms of use') }}</a>
                     <a href="{{ localized_route('privacy') }}" class="transition hover:text-white/70">{{ __('Privacy Policy') }}</a>
