@@ -79,7 +79,8 @@ new class extends Component
                                 @endif
                             </span>
 
-                            <div class="flex min-w-0 flex-col gap-2.5">
+                            {{-- On a small phone the text gets a row of its own under the icon and the arrow. --}}
+                            <div class="flex min-w-0 flex-col gap-2.5 max-xs:col-span-full max-xs:row-start-2">
                                 <h2 class="text-[28px] leading-[1.1] font-medium tracking-[-0.04em] text-ink md:text-4xl lg:text-[44px]">
                                     <a href="{{ localized_route('solutions.show', $solution) }}" class="after:absolute after:inset-0">{{ $solution->translate('title') }}</a>
                                 </h2>

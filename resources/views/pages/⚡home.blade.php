@@ -111,7 +111,10 @@ new class extends Component
 
 <div>
     {{-- Hero: the video plays muted (browsers block sound until a tap), so a tap anywhere outside the links and buttons toggles its sound.
-         With reduced motion the video is neither loaded nor played; it pauses while the hero is off screen. --}}
+         With reduced motion the video is neither loaded nor played; it pauses once the page has covered the hero.
+         The hero stays in place (sticky) while the rest of the page scrolls up over it like a sheet. When it is taller than the window (phones),
+         it first scrolls until its bottom is in view, so the wordmark is seen before it gets covered.
+         On load the texts and then the letters of the wordmark slide in from the right. --}}
     <section
         @if ($video)
             x-data="{
@@ -129,6 +132,17 @@ new class extends Component
                 pause() {
                     $refs.video.pause();
                 },
+                covered: false,
+                watchCover() {
+                    const covered = window.scrollY >= $el.offsetHeight;
+
+                    if (covered === this.covered) {
+                        return;
+                    }
+
+                    this.covered = covered;
+                    covered ? this.pause() : this.playing && this.play();
+                },
                 toggleSound() {
                     if (this.reducedMotion) {
                         return;
@@ -142,11 +156,10 @@ new class extends Component
                     }
                 },
             }"
-            x-intersect:leave="pause()"
-            x-intersect:enter="playing && play()"
+            x-on:scroll.window.passive="watchCover()"
             x-on:click="if (! $event.target.closest('a, button')) toggleSound()"
         @endif
-        class="relative isolate h-[700px] overflow-hidden bg-black text-white md:h-[850px] lg:h-svh lg:min-h-[760px]"
+        class="sticky top-[min(0px,calc(100svh_-_var(--hero-height)))] isolate h-(--hero-height) overflow-hidden bg-black text-white [--hero-height:700px] md:[--hero-height:850px] lg:[--hero-height:max(100svh,760px)]"
     >
         <img
             src="{{ $publicUrl($hero['image'] ?? null) ?? asset('images/hero-earth.jpg') }}"
@@ -171,18 +184,18 @@ new class extends Component
             <div class="relative h-full">
                 <div class="absolute inset-x-0 top-[264px] md:top-[220px] md:left-auto lg:top-[295px] lg:w-[472px]">
                     <div class="flex items-start gap-2 md:gap-3 lg:gap-5">
-                        <x-icons.arrow-up-right stroke-width="1.5" class="order-last size-8 shrink-0 md:order-first lg:mt-[7px]" />
+                        <x-icons.arrow-up-right stroke-width="1.5" class="order-last size-8 shrink-0 motion-safe:animate-enter-right md:order-first lg:mt-[7px]" />
                         <div class="flex flex-1 flex-col gap-2 md:gap-3 lg:gap-6">
-                            <h1 class="text-[32px] leading-[1.12] font-medium tracking-[-0.04em] text-shadow-soft md:w-[306px] md:text-5xl lg:w-auto lg:text-[52px] lg:leading-[1.1]">{{ $hero['title'] ?? '' }}</h1>
+                            <h1 class="text-[32px] leading-[1.12] font-medium tracking-[-0.04em] text-shadow-soft motion-safe:animate-enter-right motion-safe:[animation-delay:120ms] md:w-[306px] md:text-5xl lg:w-auto lg:text-[52px] lg:leading-[1.1]">{{ $hero['title'] ?? '' }}</h1>
                             @if (filled($hero['text'] ?? null))
-                                <p class="max-w-[235px] text-sm leading-[1.4] tracking-[-0.02em] text-shadow-soft md:max-w-[405px] md:text-2xl lg:max-w-none lg:leading-8">{{ $hero['text'] }}</p>
+                                <p class="max-w-[235px] text-sm leading-[1.4] tracking-[-0.02em] text-shadow-soft motion-safe:animate-enter-right motion-safe:[animation-delay:260ms] md:max-w-[405px] md:text-2xl lg:max-w-none lg:leading-8">{{ $hero['text'] }}</p>
                             @endif
                         </div>
                     </div>
-                    <x-site.quote-button class="mt-4 h-10 bg-white px-3.5 text-sm leading-[1.2] tracking-[-0.02em] text-ink hover:bg-white/85 md:hidden" />
+                    <x-site.quote-button variant="white" size="sm" class="mt-4 motion-safe:animate-enter-right motion-safe:[animation-delay:400ms] md:hidden" />
                 </div>
 
-                <x-icons.wordmark class="absolute bottom-10 left-0 h-auto w-full lg:bottom-16 lg:w-[75.4%]" />
+                <x-icons.wordmark class="wordmark-enter absolute bottom-10 left-0 h-auto w-full lg:bottom-16 lg:w-[75.4%]" />
                 <p class="sr-only">EGS Group</p>
 
                 @if ($video)
@@ -202,264 +215,267 @@ new class extends Component
         </div>
     </section>
 
-    {{-- About --}}
-    <section id="about" class="container-page flex scroll-mt-12 flex-col gap-16 py-16">
-        <div class="flex flex-col gap-8 md:gap-12 lg:gap-24">
-            <div class="flex flex-col gap-4 md:gap-6">
-                <x-site.section-label>{{ __('About us') }}</x-site.section-label>
-                {{-- Words fill from grey to dark while the heading scrolls through the viewport. --}}
-                <x-site.fill-words
-                    :lit="$about['heading'] ?? ''"
-                    :muted="$about['heading_muted'] ?? ''"
-                    class="text-4xl leading-[1.12] font-medium tracking-[-0.04em] text-muted md:text-6xl lg:text-[64px] lg:leading-[1.2]"
-                />
-            </div>
-
-            <div class="flex flex-col gap-8 lg:flex-row lg:gap-20">
-                @if ($image = $publicUrl($about['image'] ?? null))
-                    <img src="{{ $image }}" alt="{{ __('EGS team') }}" loading="lazy" class="aspect-[370/410] w-full border border-mist object-cover md:aspect-[762/820] lg:aspect-auto lg:h-[740px] lg:w-[655px] lg:shrink-0">
-                @endif
-
-                <div class="flex flex-col items-start gap-8 lg:flex-1">
-                    <div class="space-y-[1.4em] text-base leading-[1.4] text-ink md:text-2xl lg:text-[26px]">
-                        @foreach ($this->paragraphs($about['body'] ?? null) as $paragraph)
-                            <p>{{ $paragraph }}</p>
-                        @endforeach
-                    </div>
-
-                    <a href="{{ localized_route('about') }}" class="inline-flex items-center gap-3 rounded-xl bg-brand-soft px-5 py-4 text-xl leading-[1.4] font-medium text-brand transition hover:bg-brand hover:text-white lg:pr-4 lg:pl-8">
-                        {{ __('More about EGS') }}
-                        <x-icons.arrow-up-right class="size-6" />
-                    </a>
+    {{-- Everything below the hero is one opaque sheet that scrolls up over it; a soft shadow on the hero marks its edge. --}}
+    <div class="relative z-10 bg-white shadow-[0_-16px_48px_rgb(0_0_0/0.35)]">
+        {{-- About --}}
+        <section id="about" class="container-page flex scroll-mt-12 flex-col gap-16 py-16">
+            <div class="flex flex-col gap-8 md:gap-12 lg:gap-24">
+                <div class="flex flex-col gap-4 md:gap-6">
+                    <x-site.section-label>{{ __('About us') }}</x-site.section-label>
+                    {{-- Like the mission quote of the about page, the words fill from a pale grey to dark while the heading scrolls through the viewport;
+                         the strong contrast makes the fill easy to follow. With reduced motion it keeps the two tones of the design. --}}
+                    <x-site.fill-words
+                        :lit="$about['heading'] ?? ''"
+                        :muted="$about['heading_muted'] ?? ''"
+                        lit-class="text-heading"
+                        class="text-4xl leading-[1.12] font-medium tracking-[-0.04em] text-heading/20 motion-reduce:text-muted md:text-6xl lg:text-[64px] lg:leading-[1.2]"
+                    />
                 </div>
-            </div>
-        </div>
 
-        @if ($this->statistics->isNotEmpty())
-            <div class="flex flex-col gap-16 pt-8 md:gap-24 lg:flex-row lg:gap-20 lg:pt-16">
-                @foreach ($this->statistics as $statistic)
-                    @unless ($loop->first)
-                        <div class="h-px shrink-0 bg-divider lg:h-auto lg:w-px" aria-hidden="true"></div>
-                    @endunless
-                    <div wire:key="statistic-{{ $statistic->id }}" class="flex flex-col items-center gap-16 md:gap-24 lg:flex-1 lg:items-start">
-                        <div class="flex w-full flex-col gap-3 md:gap-4">
-                            <p class="text-2xl leading-[1.12] tracking-[-0.5px] text-ink md:text-[40px] lg:leading-[1.4]">{{ $statistic->translate('label') }}</p>
-                            <p x-data="countUp(@js($statistic->value))" x-intersect.once="start()" x-text="display" class="text-[80px] leading-[1.12] font-medium tracking-[-0.02em] text-black md:text-[120px] lg:leading-[1.1]">{{ $statistic->value }}</p>
-                        </div>
-                        @if ($statistic->icon)
-                            <x-dynamic-component :component="$statistic->icon->component()" class="h-[300px] w-auto text-brand md:h-[400px] lg:h-[240px]" />
-                        @endif
-                    </div>
-                @endforeach
-            </div>
-        @endif
-    </section>
+                <div class="flex flex-col gap-8 lg:flex-row lg:gap-20">
+                    @if ($image = $publicUrl($about['image'] ?? null))
+                        <img src="{{ $image }}" alt="{{ __('EGS team') }}" loading="lazy" class="aspect-[370/410] w-full border border-mist object-cover md:aspect-[762/820] lg:aspect-auto lg:h-[740px] lg:w-[655px] lg:shrink-0">
+                    @endif
 
-    {{-- What we move --}}
-    <section class="pt-16 pb-8 md:pt-20 md:pb-12 lg:pt-32 lg:pb-24">
-        <div class="container-page flex flex-col gap-8 md:gap-12 lg:gap-16">
-            <h2 class="text-4xl leading-[1.12] font-medium tracking-[-0.04em] text-ink md:text-6xl lg:max-w-[853px] lg:text-[64px] lg:leading-[1.2]">{{ $services['heading'] ?? '' }}</h2>
-
-            <div class="h-px bg-line" aria-hidden="true"></div>
-
-            <div class="flex flex-col gap-4 md:gap-6 lg:flex-row lg:items-start lg:justify-between">
-                <x-site.section-label class="lg:flex-1">{{ __('What we move') }}</x-site.section-label>
-                <div class="flex flex-col gap-8 text-base leading-[1.4] text-muted md:gap-12 md:text-2xl lg:w-[65.3%] lg:flex-row lg:gap-[75px] lg:text-xl lg:leading-[1.3]">
-                    <p class="lg:flex-1">{{ $services['intro_left'] ?? '' }}</p>
-                    <p class="lg:flex-1">{{ $services['intro_right'] ?? '' }}</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    {{-- Solutions --}}
-    @if ($this->solutions->isNotEmpty())
-        {{-- On desktop the section is taller than its full-screen panel: the panel stays pinned while scrolling switches the solutions one by one. --}}
-        <div class="pb-16">
-            <section
-                id="solutions"
-                class="relative lg:h-[calc(100svh+var(--steps)*50svh)]"
-                style="--steps: {{ $this->solutions->count() }}"
-                x-data="scrollSteps({{ $this->solutions->count() }})"
-                x-on:scroll.window.passive="update()"
-                x-on:resize.window="update()"
-            >
-                <div x-ref="panel" class="bg-night lg:sticky lg:top-0 lg:flex lg:h-svh lg:gap-16">
-                    <div class="flex gap-4 px-4 py-8 md:px-6 lg:flex-1 lg:gap-8 lg:p-8 lg:pt-28">
-                        <div class="relative w-px shrink-0 self-stretch overflow-hidden bg-white/30" aria-hidden="true">
-                            <span class="absolute top-0 left-0 h-[69px] w-px bg-white transition-transform duration-300 md:h-[125px]" x-bind:style="{ transform: `translateY(${markerOffset}px)` }"></span>
+                    <div class="flex flex-col items-start gap-8 lg:flex-1">
+                        <div class="space-y-[1.4em] text-base leading-[1.4] text-ink md:text-2xl lg:text-[26px]">
+                            @foreach ($this->paragraphs($about['body'] ?? null) as $paragraph)
+                                <p>{{ $paragraph }}</p>
+                            @endforeach
                         </div>
 
-                        <div class="flex min-w-0 flex-1 flex-col gap-8 lg:justify-between">
-                            <div class="flex flex-col gap-4 md:gap-6 lg:gap-8">
-                                <x-site.section-label dark>{{ __('Our solutions') }}</x-site.section-label>
-
-                                <ul class="flex flex-col gap-4">
-                                    @foreach ($this->solutions as $solution)
-                                        <li wire:key="solution-{{ $solution->id }}" x-ref="step{{ $loop->index }}">
-                                            <button
-                                                type="button"
-                                                class="cursor-pointer text-left text-4xl leading-[1.12] font-medium tracking-[-0.04em] transition-colors md:text-5xl lg:text-[56px] lg:leading-[1.1]"
-                                                x-bind:class="active === {{ $loop->index }} ? 'text-white' : 'text-white/30 hover:text-white/60'"
-                                                x-on:click="go({{ $loop->index }})"
-                                                x-bind:aria-current="active === {{ $loop->index }}"
-                                            >{{ $solution->translate('title') }}</button>
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            </div>
-
-                            <div class="grid">
-                                @foreach ($this->solutions as $solution)
-                                    <div
-                                        wire:key="solution-description-{{ $solution->id }}"
-                                        class="col-start-1 row-start-1 flex items-start justify-between gap-6 text-white transition-opacity duration-300 lg:items-center"
-                                        x-bind:class="active === {{ $loop->index }} ? 'opacity-100' : 'opacity-0 pointer-events-none'"
-                                    >
-                                        <p class="max-w-[277px] text-base leading-[1.4] md:max-w-[457px] md:text-2xl lg:max-w-[342px] lg:text-base lg:leading-[1.2]">{{ $solution->translate('description') }}</p>
-                                        <span class="text-[28px] leading-[1.12] md:text-[32px] lg:text-5xl lg:leading-[1.2]">{{ Str::padLeft($loop->iteration, 2, '0') }}</span>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="relative h-[380px] overflow-hidden md:h-[685px] lg:h-full lg:w-[48.6%] lg:shrink-0">
-                        @foreach ($this->solutions as $solution)
-                            @if ($image = $solution->fileUrl('image'))
-                                <img
-                                    wire:key="solution-image-{{ $solution->id }}"
-                                    src="{{ $image }}"
-                                    alt="{{ $solution->translate('title') }}"
-                                    loading="lazy"
-                                    class="absolute inset-0 size-full object-cover transition-opacity duration-500"
-                                    x-bind:class="active === {{ $loop->index }} ? 'opacity-100' : 'opacity-0'"
-                                >
-                            @endif
-                        @endforeach
+                        <x-site.button :href="localized_route('about')" variant="soft" icon="arrow-up-right">{{ __('More about EGS') }}</x-site.button>
                     </div>
                 </div>
-            </section>
-        </div>
-    @endif
-
-    <x-site.brands-strip :brands="$this->brands" />
-
-    {{-- Why EGS --}}
-    @if ($this->advantages->isNotEmpty())
-        <section class="flex flex-col gap-8 py-16 md:gap-12 md:py-20 lg:gap-16 lg:py-32">
-            <div class="container-page flex flex-col gap-4 md:gap-6">
-                <x-site.section-label>{{ __('Why EGS') }}</x-site.section-label>
-                <h2 class="text-4xl leading-[1.12] font-medium tracking-[-0.04em] text-ink md:text-6xl lg:text-[64px] lg:leading-[1.2]">{{ $this->content['advantages']['heading'] ?? '' }}</h2>
             </div>
 
-            {{-- The cards open one after another as they scroll into view; side by side (desktop) each waits for the previous one. --}}
-            <div class="grid lg:grid-cols-3 lg:[--reveal-step:250ms]">
-                @foreach ($this->advantages as $advantage)
-                    {{-- The observer sits on a wrapper: a fully clipped element does not count as visible. --}}
-                    <div wire:key="advantage-{{ $advantage->id }}" x-data x-reveal style="--reveal-index: {{ $loop->index }}">
-                        <article class="reveal-open relative isolate flex h-[480px] flex-col justify-end gap-8 overflow-hidden bg-night px-4 py-8 text-white md:h-[640px] md:px-6 lg:h-[600px] lg:p-8">
-                            @if ($image = $advantage->fileUrl('image'))
-                                <img src="{{ $image }}" alt="" loading="lazy" class="reveal-zoom absolute inset-0 -z-20 size-full object-cover">
-                            @endif
-                            <div class="absolute inset-0 -z-10 bg-black/50"></div>
-                            <div class="scroll-edge-soft absolute inset-x-0 bottom-0 -z-10 h-1/2"></div>
-
-                            @if ($advantage->icon)
-                                <x-dynamic-component :component="$advantage->icon->component()" class="reveal-rise size-[52px] md:size-16" />
-                            @endif
-                            <div class="reveal-rise flex flex-col gap-2 md:gap-4">
-                                <h3 class="text-2xl leading-[1.12] font-medium tracking-[-0.02em] md:text-4xl lg:text-[44px] lg:leading-[1.1]">{{ $advantage->translate('title') }}</h3>
-                                <p class="text-base leading-[1.4] tracking-[-0.5px] text-white/70 md:text-2xl lg:text-xl">{{ $advantage->translate('description') }}</p>
+            @if ($this->statistics->isNotEmpty())
+                <div class="flex flex-col gap-16 pt-8 md:gap-24 lg:flex-row lg:gap-20 lg:pt-16">
+                    @foreach ($this->statistics as $statistic)
+                        @unless ($loop->first)
+                            <div class="h-px shrink-0 bg-divider lg:h-auto lg:w-px" aria-hidden="true"></div>
+                        @endunless
+                        <div wire:key="statistic-{{ $statistic->id }}" class="flex flex-col items-center gap-16 md:gap-24 lg:flex-1 lg:items-start">
+                            <div class="flex w-full flex-col gap-3 md:gap-4">
+                                <p class="text-2xl leading-[1.12] tracking-[-0.5px] text-ink md:text-[40px] lg:leading-[1.4]">{{ $statistic->translate('label') }}</p>
+                                <p x-data="countUp(@js($statistic->value))" x-intersect.once="start()" x-text="display" class="text-[80px] leading-[1.12] font-medium tracking-[-0.02em] text-black md:text-[120px] lg:leading-[1.1]">{{ $statistic->value }}</p>
                             </div>
-                        </article>
-                    </div>
-                @endforeach
-            </div>
+                            @if ($statistic->icon)
+                                <x-dynamic-component :component="$statistic->icon->component()" class="h-[300px] w-auto max-w-full text-brand md:h-[400px] lg:h-[240px]" />
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @endif
         </section>
-    @endif
 
-    {{-- Testimonials --}}
-    @if ($this->testimonials->isNotEmpty())
-        <section class="flex flex-col gap-4 py-16 md:gap-12 md:pb-20 lg:gap-24 lg:pb-32" x-data="{ current: 0, total: {{ $this->testimonials->count() }} }">
-            <div class="flex flex-col gap-8">
+        {{-- What we move --}}
+        <section class="pt-16 pb-8 md:pt-20 md:pb-12 lg:pt-32 lg:pb-24">
+            <div class="container-page flex flex-col gap-8 md:gap-12 lg:gap-16">
+                <h2 class="text-4xl leading-[1.12] font-medium tracking-[-0.04em] text-ink max-xs:text-[32px] md:text-6xl lg:max-w-[853px] lg:text-[64px] lg:leading-[1.2]">{{ $services['heading'] ?? '' }}</h2>
+
                 <div class="h-px bg-line" aria-hidden="true"></div>
 
-                <div class="container-page flex items-center justify-between">
-                    <x-site.section-label>{{ __('What our clients say') }}</x-site.section-label>
-
-                    @if ($this->testimonials->count() > 1)
-                        <div class="flex gap-1.5 md:gap-3">
-                            <button type="button" class="flex size-[34px] cursor-pointer items-center justify-center rounded-full bg-mist text-ink transition hover:bg-line md:size-16" x-on:click="current = (current - 1 + total) % total" aria-label="{{ __('Previous testimonial') }}">
-                                <x-icons.arrow-left class="size-[15px] md:size-7" />
-                            </button>
-                            <button type="button" class="flex size-[34px] cursor-pointer items-center justify-center rounded-full bg-mist text-ink transition hover:bg-line md:size-16" x-on:click="current = (current + 1) % total" aria-label="{{ __('Next testimonial') }}">
-                                <x-icons.arrow-right class="size-[15px] md:size-7" />
-                            </button>
-                        </div>
-                    @endif
+                <div class="flex flex-col gap-4 md:gap-6 lg:flex-row lg:items-start lg:justify-between">
+                    <x-site.section-label class="lg:flex-1">{{ __('What we move') }}</x-site.section-label>
+                    <div class="flex flex-col gap-8 text-base leading-[1.4] text-muted md:gap-12 md:text-2xl lg:w-[65.3%] lg:flex-row lg:gap-[75px] lg:text-xl lg:leading-[1.3]">
+                        <p class="lg:flex-1">{{ $services['intro_left'] ?? '' }}</p>
+                        <p class="lg:flex-1">{{ $services['intro_right'] ?? '' }}</p>
+                    </div>
                 </div>
             </div>
-
-            <div class="container-page grid">
-                @foreach ($this->testimonials as $testimonial)
-                    <figure
-                        wire:key="testimonial-{{ $testimonial->id }}"
-                        class="col-start-1 row-start-1 flex flex-col gap-8 transition-opacity duration-500 md:gap-16 lg:flex-row-reverse lg:gap-[165px]"
-                        x-bind:class="current === {{ $loop->index }} ? 'opacity-100' : 'opacity-0 pointer-events-none'"
-                        x-bind:aria-hidden="current !== {{ $loop->index }}"
-                    >
-                        <blockquote class="text-4xl leading-[1.3] font-medium tracking-[-0.04em] text-ink md:text-6xl md:leading-[1.12] lg:flex-1 lg:text-[64px] lg:leading-[1.2]">“{{ $testimonial->translate('quote') }}”</blockquote>
-                        <figcaption class="flex flex-col gap-6 lg:w-[235px] lg:shrink-0">
-                            @if ($photo = $testimonial->fileUrl('photo'))
-                                <img src="{{ $photo }}" alt="{{ $testimonial->author_name }}" loading="lazy" class="h-[100px] w-[84px] object-cover md:h-[200px] md:w-[168px] lg:h-[280px] lg:w-[235px]">
-                            @endif
-                            <div class="flex flex-col gap-0.5 leading-[1.4] lg:leading-[1.3]">
-                                <p class="text-xl font-semibold tracking-[-0.04em] text-ink">{{ $testimonial->author_name }}</p>
-                                <p class="text-lg tracking-[-0.04em] text-muted lg:whitespace-nowrap">{{ $testimonial->translate('author_position') }}</p>
-                            </div>
-                        </figcaption>
-                    </figure>
-                @endforeach
-            </div>
         </section>
-    @endif
 
-    {{-- News --}}
-    @if ($this->posts->isNotEmpty())
-        <section id="news" class="container-page flex scroll-mt-12 flex-col gap-8 py-16 md:pt-20 lg:pt-32">
-            <div class="flex flex-col gap-4 md:gap-6">
-                <x-site.section-label>{{ __('News & insights') }}</x-site.section-label>
-                <h2 class="text-4xl leading-[1.12] font-medium tracking-[-0.04em] text-ink md:text-6xl lg:text-[64px] lg:leading-[1.2]">{{ $this->content['news']['heading'] ?? '' }}</h2>
+        {{-- Solutions --}}
+        @if ($this->solutions->isNotEmpty())
+            {{-- The section is taller than its full-screen panel: the panel stays pinned while scrolling switches the solutions one by one.
+                 Phones and tablets do the same with the image under the text (`pinnable:`); on screens too short for that the solutions are switched by tapping. --}}
+            <div class="pb-16">
+                <section
+                    id="solutions"
+                    class="relative pinnable:h-[calc(100svh+var(--steps)*50svh)] lg:h-[calc(100svh+var(--steps)*50svh)]"
+                    style="--steps: {{ $this->solutions->count() }}"
+                    x-data="scrollSteps({{ $this->solutions->count() }})"
+                    x-on:scroll.window.passive="update()"
+                    x-on:resize.window="update()"
+                >
+                    <div x-ref="panel" class="bg-night pinnable:sticky pinnable:top-0 pinnable:flex pinnable:h-svh pinnable:flex-col lg:sticky lg:top-0 lg:flex lg:h-svh lg:gap-16">
+                        <div class="flex gap-4 px-4 py-8 pinnable:shrink-0 pinnable:pt-16 pinnable:pb-6 md:px-6 lg:min-w-0 lg:flex-1 lg:gap-8 lg:p-8 lg:pt-28">
+                            <div class="relative w-px shrink-0 self-stretch overflow-hidden bg-white/30" aria-hidden="true">
+                                <span class="absolute top-0 left-0 h-[69px] w-px bg-white transition-transform duration-300 max-md:pinnable:h-[61px] md:h-[125px]" x-bind:style="{ transform: `translateY(${markerOffset}px)` }"></span>
+                            </div>
+
+                            <div class="flex min-w-0 flex-1 flex-col gap-8 pinnable:gap-6 lg:justify-between">
+                                <div class="flex flex-col gap-4 md:gap-6 lg:gap-8">
+                                    <x-site.section-label dark>{{ __('Our solutions') }}</x-site.section-label>
+
+                                    <ul class="flex flex-col gap-4 max-md:pinnable:gap-3">
+                                        @foreach ($this->solutions as $solution)
+                                            <li wire:key="solution-{{ $solution->id }}" x-ref="step{{ $loop->index }}">
+                                                <button
+                                                    type="button"
+                                                    class="cursor-pointer text-left text-4xl leading-[1.12] font-medium tracking-[-0.04em] break-words transition-colors max-xs:text-[30px] max-md:pinnable:text-[28px] md:text-5xl lg:text-[clamp(40px,3.9vw,56px)] lg:leading-[1.1]"
+                                                    x-bind:class="active === {{ $loop->index }} ? 'text-white' : 'text-white/30 hover:text-white/60'"
+                                                    x-on:click="go({{ $loop->index }})"
+                                                    x-bind:aria-current="active === {{ $loop->index }}"
+                                                >{{ $solution->translate('title') }}</button>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+
+                                <div class="grid">
+                                    @foreach ($this->solutions as $solution)
+                                        <div
+                                            wire:key="solution-description-{{ $solution->id }}"
+                                            class="col-start-1 row-start-1 flex items-start justify-between gap-6 text-white transition-opacity duration-300 lg:items-center"
+                                            x-bind:class="active === {{ $loop->index }} ? 'opacity-100' : 'opacity-0 pointer-events-none'"
+                                        >
+                                            <p class="max-w-[277px] text-base leading-[1.4] md:max-w-[457px] md:text-2xl lg:max-w-[342px] lg:text-base lg:leading-[1.2]">{{ $solution->translate('description') }}</p>
+                                            <span class="text-[28px] leading-[1.12] md:text-[32px] lg:text-5xl lg:leading-[1.2]">{{ Str::padLeft($loop->iteration, 2, '0') }}</span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="relative h-[380px] overflow-hidden pinnable:h-auto pinnable:min-h-0 pinnable:flex-1 md:h-[685px] lg:h-full lg:w-[48.6%] lg:shrink-0">
+                            @foreach ($this->solutions as $solution)
+                                @if ($image = $solution->fileUrl('image'))
+                                    <img
+                                        wire:key="solution-image-{{ $solution->id }}"
+                                        src="{{ $image }}"
+                                        alt="{{ $solution->translate('title') }}"
+                                        loading="lazy"
+                                        class="absolute inset-0 size-full object-cover transition-opacity duration-500"
+                                        x-bind:class="active === {{ $loop->index }} ? 'opacity-100' : 'opacity-0'"
+                                    >
+                                @endif
+                            @endforeach
+                        </div>
+                    </div>
+                </section>
             </div>
+        @endif
 
-            {{-- The photos open one after another as they scroll into view; side by side (desktop) each waits for the previous one. --}}
-            <div class="grid gap-16 md:gap-10 lg:grid-cols-3 lg:gap-6 lg:[--reveal-step:250ms]">
-                @foreach ($this->posts as $post)
-                    <article wire:key="post-{{ $post->id }}" x-data x-reveal style="--reveal-index: {{ $loop->index }}" class="group relative flex flex-col gap-6">
-                        @if ($image = $post->fileUrl('image'))
-                            <div class="reveal-open overflow-hidden">
-                                <img src="{{ $image }}" alt="" loading="lazy" class="reveal-zoom aspect-[370/360] w-full object-cover md:aspect-[762/440] lg:aspect-[442/477]">
+        <x-site.brands-strip :brands="$this->brands" />
+
+        {{-- Why EGS --}}
+        @if ($this->advantages->isNotEmpty())
+            <section class="flex flex-col gap-8 py-16 md:gap-12 md:py-20 lg:gap-16 lg:py-32">
+                <div class="container-page flex flex-col gap-4 md:gap-6">
+                    <x-site.section-label>{{ __('Why EGS') }}</x-site.section-label>
+                    <h2 class="text-4xl leading-[1.12] font-medium tracking-[-0.04em] text-ink md:text-6xl lg:text-[64px] lg:leading-[1.2]">{{ $this->content['advantages']['heading'] ?? '' }}</h2>
+                </div>
+
+                {{-- The cards open one after another as they scroll into view; side by side (desktop) each waits for the previous one. --}}
+                <div class="grid lg:grid-cols-3 lg:[--reveal-step:250ms]">
+                    @foreach ($this->advantages as $advantage)
+                        {{-- The observer sits on a wrapper: a fully clipped element does not count as visible. --}}
+                        <div wire:key="advantage-{{ $advantage->id }}" x-data x-reveal style="--reveal-index: {{ $loop->index }}">
+                            <article class="reveal-open relative isolate flex h-[480px] flex-col justify-end gap-8 overflow-hidden bg-night px-4 py-8 text-white md:h-[640px] md:px-6 lg:h-[600px] lg:p-8">
+                                @if ($image = $advantage->fileUrl('image'))
+                                    <img src="{{ $image }}" alt="" loading="lazy" class="reveal-zoom absolute inset-0 -z-20 size-full object-cover">
+                                @endif
+                                <div class="absolute inset-0 -z-10 bg-black/50"></div>
+                                <div class="scroll-edge-soft absolute inset-x-0 bottom-0 -z-10 h-1/2"></div>
+
+                                @if ($advantage->icon)
+                                    <x-dynamic-component :component="$advantage->icon->component()" class="reveal-rise size-[52px] md:size-16" />
+                                @endif
+                                <div class="reveal-rise flex flex-col gap-2 md:gap-4">
+                                    <h3 class="text-2xl leading-[1.12] font-medium tracking-[-0.02em] md:text-4xl lg:text-[44px] lg:leading-[1.1]">{{ $advantage->translate('title') }}</h3>
+                                    <p class="text-base leading-[1.4] tracking-[-0.5px] text-white/70 md:text-2xl lg:text-xl">{{ $advantage->translate('description') }}</p>
+                                </div>
+                            </article>
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
+        {{-- Testimonials --}}
+        @if ($this->testimonials->isNotEmpty())
+            <section class="flex flex-col gap-4 py-16 md:gap-12 md:pb-20 lg:gap-24 lg:pb-32" x-data="{ current: 0, total: {{ $this->testimonials->count() }} }">
+                <div class="flex flex-col gap-8">
+                    <div class="h-px bg-line" aria-hidden="true"></div>
+
+                    <div class="container-page flex items-center justify-between">
+                        <x-site.section-label>{{ __('What our clients say') }}</x-site.section-label>
+
+                        @if ($this->testimonials->count() > 1)
+                            <div class="flex gap-1.5 md:gap-3">
+                                <button type="button" class="flex size-[34px] cursor-pointer items-center justify-center rounded-full bg-mist text-ink transition hover:bg-line md:size-16" x-on:click="current = (current - 1 + total) % total" aria-label="{{ __('Previous testimonial') }}">
+                                    <x-icons.arrow-left class="size-[15px] md:size-7" />
+                                </button>
+                                <button type="button" class="flex size-[34px] cursor-pointer items-center justify-center rounded-full bg-mist text-ink transition hover:bg-line md:size-16" x-on:click="current = (current + 1) % total" aria-label="{{ __('Next testimonial') }}">
+                                    <x-icons.arrow-right class="size-[15px] md:size-7" />
+                                </button>
                             </div>
                         @endif
-                        <div class="reveal-rise flex flex-col gap-2 md:gap-[19px]">
-                            <div class="flex flex-wrap items-center gap-3 font-mono text-xs leading-[1.4] uppercase">
-                                @if ($post->category)
-                                    <span class="flex items-center rounded-[4px] border border-faint bg-mist px-4 py-1.5 text-ink md:px-6 lg:h-6 lg:px-3 lg:py-0 lg:leading-3">{{ $post->category->translate('name') }}</span>
-                                @endif
-                                @if ($post->published_at)
-                                    <time datetime="{{ $post->published_at->toDateString() }}" class="text-muted lg:leading-[1.2]">{{ $post->published_at->locale(\App\Support\Localization::dateLocale())->translatedFormat('j F Y') }}</time>
-                                @endif
-                            </div>
-                            <h3 class="text-2xl leading-[1.4] tracking-[-0.02em] text-heading transition-colors group-hover:text-brand md:tracking-[-0.04em] lg:text-[30px] lg:leading-[1.3]">
-                                <a href="{{ localized_route('news.show', $post) }}" class="after:absolute after:inset-0">{{ $post->translate('title') }}</a>
-                            </h3>
-                        </div>
-                    </article>
-                @endforeach
-            </div>
-        </section>
-    @endif
+                    </div>
+                </div>
 
-    <x-site.quote-cta />
+                <div class="container-page grid">
+                    @foreach ($this->testimonials as $testimonial)
+                        <figure
+                            wire:key="testimonial-{{ $testimonial->id }}"
+                            class="col-start-1 row-start-1 flex flex-col gap-8 transition-opacity duration-500 md:gap-16 lg:flex-row-reverse lg:gap-[165px]"
+                            x-bind:class="current === {{ $loop->index }} ? 'opacity-100' : 'opacity-0 pointer-events-none'"
+                            x-bind:aria-hidden="current !== {{ $loop->index }}"
+                        >
+                            <blockquote class="text-4xl leading-[1.3] font-medium tracking-[-0.04em] text-ink md:text-6xl md:leading-[1.12] lg:flex-1 lg:text-[64px] lg:leading-[1.2]">“{{ $testimonial->translate('quote') }}”</blockquote>
+                            <figcaption class="flex flex-col gap-6 lg:w-[235px] lg:shrink-0">
+                                @if ($photo = $testimonial->fileUrl('photo'))
+                                    <img src="{{ $photo }}" alt="{{ $testimonial->author_name }}" loading="lazy" class="h-[100px] w-[84px] object-cover md:h-[200px] md:w-[168px] lg:h-[280px] lg:w-[235px]">
+                                @endif
+                                <div class="flex flex-col gap-0.5 leading-[1.4] lg:leading-[1.3]">
+                                    <p class="text-xl font-semibold tracking-[-0.04em] text-ink">{{ $testimonial->author_name }}</p>
+                                    <p class="text-lg tracking-[-0.04em] text-muted lg:whitespace-nowrap">{{ $testimonial->translate('author_position') }}</p>
+                                </div>
+                            </figcaption>
+                        </figure>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
+        {{-- News --}}
+        @if ($this->posts->isNotEmpty())
+            <section id="news" class="container-page flex scroll-mt-12 flex-col gap-8 py-16 md:pt-20 lg:pt-32">
+                <div class="flex flex-col gap-4 md:gap-6">
+                    <x-site.section-label>{{ __('News & insights') }}</x-site.section-label>
+                    <h2 class="text-4xl leading-[1.12] font-medium tracking-[-0.04em] text-ink md:text-6xl lg:text-[64px] lg:leading-[1.2]">{{ $this->content['news']['heading'] ?? '' }}</h2>
+                </div>
+
+                {{-- The photos open one after another as they scroll into view; side by side (desktop) each waits for the previous one. --}}
+                <div class="grid gap-16 md:gap-10 lg:grid-cols-3 lg:gap-6 lg:[--reveal-step:250ms]">
+                    @foreach ($this->posts as $post)
+                        <article wire:key="post-{{ $post->id }}" x-data x-reveal style="--reveal-index: {{ $loop->index }}" class="group relative flex flex-col gap-6">
+                            @if ($image = $post->fileUrl('image'))
+                                <div class="reveal-open overflow-hidden">
+                                    <img src="{{ $image }}" alt="" loading="lazy" class="reveal-zoom aspect-[370/360] w-full object-cover md:aspect-[762/440] lg:aspect-[442/477]">
+                                </div>
+                            @endif
+                            <div class="reveal-rise flex flex-col gap-2 md:gap-[19px]">
+                                <div class="flex flex-wrap items-center gap-3 font-mono text-xs leading-[1.4] uppercase">
+                                    @if ($post->category)
+                                        <span class="flex items-center rounded-[4px] border border-faint bg-mist px-4 py-1.5 text-ink md:px-6 lg:h-6 lg:px-3 lg:py-0 lg:leading-3">{{ $post->category->translate('name') }}</span>
+                                    @endif
+                                    @if ($post->published_at)
+                                        <time datetime="{{ $post->published_at->toDateString() }}" class="text-muted lg:leading-[1.2]">{{ $post->published_at->locale(\App\Support\Localization::dateLocale())->translatedFormat('j F Y') }}</time>
+                                    @endif
+                                </div>
+                                <h3 class="text-2xl leading-[1.4] tracking-[-0.02em] text-heading transition-colors group-hover:text-brand md:tracking-[-0.04em] lg:text-[30px] lg:leading-[1.3]">
+                                    <a href="{{ localized_route('news.show', $post) }}" class="after:absolute after:inset-0">{{ $post->translate('title') }}</a>
+                                </h3>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
+        <x-site.quote-cta />
+    </div>
 </div>

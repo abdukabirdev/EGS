@@ -214,12 +214,13 @@ new class extends Component
             </p>
             <div class="flex w-full max-w-[432px] flex-col gap-3">
                 @if (filled($contacts['telegram'] ?? null))
-                    <a href="{{ $contacts['telegram'] }}" target="_blank" rel="noopener" class="inline-flex h-[58px] items-center justify-center gap-2.5 rounded-xl bg-brand px-6 text-base leading-[1.4] font-medium text-white transition hover:bg-brand/85">
-                        <x-icons.telegram class="size-5" />
+                    <x-site.button :href="$contacts['telegram']" target="_blank" rel="noopener" class="h-[58px]">
+                        <x-icons.telegram class="size-[18px]" />
                         {{ __('Message us on Telegram') }}
-                    </a>
+                    </x-site.button>
                 @endif
-                <x-site.button :href="localized_route('home')" variant="white" class="h-[58px]">{{ __('Back to home') }}</x-site.button>
+                {{-- The success card is light grey, so the white button gets a rim (the `white` variant is for dark backgrounds). --}}
+                <x-site.button :href="localized_route('home')" variant="outline" class="h-[58px]">{{ __('Back to home') }}</x-site.button>
             </div>
         </div>
     @else
@@ -260,7 +261,7 @@ new class extends Component
 
                     <fieldset class="flex flex-col gap-6">
                         <legend class="mb-6 flex w-full items-center gap-3 font-mono text-xs leading-none text-muted uppercase">{{ __('Route') }}<span class="h-px flex-1 bg-line"></span></legend>
-                        <div class="grid gap-6 md:grid-cols-2 md:gap-x-4">
+                        <div class="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-x-4">
                             <x-site.form.field :label="__('Country of departure')" for="quote-origin-country" error="originCountry" required>
                                 <x-site.form.select id="quote-origin-country" wire:model="originCountry" tone="white" :invalid="$errors->has('originCountry')">
                                     <option value="">{{ __('Select country') }}</option>
@@ -288,7 +289,7 @@ new class extends Component
 
                     <fieldset class="flex flex-col gap-6">
                         <legend class="mb-6 flex w-full items-center gap-3 font-mono text-xs leading-none text-muted uppercase">{{ __('Cargo') }}<span class="h-px flex-1 bg-line"></span></legend>
-                        <div class="grid gap-6 md:grid-cols-2 md:gap-x-4">
+                        <div class="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-x-4">
                             <x-site.form.field :label="__('Cargo type')" for="quote-cargo-type" error="cargoType" required>
                                 <x-site.form.select id="quote-cargo-type" wire:model="cargoType" tone="white" :invalid="$errors->has('cargoType')">
                                     <option value="">{{ __('Select cargo type') }}</option>
@@ -314,7 +315,8 @@ new class extends Component
 
                     <div class="flex flex-col-reverse gap-4 md:flex-row md:items-center md:justify-between">
                         <p class="flex items-center gap-2 text-sm leading-[1.4] tracking-[-0.02em] text-muted"><x-icons.lock class="size-4 shrink-0" />{{ __('Your data is used only to prepare the quote') }}</p>
-                        <x-site.button type="submit" icon="arrow-right-small" class="h-[58px]" wire:loading.attr="disabled" wire:target="next">{{ __('Next: contact details') }}</x-site.button>
+                        {{-- The Uzbek label does not fit one line of a phone, so there it may wrap. --}}
+                        <x-site.button type="submit" icon="arrow-right-small" class="min-h-[58px] max-md:py-3 max-md:leading-[1.3] max-md:whitespace-normal max-md:text-center" wire:loading.attr="disabled" wire:target="next">{{ __('Next: contact details') }}</x-site.button>
                     </div>
                 </form>
             @else
@@ -332,7 +334,7 @@ new class extends Component
                         <p class="text-base leading-[1.4] tracking-[-0.02em] text-muted">{{ __('We will send the quote and call only about this shipment.') }}</p>
                     </div>
 
-                    <div class="grid gap-6 md:grid-cols-2 md:gap-x-4">
+                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-x-4">
                         <x-site.form.field :label="__('Full name')" for="quote-name" error="name" required>
                             <x-site.form.input id="quote-name" wire:model="name" autocomplete="name" :placeholder="__('Your full name')" tone="white" :invalid="$errors->has('name')" />
                         </x-site.form.field>
@@ -364,8 +366,8 @@ new class extends Component
                     @enderror
 
                     <div class="flex items-center justify-between gap-4">
-                        <x-site.button wire:click="back" variant="outline" class="h-[58px] px-6">
-                            <x-icons.arrow-left class="size-5" />
+                        <x-site.button wire:click="back" variant="outline" class="h-[58px]">
+                            <x-icons.arrow-left class="size-[18px]" />
                             {{ __('Back') }}
                         </x-site.button>
                         <x-site.button type="submit" icon="arrow-right-small" class="h-[58px]" wire:loading.attr="disabled" wire:target="submit">

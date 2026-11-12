@@ -74,19 +74,19 @@ new class extends Component
             @endif
 
             @if (filled($contacts['office_phone'] ?? null))
-                <div class="flex flex-col gap-5 rounded-2xl bg-night p-6 text-white md:p-8">
+                <div class="flex flex-col gap-5 rounded-2xl bg-night p-6 text-white max-xs:p-5 md:p-8">
                     <x-site.section-label dark class="text-white/60!">{{ __('Prefer to talk?') }}</x-site.section-label>
                     <div class="flex flex-col gap-2">
-                        <a href="tel:{{ preg_replace('/[^\d+]/', '', $contacts['office_phone']) }}" class="text-[28px] leading-[1.2] tracking-[-0.03em] transition hover:text-white/80 md:text-[32px]">{{ $contacts['office_phone'] }}</a>
+                        <a href="tel:{{ preg_replace('/[^\d+]/', '', $contacts['office_phone']) }}" class="text-[28px] leading-[1.2] tracking-[-0.03em] transition hover:text-white/80 max-xs:text-2xl md:text-[32px]">{{ $contacts['office_phone'] }}</a>
                         @if (filled($content['talk_note'] ?? null))
                             <p class="text-[15px] leading-[1.4] tracking-[-0.02em] text-white/60">{{ $content['talk_note'] }}</p>
                         @endif
                     </div>
                     @if (filled($contacts['telegram'] ?? null))
-                        <a href="{{ $contacts['telegram'] }}" target="_blank" rel="noopener" class="inline-flex h-[58px] items-center justify-center gap-2.5 rounded-xl bg-white px-6 text-base leading-[1.4] font-medium text-ink transition hover:bg-white/85">
-                            <x-icons.telegram class="size-5" />
+                        <x-site.button :href="$contacts['telegram']" target="_blank" rel="noopener" variant="white" class="h-[58px] max-xs:px-4">
+                            <x-icons.telegram class="size-[18px]" />
                             {{ __('Message us on Telegram') }}
-                        </a>
+                        </x-site.button>
                     @endif
                 </div>
             @endif

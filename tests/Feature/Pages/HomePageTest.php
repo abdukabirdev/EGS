@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ButtonStyle;
 use App\Models\Advantage;
 use App\Models\Post;
 use App\Models\Setting;
@@ -50,32 +51,83 @@ test('splits the about heading into words that fill with colour on scroll', func
         ->assertSeeText('EGS connects businesses. We make logistics simple.')
         ->assertSee('lit: 3,', false)
         ->assertSee('Math.round(progress * 7)', false)
-        ->assertSee('<span x-bind:class="{ \'text-ink\': 2 < lit }" class="transition-colors duration-300 text-ink">businesses.</span>', false)
-        ->assertSee('<span x-bind:class="{ \'text-ink\': 3 < lit }" class="transition-colors duration-300">We</span>', false);
+        ->assertSee('<span x-bind:class="{ \'text-heading\': 2 < lit }" class="transition-colors duration-300 text-heading">businesses.</span>', false)
+        ->assertSee('<span x-bind:class="{ \'text-heading\': 3 < lit }" class="transition-colors duration-300">We</span>', false);
 });
 
-test('shows the company details and contacts in the menu', function () {
+test('renders the request a quote buttons as tactical buttons with corner brackets by default', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('href="'.route('quote').'"', false)
+        ->assertSee('x-data="tacticalButton"', false)
+        ->assertSee(' tactical-button ', false)
+        ->assertSee('data-tactical-corner="top-left"', false)
+        ->assertSee('data-tactical-corner="bottom-right"', false)
+        ->assertSee('<span data-tactical-label>', false)
+        ->assertDontSee('x-data="fluidGlass"', false);
+});
+
+test('renders the buttons as fluid glass when that style is chosen in the admin panel', function () {
+    Setting::factory()->create(['key' => 'appearance', 'value' => ['button_style' => ButtonStyle::FluidGlass->value]]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('href="'.route('quote').'"', false)
+        ->assertSee('x-data="fluidGlass"', false)
+        ->assertSee('x-ref="fluidGlass"', false)
+        ->assertSee(' fluid-glass ', false)
+        ->assertDontSee('x-data="tacticalButton"', false)
+        ->assertDontSee('data-tactical-corner', false);
+});
+
+test('renders plain rounded buttons when the classic style is chosen in the admin panel', function () {
+    Setting::factory()->create(['key' => 'appearance', 'value' => ['button_style' => ButtonStyle::Classic->value]]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('href="'.route('quote').'"', false)
+        ->assertSee('font-medium transition rounded-xl px-6 py-4', false)
+        ->assertDontSee('x-data="tacticalButton"', false)
+        ->assertDontSee('x-data="fluidGlass"', false)
+        ->assertDontSee('data-tactical-corner', false);
+});
+
+test('keeps the hero in place while the rest of the page scrolls over it', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('sticky top-[min(0px,calc(100svh_-_var(--hero-height)))]', false)
+        ->assertSee('relative z-10 bg-white', false)
+        ->assertSee('wordmark-enter', false);
+});
+
+test('lists the numbered pages with a short note in the menu', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSeeTextInOrder(['01', 'Home', 'Overview', '02', 'About', 'Company', '03', 'Solutions', 'Services', '04', 'Careers', 'Open roles', '05', 'News', 'Journal', '06', 'Contacts', 'Get in touch']);
+});
+
+test('shows the company details in the footer', function () {
     Setting::factory()->create(['key' => 'company', 'value' => [
         'tagline' => ['en' => 'International logistics & freight forwarding'],
         'address' => ['en' => 'Head office — Uzbekistan, Tashkent'],
     ]]);
     Setting::factory()->create(['key' => 'contacts', 'value' => [
-        'office_phone' => '+998 71 200 00 00',
         'sales_email' => 'sales@egsgroup.com',
         'careers_email' => 'hr@egsgroup.com',
-        'account_url' => 'https://my.egsgroup.com',
-        'telegram' => 'https://t.me/egsgroup',
     ]]);
 
     $this->get(route('home'))
         ->assertOk()
         ->assertSeeText('International logistics & freight forwarding')
         ->assertSeeText('Head office — Uzbekistan, Tashkent')
-        ->assertSee('tel:+998712000000', false)
         ->assertSee('mailto:sales@egsgroup.com', false)
-        ->assertSee('mailto:hr@egsgroup.com', false)
-        ->assertSee('href="https://my.egsgroup.com"', false)
-        ->assertSee('href="https://t.me/egsgroup"', false);
+        ->assertSee('mailto:hr@egsgroup.com', false);
+});
+
+test('translates the notes of the menu', function () {
+    $this->get('/ru')
+        ->assertOk()
+        ->assertSeeTextInOrder(['Обзор', 'Услуги', 'Вакансии', 'Журнал']);
 });
 
 test('does not render content hidden in the admin panel', function () {

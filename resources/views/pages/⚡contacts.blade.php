@@ -62,8 +62,9 @@ new class extends Component
     />
 
     {{-- Contact details and the "Write to us" form --}}
+    {{-- The details column is a third of the row (455px, as in the 1440 mockup), so on wide screens it grows with the form instead of leaving the form stretched alone. --}}
     <section class="container-page flex flex-col gap-10 py-16 md:gap-12 md:py-20 lg:flex-row lg:items-start lg:gap-10 lg:pt-24 lg:pb-32">
-        <div class="flex flex-col gap-6 lg:w-[455px] lg:shrink-0">
+        <div class="flex flex-col gap-6 lg:w-[max(455px,33%)] lg:shrink-0">
             <x-site.section-label>{{ __('Get in touch') }}</x-site.section-label>
 
             <ul class="border-y border-line">
@@ -86,10 +87,10 @@ new class extends Component
 
             @if (filled($contacts['telegram'] ?? null))
                 <div class="flex flex-col gap-3">
-                    <a href="{{ $contacts['telegram'] }}" target="_blank" rel="noopener" class="inline-flex h-[58px] w-full items-center justify-center gap-2.5 rounded-xl bg-brand px-6 text-base leading-[1.4] font-medium text-white transition hover:bg-brand/85">
-                        <x-icons.telegram class="size-5" />
+                    <x-site.button :href="$contacts['telegram']" target="_blank" rel="noopener" class="h-[58px] w-full">
+                        <x-icons.telegram class="size-[18px]" />
                         {{ __('Message us on Telegram') }}
-                    </a>
+                    </x-site.button>
                     @if (filled($company['telegram_note'] ?? null))
                         <p class="text-sm leading-[1.4] tracking-[-0.02em] text-muted">{{ $company['telegram_note'] }}</p>
                     @endif
@@ -120,7 +121,8 @@ new class extends Component
                 @endif
             </div>
 
-            <div class="flex flex-col gap-4 rounded-xl bg-brand-soft p-5 md:flex-row md:items-center md:justify-between">
+            {{-- Next to the contact details (lg) the form is too narrow for the text and the button side by side, so there they stack. --}}
+            <div class="flex flex-col gap-4 rounded-xl bg-brand-soft p-5 md:flex-row md:items-center md:justify-between lg:max-xl:flex-col lg:max-xl:items-start">
                 <div class="flex items-center gap-4">
                     <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand text-white">
                         <x-icons.smartphone class="size-[22px]" />
@@ -132,10 +134,7 @@ new class extends Component
                         @endif
                     </div>
                 </div>
-                <a href="{{ localized_route('quote') }}" class="inline-flex h-[45px] shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-brand px-5 text-[15px] leading-none font-medium text-white transition hover:bg-brand/85 md:self-center">
-                    {{ __('Request a quote') }}
-                    <x-icons.arrow-right-small class="size-[18px]" />
-                </a>
+                <x-site.button :href="localized_route('quote')" icon="arrow-right-small" size="sm" class="h-[45px] shrink-0 self-start md:self-center lg:max-xl:self-start">{{ __('Request a quote') }}</x-site.button>
             </div>
 
             <livewire:contact-form />

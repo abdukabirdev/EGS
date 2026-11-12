@@ -173,7 +173,7 @@ new class extends Component
                                 </h3>
                                 <span class="text-base leading-[1.4] text-brand">{{ __('Learn more') }}</span>
                             </div>
-                            <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-mist text-ink transition-colors group-hover:bg-brand group-hover:text-white" aria-hidden="true">
+                            <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-mist text-ink transition-colors group-hover:bg-brand group-hover:text-white max-xs:hidden" aria-hidden="true">
                                 <x-icons.arrow-up-right class="size-[18px]" />
                             </span>
                         </div>
@@ -185,8 +185,8 @@ new class extends Component
 
     {{-- Quick quote --}}
     <section id="quick-quote" class="container-page scroll-mt-24 py-16 md:py-20 lg:py-32">
-        <div class="flex flex-col gap-10 rounded-2xl bg-night p-6 text-white md:p-10 lg:flex-row lg:justify-between lg:gap-12 lg:p-16">
-            <div class="flex flex-col gap-6 lg:max-w-[584px] lg:pt-2">
+        <div class="flex flex-col gap-10 rounded-2xl bg-night p-6 text-white md:p-10 lg:gap-12 lg:p-16 xl:flex-row xl:justify-between">
+            <div class="flex flex-col gap-6 lg:max-w-[584px] xl:pt-2">
                 <x-site.section-label dark class="text-white/60!">{{ __('Request a quote') }}</x-site.section-label>
                 <h2 class="text-[32px] leading-[1.2] font-medium tracking-[-0.04em] md:text-5xl lg:text-[52px]">{{ $solution->translate('quote_heading') ?: __('Get a quote within 2 hours.') }}</h2>
                 @if (filled($content['quote_text'] ?? null))
@@ -204,7 +204,7 @@ new class extends Component
                 @endif
             </div>
 
-            <div class="lg:w-[600px] lg:shrink-0">
+            <div class="xl:w-[600px] xl:shrink-0">
                 <livewire:quick-quote-form :solution="$solution" />
             </div>
         </div>

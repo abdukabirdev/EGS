@@ -77,7 +77,7 @@ new class extends Component
             <button type="button" wire:click="$set('submitted', false)" class="mt-2 cursor-pointer text-base text-brand transition hover:text-brand/80">{{ __('Write another message') }}</button>
         </div>
     @else
-        <form wire:submit="submit" class="grid gap-6 md:grid-cols-2 md:gap-x-4" novalidate>
+        <form wire:submit="submit" class="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-x-4" novalidate>
             <x-site.form.field :label="__('Full name')" for="contact-name" error="name" required>
                 <x-site.form.input id="contact-name" wire:model="name" autocomplete="name" :placeholder="__('Your full name')" tone="white" :invalid="$errors->has('name')" />
             </x-site.form.field>

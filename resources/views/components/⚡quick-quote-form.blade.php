@@ -91,7 +91,7 @@ new class extends Component
             <button type="button" wire:click="$set('submitted', false)" class="mt-2 cursor-pointer text-base text-brand transition hover:text-brand/80">{{ __('Send another request') }}</button>
         </div>
     @else
-        <form wire:submit="submit" class="grid gap-5 md:grid-cols-2 md:gap-x-4" novalidate>
+        <form wire:submit="submit" class="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-x-4" novalidate>
             <datalist id="quick-quote-countries">
                 @foreach (Countries::options() as $country)
                     <option value="{{ $country }}"></option>

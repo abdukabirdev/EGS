@@ -139,7 +139,7 @@ new class extends Component
 
         <div wire:loading.class="opacity-60" wire:target="filter, gotoPage, nextPage, previousPage" class="flex flex-col gap-12 transition-opacity">
             @if ($featured && $this->posts->onFirstPage())
-                <article wire:key="featured-{{ $featured->id }}" x-data x-reveal wire:ignore.self class="group relative flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-14">
+                <article wire:key="featured-{{ $featured->id }}" x-data x-reveal wire:ignore.self data-tactical-trigger class="group relative flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-14">
                     <div class="reveal-open aspect-[820/500] overflow-hidden bg-mist lg:w-[59.6%] lg:shrink-0">
                         @if ($image = $featured->fileUrl('image'))
                             <div class="size-full transition duration-500 group-hover:scale-105">
@@ -155,10 +155,7 @@ new class extends Component
                         @if (filled($excerpt = $featured->translate('excerpt')))
                             <p class="text-base leading-[1.4] tracking-[-0.02em] text-muted md:text-lg">{{ $excerpt }}</p>
                         @endif
-                        <span class="mt-2 inline-flex items-center gap-2 rounded-xl bg-brand px-8 py-4 text-base leading-[1.4] font-medium text-white transition group-hover:bg-brand/85">
-                            {{ __('Read article') }}
-                            <x-icons.arrow-right-small class="size-5" />
-                        </span>
+                        <x-site.button as="span" icon="arrow-right-small" class="mt-2">{{ __('Read article') }}</x-site.button>
                     </div>
                 </article>
             @endif
@@ -187,7 +184,7 @@ new class extends Component
     @if (filled($telegram) && filled($content['telegram_heading'] ?? null))
         <section class="container-page pb-16 md:pb-20 lg:pb-32">
             <div class="flex flex-col gap-6 rounded-2xl bg-mist p-6 md:flex-row md:items-center md:justify-between md:p-10 lg:px-14 lg:py-12">
-                <div class="flex items-center gap-5 md:gap-6">
+                <div class="flex items-center gap-5 max-xs:flex-col max-xs:items-start md:gap-6">
                     <span class="flex size-14 shrink-0 items-center justify-center rounded-full bg-brand text-white md:size-[72px]">
                         <x-icons.telegram class="size-7 md:size-8" />
                     </span>
@@ -198,10 +195,10 @@ new class extends Component
                         @endif
                     </div>
                 </div>
-                <a href="{{ $telegram }}" target="_blank" rel="noopener" class="inline-flex shrink-0 items-center justify-center gap-2.5 self-start rounded-xl bg-brand px-8 py-4 text-base leading-[1.4] font-medium text-white transition hover:bg-brand/85 md:self-center">
+                <x-site.button :href="$telegram" target="_blank" rel="noopener" class="shrink-0 self-start md:self-center">
                     <x-icons.telegram class="size-[18px]" />
                     {{ __('Subscribe') }}
-                </a>
+                </x-site.button>
             </div>
         </section>
     @endif

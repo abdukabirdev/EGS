@@ -168,7 +168,7 @@ new class extends Component
             @endif
 
             <x-site.button :href="localized_route('news.index')" variant="secondary" class="w-full">
-                <x-icons.arrow-left class="size-5" />
+                <x-icons.arrow-left class="size-[18px]" />
                 {{ __('Back to all news') }}
             </x-site.button>
 
