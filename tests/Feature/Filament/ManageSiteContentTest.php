@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ButtonStyle;
 use App\Filament\Pages\ManageSiteContent;
 use App\Models\Setting;
 use App\Models\User;
@@ -69,4 +70,58 @@ test('requires the English version of each heading', function () {
         ->assertHasFormErrors(['hero.title.en' => 'required']);
 
     expect(Setting::query()->count())->toBe(0);
+});
+
+test('keeps the tactical buttons until another style is chosen', function () {
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test(ManageSiteContent::class)
+        ->assertSchemaStateSet(['appearance.button_style' => ButtonStyle::Tactical])
+        ->fillForm([
+            'hero.title.en' => 'Hero',
+            'about.heading.en' => 'About heading',
+            'services.heading.en' => 'Services heading',
+            'advantages.heading.en' => 'Why heading',
+            'news.heading.en' => 'News heading',
+            'quote.heading.en' => 'Quote heading',
+            'footer.heading.en' => 'Footer heading',
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(Setting::group('appearance')['button_style'])->toBe(ButtonStyle::Tactical->value)
+        ->and(ButtonStyle::current())->toBe(ButtonStyle::Tactical);
+});
+
+test('switches every button of the site to the style chosen in the admin panel', function () {
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test(ManageSiteContent::class)
+        ->fillForm([
+            'hero.title.en' => 'Hero',
+            'about.heading.en' => 'About heading',
+            'services.heading.en' => 'Services heading',
+            'advantages.heading.en' => 'Why heading',
+            'news.heading.en' => 'News heading',
+            'quote.heading.en' => 'Quote heading',
+            'footer.heading.en' => 'Footer heading',
+            'appearance.button_style' => ButtonStyle::FluidGlass->value,
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(ButtonStyle::current())->toBe(ButtonStyle::FluidGlass);
+
+    $this->get(route('home'))
+        ->assertSee('x-data="fluidGlass"', false)
+        ->assertDontSee('x-data="tacticalButton"', false);
+});
+
+test('accepts only the known button styles', function () {
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test(ManageSiteContent::class)
+        ->fillForm(['appearance.button_style' => 'neon'])
+        ->call('save')
+        ->assertHasFormErrors(['appearance.button_style']);
 });

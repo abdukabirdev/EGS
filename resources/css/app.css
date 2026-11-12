@@ -3,6 +3,12 @@
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
+/*
+ * Phones and tablets tall enough to pin a full-screen panel while the page scrolls (the home solutions). Desktop pins with `lg:`;
+ * shorter screens (small or landscape phones) keep the plain stacked layout.
+ */
+@custom-variant pinnable (@media (height >= 40rem) and (width < 64rem));
+
 @theme {
     --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
     /* Fragment Mono has no Cyrillic glyphs, so RU labels fall back to Geist Mono. */
@@ -28,6 +34,18 @@
     --animate-hop: hop 2.4s ease-in-out infinite;
     --animate-travel: travel 3.2s linear infinite;
     --animate-meridian: meridian 9s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+    --animate-enter-right: enter-right 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+    /* Small phones (Mobile S, 320–374px): `max-xs:` adjusts layouts that only break below the 375px of the mobile design. */
+    --breakpoint-xs: 23.4375rem;
+
+    /* Text slides in from the right while it fades in (the hero texts on page load). */
+    @keyframes enter-right {
+        from {
+            opacity: 0;
+            translate: 96px 0;
+        }
+    }
 
     @keyframes marquee {
         from {
@@ -79,6 +97,11 @@
     [x-cloak] {
         display: none !important;
     }
+
+    /* A word longer than the line (long Russian words in big headings on a small phone) breaks instead of pushing the page sideways. */
+    :where(h1, h2, h3, h4, blockquote) {
+        overflow-wrap: break-word;
+    }
 }
 
 /* The layout stretches to the full window: the design keeps only the 32px page padding on wide screens. */
@@ -128,6 +151,172 @@
         &:is([data-revealed], [data-revealed] *) {
             opacity: 1;
             translate: 0 0;
+        }
+    }
+}
+
+/*
+ * The letters of the big "EGS Group" wordmark of the hero slide in from the right one after another, after the texts.
+ * The offset is in the units of the SVG's viewBox (1037 wide), so it scales with the wordmark.
+ */
+@utility wordmark-enter {
+    @media (prefers-reduced-motion: no-preference) {
+        & path {
+            animation: wordmark-letter 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation-delay: calc(500ms + var(--letter-delay, 0ms));
+        }
+
+        & > g > g:nth-child(1) > path:nth-child(2) {
+            --letter-delay: 90ms;
+        }
+
+        & > g > g:nth-child(1) > path:nth-child(3) {
+            --letter-delay: 180ms;
+        }
+
+        & > g > g:nth-child(2) > path:nth-child(1) {
+            --letter-delay: 300ms;
+        }
+
+        & > g > g:nth-child(2) > path:nth-child(2) {
+            --letter-delay: 350ms;
+        }
+
+        & > g > g:nth-child(2) > path:nth-child(3) {
+            --letter-delay: 400ms;
+        }
+
+        & > g > g:nth-child(2) > path:nth-child(4) {
+            --letter-delay: 450ms;
+        }
+
+        & > g > g:nth-child(2) > path:nth-child(5) {
+            --letter-delay: 500ms;
+        }
+    }
+}
+
+@keyframes wordmark-letter {
+    from {
+        opacity: 0;
+        transform: translateX(420px);
+    }
+}
+
+/*
+ * A button painted as liquid glass by its x-site.fluid-glass layer (the "fluid glass" look of x-site.button, chosen in the admin panel).
+ * The glass keeps the button's own background colour, which is also what shows until the layer has drawn and without WebGL;
+ * `--fluid-glow` is the colour of its flowing rim and sparks. A press sinks the button slightly.
+ */
+@utility fluid-glass {
+    @apply relative isolate overflow-hidden active:scale-[0.97];
+}
+
+/*
+ * The "tactical" button (x-site.button, after the Tactical Button of the Framer marketplace): a flat background inside four corner brackets.
+ * Hovering it (or the [data-tactical-trigger] card it sits in), or focusing it from the keyboard, spreads the brackets out one after
+ * another, draws the background in slightly out of focus and shrinks the label a little; tactical-button.js decodes the label meanwhile.
+ * Colours: --tactical-bg (the background), --tactical-corner (the brackets at rest, on the background) and --tactical-corner-spread
+ * (the brackets spread out, on the page around the button); --tactical-border draws an optional rim.
+ * The label is set in Geist Mono, the font of the original: unlike Fragment Mono it has Cyrillic, so the random signs keep the width
+ * of the label in every language.
+ */
+@utility tactical-button {
+    --tactical-on: 0;
+    --tactical-corner-now: var(--tactical-corner);
+    --tactical-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+    position: relative;
+    isolation: isolate;
+    font-family: var(--font-geist-mono), var(--font-mono);
+
+    & > [data-tactical-bg] {
+        position: absolute;
+        inset: calc(var(--tactical-on) * 4px);
+        z-index: -1;
+        background: var(--tactical-bg);
+        box-shadow: var(--tactical-border, none);
+        filter: blur(calc(var(--tactical-on) * 1px));
+        transition:
+            inset 0.6s var(--tactical-ease),
+            filter 0.6s var(--tactical-ease);
+    }
+
+    & > [data-tactical-corner] {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        border: 0 solid var(--tactical-corner-now);
+        translate: calc(var(--tactical-on) * var(--tactical-x) * 4px) calc(var(--tactical-on) * var(--tactical-y) * 4px);
+        transition:
+            translate 0.6s var(--tactical-ease) var(--tactical-delay),
+            border-color 0.6s var(--tactical-ease) var(--tactical-delay);
+    }
+
+    & > [data-tactical-corner='top-left'] {
+        --tactical-x: -1;
+        --tactical-y: -1;
+        --tactical-delay: 0.1s;
+        top: 0;
+        left: 0;
+        border-top-width: 1px;
+        border-left-width: 1px;
+    }
+
+    & > [data-tactical-corner='bottom-left'] {
+        --tactical-x: -1;
+        --tactical-y: 1;
+        --tactical-delay: 0.2s;
+        bottom: 0;
+        left: 0;
+        border-bottom-width: 1px;
+        border-left-width: 1px;
+    }
+
+    & > [data-tactical-corner='bottom-right'] {
+        --tactical-x: 1;
+        --tactical-y: 1;
+        --tactical-delay: 0.3s;
+        right: 0;
+        bottom: 0;
+        border-right-width: 1px;
+        border-bottom-width: 1px;
+    }
+
+    & > [data-tactical-corner='top-right'] {
+        --tactical-x: 1;
+        --tactical-y: -1;
+        --tactical-delay: 0.4s;
+        top: 0;
+        right: 0;
+        border-top-width: 1px;
+        border-right-width: 1px;
+    }
+
+    & > [data-tactical-label] {
+        display: inline-flex;
+        align-items: center;
+        gap: inherit;
+        scale: calc(1 - var(--tactical-on) * 0.05);
+        transition: scale 0.6s var(--tactical-ease);
+    }
+
+    &:focus-visible {
+        --tactical-on: 1;
+        --tactical-corner-now: var(--tactical-corner-spread, var(--tactical-corner));
+    }
+
+    @media (hover: hover) {
+        &:hover,
+        [data-tactical-trigger]:hover & {
+            --tactical-on: 1;
+            --tactical-corner-now: var(--tactical-corner-spread, var(--tactical-corner));
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        & > * {
+            transition: none !important;
         }
     }
 }

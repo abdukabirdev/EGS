@@ -15,11 +15,16 @@
                 @endif
             </div>
         </div>
-        <div class="flex gap-3 lg:gap-4">
-            <x-site.quote-button class="flex-1 rounded-xl bg-brand px-6 py-4 text-base leading-[1.4] font-medium text-white hover:bg-brand/85 md:w-[190px] md:flex-none lg:w-auto lg:px-8">
+        {{-- On a small phone the two buttons do not fit side by side, so each takes a full row. --}}
+        <div class="flex flex-wrap gap-3 lg:gap-4">
+            <x-site.quote-button class="flex-1 max-xs:basis-full md:min-w-[190px] md:flex-none">
                 {{ __('Request a Quote') }}
             </x-site.quote-button>
-            <a href="{{ filled($trackingUrl = \App\Models\Setting::group('contacts')['account_url'] ?? null) ? $trackingUrl : localized_route('contacts') }}" class="inline-flex flex-1 items-center justify-center rounded-xl bg-mist px-6 py-4 text-base leading-[1.4] font-medium text-ink transition hover:bg-line md:w-[190px] md:flex-none lg:w-auto lg:px-8">{{ __('Track Shipment') }}</a>
+            <x-site.button
+                :href="filled($trackingUrl = \App\Models\Setting::group('contacts')['account_url'] ?? null) ? $trackingUrl : localized_route('contacts')"
+                variant="secondary"
+                class="flex-1 max-xs:basis-full md:min-w-[190px] md:flex-none"
+            >{{ __('Track Shipment') }}</x-site.button>
         </div>
     </div>
 

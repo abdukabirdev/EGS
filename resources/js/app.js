@@ -1,5 +1,7 @@
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
+import fluidGlass from './fluid-glass';
+import tacticalButton from './tactical-button';
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -7,7 +9,15 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
  * Smooth, eased page scrolling. Lenis honours reduced motion by itself, follows in-page anchor links (with their scroll-margin)
  * and pauses while a dialog locks the page scroll; scrollable dialogs opt out of it with `data-lenis-prevent`.
  */
-window.lenis = new Lenis({ autoRaf: true, anchors: true, autoToggle: true });
+window.lenis = new Lenis({
+    autoRaf: true,
+    anchors: true,
+    autoToggle: true,
+    // A long, clearly felt glide: the page keeps floating for about a second after the wheel stops. The default lerp of 0.1
+    // (and the 1.2s expo easing of the Lenis demo, which moves almost the same) covers 90% of a step in 0.4s and is barely noticeable.
+    // Touch scrolling stays native, so phones keep their own momentum.
+    lerp: 0.06,
+});
 
 let turnstileScript = null;
 
@@ -29,11 +39,15 @@ const loadTurnstile = () => turnstileScript ??= new Promise((resolve, reject) =>
 });
 
 document.addEventListener('alpine:init', () => {
+    // The two animated looks of x-site.button, chosen in the admin panel.
+    window.Alpine.data('tacticalButton', tacticalButton);
+    window.Alpine.data('fluidGlass', fluidGlass);
+
     /**
      * Switches the steps of a section, e.g. the logistics solutions.
-     * When the section's panel (`x-ref="panel"`) is sticky (desktop), the panel stays pinned while the page scrolls,
-     * each step stays active for an equal share of the section's extra scroll height, and only then the page moves on.
-     * Otherwise (tablet, mobile) the steps are switched by clicking them.
+     * When the section's panel (`x-ref="panel"`) is sticky (desktop, and phones or tablets tall enough), the panel stays pinned while
+     * the page scrolls, each step stays active for an equal share of the section's extra scroll height, and only then the page moves on.
+     * Otherwise (short screens) the steps are switched by clicking them.
      */
     window.Alpine.data('scrollSteps', (count) => ({
         active: 0,
@@ -242,7 +256,8 @@ document.addEventListener('alpine:init', () => {
                 this.widgetId = turnstile.render(this.$el, {
                     sitekey: siteKey,
                     language,
-                    size: 'flexible',
+                    // The flexible widget is at least 300px wide; a small phone (320px) gets the compact one so the form does not stick out.
+                    size: this.$el.offsetWidth < 300 ? 'compact' : 'flexible',
                     theme: 'light',
                     callback: (token) => { this.$wire.captchaToken = token; },
                     'expired-callback': () => { this.$wire.captchaToken = ''; },

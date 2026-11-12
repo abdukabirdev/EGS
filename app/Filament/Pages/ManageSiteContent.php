@@ -2,9 +2,11 @@
 
 namespace App\Filament\Pages;
 
+use App\Enums\ButtonStyle;
 use App\Filament\Support\TranslatableTabs;
 use BackedEnum;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -14,7 +16,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 
 /**
- * Edits the texts and images of the home page blocks and the site-wide footer, menu and contact details.
+ * Edits the texts and images of the home page blocks, the site-wide footer, menu and contact details and the look of the buttons.
  */
 class ManageSiteContent extends ManageSettingsPage
 {
@@ -28,7 +30,7 @@ class ManageSiteContent extends ManageSettingsPage
 
     public static function groups(): array
     {
-        return ['hero', 'about', 'services', 'advantages', 'news', 'quote', 'footer', 'company', 'contacts'];
+        return ['hero', 'about', 'services', 'advantages', 'news', 'quote', 'footer', 'company', 'contacts', 'appearance'];
     }
 
     public function form(Schema $schema): Schema
@@ -126,14 +128,14 @@ class ManageSiteContent extends ManageSettingsPage
                                         ->rows(3),
                                 ], 'footer'),
                             ]),
-                        Tab::make('Меню и офис')
+                        Tab::make('Офис')
                             ->schema([
                                 TranslatableTabs::make(fn (string $locale, bool $isRequired): array => [
                                     TextInput::make("company.tagline.{$locale}")
-                                        ->label('Чем занимается компания')
+                                        ->label('Чем занимается компания (подвал)')
                                         ->placeholder('International logistics & freight forwarding'),
                                     TextInput::make("company.address.{$locale}")
-                                        ->label('Адрес головного офиса (меню)'),
+                                        ->label('Адрес головного офиса (подвал)'),
                                     TextInput::make("company.office_address.{$locale}")
                                         ->label('Адрес головного офиса (страница «Контакты»)'),
                                     TextInput::make("company.working_hours.{$locale}")
@@ -156,19 +158,19 @@ class ManageSiteContent extends ManageSettingsPage
                                             ->label('Телефон')
                                             ->tel(),
                                         TextInput::make('contacts.office_phone')
-                                            ->label('Телефон головного офиса (меню, «Контакты», расчёт)')
+                                            ->label('Телефон головного офиса («Контакты», расчёт)')
                                             ->tel(),
                                         TextInput::make('contacts.office_email')
                                             ->label('Email головного офиса («Контакты»)')
                                             ->email(),
                                         TextInput::make('contacts.sales_email')
-                                            ->label('Email для бизнеса (меню)')
+                                            ->label('Email для бизнеса (подвал)')
                                             ->email(),
                                         TextInput::make('contacts.careers_email')
-                                            ->label('Email для соискателей (меню)')
+                                            ->label('Email для соискателей (подвал)')
                                             ->email(),
                                         TextInput::make('contacts.account_url')
-                                            ->label('Ссылка на личный кабинет (меню, «Track Shipment»)')
+                                            ->label('Ссылка на личный кабинет («Track Shipment»)')
                                             ->url(),
                                         TextInput::make('contacts.linkedin')
                                             ->label('LinkedIn')
@@ -189,6 +191,15 @@ class ManageSiteContent extends ManageSettingsPage
                                             ->label('Telegram-канал (подписка на странице новостей)')
                                             ->url(),
                                     ]),
+                            ]),
+                        Tab::make('Оформление')
+                            ->schema([
+                                Radio::make('appearance.button_style')
+                                    ->label('Стиль кнопок')
+                                    ->helperText('Меняет все кнопки сайта сразу: «Рассчитать стоимость», кнопки форм, Telegram и другие.')
+                                    ->options(ButtonStyle::class)
+                                    ->formatStateUsing(fn (ButtonStyle|string|null $state): ButtonStyle => $state instanceof ButtonStyle ? $state : (ButtonStyle::tryFrom((string) $state) ?? ButtonStyle::Tactical))
+                                    ->required(),
                             ]),
                     ]),
             ]);

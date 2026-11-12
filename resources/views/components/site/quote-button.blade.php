@@ -1,6 +1,9 @@
-{{-- Leads to the "Request a quote" page; a route or a service can be passed on to pre-fill the form. --}}
-@props(['query' => []])
+{{--
+    The "Request a quote" button that leads to the "Request a quote" page; a route or a service can be passed on to pre-fill the form.
+    Brand blue on light backgrounds, `white` on dark ones (see x-site.button).
+--}}
+@props(['query' => [], 'variant' => 'primary', 'size' => 'md'])
 
-<a href="{{ localized_route('quote', $query) }}" {{ $attributes->class('inline-flex cursor-pointer items-center justify-center rounded-lg transition') }}>
+<x-site.button :href="localized_route('quote', $query)" :variant="$variant" :size="$size" {{ $attributes }}>
     {{ $slot->isEmpty() ? __('Request a quote') : $slot }}
-</a>
+</x-site.button>
