@@ -31,7 +31,7 @@
                 <div class="flex flex-col gap-3 lg:w-[411px]">
                     <h2 class="text-[32px] leading-[1.2] font-medium tracking-[-0.03em] md:max-w-[589px] md:text-5xl md:leading-[1.4] md:tracking-[-0.04em] lg:text-[32px] lg:leading-[1.2] lg:font-normal lg:tracking-[-0.02em]">{{ $footerContent['heading'] ?? '' }}</h2>
                     @if (filled($footerContent['text'] ?? null))
-                        <p class="max-w-[317px] text-base leading-[1.4] tracking-[-0.02em] md:max-w-[601px] md:text-2xl lg:text-xl lg:leading-[1.3]">{{ $footerContent['text'] }}</p>
+                        <p class="max-w-[317px] text-base leading-[1.4] tracking-[-0.02em] text-white/65 md:max-w-[601px] md:text-2xl lg:text-xl lg:leading-[1.3]">{{ $footerContent['text'] }}</p>
                     @endif
                 </div>
                 <x-site.quote-button variant="white">
