@@ -13,6 +13,25 @@ class SiteLayoutComposer
 {
     public function compose(View $view): void
     {
+        $vacanciesUrl = Setting::vacanciesUrl();
+
+        $menuNavigation = array_map(fn (array $item, string $note): array => [...$item, 'note' => $note, 'external' => false], $this->links([
+            'home' => __('Home'),
+            'about' => __('About'),
+            'solutions.index' => __('Solutions'),
+            'vacancies' => __('Careers'),
+            'news.index' => __('News'),
+            'contacts' => __('Contacts'),
+        ]), [__('Overview'), __('Company'), __('Services'), __('Open roles'), __('Journal'), __('Get in touch')]);
+
+        array_splice($menuNavigation, 4, 0, [[
+            'label' => __('Vacancies'),
+            'url' => $vacanciesUrl,
+            'current' => false,
+            'note' => (string) parse_url($vacanciesUrl, PHP_URL_HOST),
+            'external' => true,
+        ]]);
+
         $view->with([
             'navigation' => $this->links([
                 'home' => __('Home'),
@@ -22,14 +41,8 @@ class SiteLayoutComposer
                 'news.index' => __('News'),
                 'contacts' => __('Contact'),
             ]),
-            'menuNavigation' => array_map(fn (array $item, string $note): array => [...$item, 'note' => $note], $this->links([
-                'home' => __('Home'),
-                'about' => __('About'),
-                'solutions.index' => __('Solutions'),
-                'vacancies' => __('Careers'),
-                'news.index' => __('News'),
-                'contacts' => __('Contacts'),
-            ]), [__('Overview'), __('Company'), __('Services'), __('Open roles'), __('Journal'), __('Get in touch')]),
+            'menuNavigation' => $menuNavigation,
+            'vacanciesUrl' => $vacanciesUrl,
             'contacts' => Setting::group('contacts'),
             'company' => Setting::localizedGroup('company'),
             'footerContent' => Setting::localizedGroup('footer'),

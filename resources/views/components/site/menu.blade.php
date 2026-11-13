@@ -59,6 +59,7 @@
                             x-on:click="menuOpen = false"
                             class="group container-page flex items-center gap-4 py-4 md:py-5"
                             @if ($item['current']) aria-current="page" @endif
+                            @if ($item['external']) target="_blank" rel="noopener" @endif
                         >
                             <span @class([
                                 'w-10 shrink-0 font-mono text-[11px] tracking-[0.08em] transition-colors group-hover:text-brand md:w-16 lg:w-[108px]',
@@ -68,7 +69,7 @@
                             <span @class([
                                 'min-w-0 flex-1 text-[22px] leading-[1.15] tracking-[-0.03em] transition-[color,translate] duration-300 group-hover:translate-x-2 group-hover:text-brand md:text-[28px] lg:text-[32px]',
                                 'text-brand' => $item['current'],
-                            ])>{{ $item['label'] }}</span>
+                            ])>{{ $item['label'] }}@if ($item['external'])<x-icons.arrow-up-right class="ml-2 inline-block size-[0.6em] align-[0.1em]" />@endif</span>
                             <span class="shrink-0 text-right font-mono text-[11px] tracking-[0.04em] text-heading/50 transition-colors group-hover:text-heading max-xs:hidden">{{ $item['note'] }}</span>
                         </a>
                     </li>

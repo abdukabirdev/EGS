@@ -114,7 +114,20 @@ test('shows the logo only at the bottom of the hero, not in the header', functio
 test('lists the numbered pages with a short note in the menu', function () {
     $this->get(route('home'))
         ->assertOk()
-        ->assertSeeTextInOrder(['01', 'Home', 'Overview', '02', 'About', 'Company', '03', 'Solutions', 'Services', '04', 'Careers', 'Open roles', '05', 'News', 'Journal', '06', 'Contacts', 'Get in touch']);
+        ->assertSeeTextInOrder(['01', 'Home', 'Overview', '02', 'About', 'Company', '03', 'Solutions', 'Services', '04', 'Careers', 'Open roles', '05', 'Vacancies', 'candidate.websol.uz', '06', 'News', 'Journal', '07', 'Contacts', 'Get in touch']);
+});
+
+test('links the careers site as vacancies in the menu and the footer', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('href="https://candidate.websol.uz/" target="_blank" rel="noopener"', false);
+
+    Setting::factory()->create(['key' => 'contacts', 'value' => ['vacancies_url' => 'https://jobs.example.com/']]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('href="https://jobs.example.com/"', false)
+        ->assertDontSee('candidate.websol.uz', false);
 });
 
 test('shows the company details in the footer', function () {

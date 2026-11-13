@@ -117,6 +117,8 @@ new class extends Component
                 @endif
             </div>
         @endif
+
+        <x-site.button :href="Setting::vacanciesUrl()" target="_blank" rel="noopener" variant="outline" icon="arrow-up-right" class="self-start">{{ __('All vacancies') }}</x-site.button>
     </section>
 
     {{-- Why work at EGS --}}

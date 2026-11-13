@@ -35,3 +35,10 @@ test('invites to send a CV when there are no open positions', function () {
         ->assertSeeText('No open positions right now')
         ->assertSee('href="https://hh.uz/employer/1"', false);
 });
+
+test('links all the vacancies on the careers site', function () {
+    $this->get(route('vacancies'))
+        ->assertOk()
+        ->assertSeeText('All vacancies')
+        ->assertSee('href="https://candidate.websol.uz/"', false);
+});

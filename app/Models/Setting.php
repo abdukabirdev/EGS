@@ -29,6 +29,11 @@ class Setting extends Model
     public const string CACHE_KEY = 'settings';
 
     /**
+     * The careers site of the company, used while no other address is set in the admin panel.
+     */
+    public const string DEFAULT_VACANCIES_URL = 'https://candidate.websol.uz/';
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -81,5 +86,15 @@ class Setting extends Model
     public static function localizedGroup(string $key): array
     {
         return Translation::resolveAll(static::group($key));
+    }
+
+    /**
+     * Get the address of the external careers site, linked as "Vacancies" in the menu, the footer and on the vacancies page.
+     */
+    public static function vacanciesUrl(): string
+    {
+        $url = static::group('contacts')['vacancies_url'] ?? null;
+
+        return filled($url) ? $url : self::DEFAULT_VACANCIES_URL;
     }
 }

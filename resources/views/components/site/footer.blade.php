@@ -35,6 +35,7 @@
                 <div class="flex flex-col gap-6 max-lg:flex-1 lg:gap-8">
                     <p>{{ __('Links') }}</p>
                     <ul class="flex flex-col gap-3 lg:gap-4">
+                        <li><a href="{{ $vacanciesUrl }}" target="_blank" rel="noopener" class="transition hover:text-white/70">{{ __('Vacancies') }}</a></li>
                         @foreach (['linkedin' => 'LinkedIn', 'twitter' => 'Twitter', 'facebook' => 'Facebook'] as $network => $label)
                             @if (filled($contacts[$network] ?? null))
                                 <li><a href="{{ $contacts[$network] }}" target="_blank" rel="noopener" class="transition hover:text-white/70">{{ $label }}</a></li>

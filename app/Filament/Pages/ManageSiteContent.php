@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Enums\ButtonStyle;
 use App\Filament\Support\TranslatableTabs;
+use App\Models\Setting;
 use BackedEnum;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Radio;
@@ -172,6 +173,11 @@ class ManageSiteContent extends ManageSettingsPage
                                             ->email(),
                                         TextInput::make('contacts.account_url')
                                             ->label('Ссылка на личный кабинет («Track Shipment»)')
+                                            ->url(),
+                                        TextInput::make('contacts.vacancies_url')
+                                            ->label('Сайт вакансий (меню, подвал, страница «Вакансии»)')
+                                            ->placeholder(Setting::DEFAULT_VACANCIES_URL)
+                                            ->helperText('Если оставить пустым, ссылка ведёт на '.Setting::DEFAULT_VACANCIES_URL)
                                             ->url(),
                                         TextInput::make('contacts.linkedin')
                                             ->label('LinkedIn')

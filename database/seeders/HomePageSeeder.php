@@ -167,6 +167,7 @@ class HomePageSeeder extends Seeder
                 'sales_email' => 'sales@egsgroup.example',
                 'careers_email' => 'hr@egsgroup.example',
                 'account_url' => null,
+                'vacancies_url' => 'https://candidate.websol.uz/',
                 'linkedin' => 'https://www.linkedin.com/',
                 'twitter' => 'https://x.com/',
                 'facebook' => 'https://www.facebook.com/',
