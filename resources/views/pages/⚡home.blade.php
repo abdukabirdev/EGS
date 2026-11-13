@@ -183,12 +183,14 @@ new class extends Component
         <div class="container-page h-full">
             <div class="relative h-full">
                 <div class="absolute inset-x-0 top-[264px] md:top-[220px] md:left-auto lg:top-auto lg:bottom-16 lg:w-[536px] lg:pr-16">
+                    {{-- A soft patch of blur behind the texts calms the busy city lights under them; its edges fade out, so it has no visible border. --}}
+                    <div class="pointer-events-none absolute -inset-x-10 -inset-y-12 -z-10 backdrop-blur-lg mask-radial-closest-side mask-radial-from-40% mask-radial-to-100% md:-inset-x-16 md:-inset-y-16" aria-hidden="true"></div>
                     <div class="flex items-start gap-2 md:gap-3 lg:gap-5">
                         <x-icons.arrow-up-right stroke-width="1.5" class="order-last size-8 shrink-0 motion-safe:animate-enter-right md:order-first lg:mt-[7px]" />
                         <div class="flex flex-1 flex-col gap-2 md:gap-3 lg:gap-6">
                             <h1 class="text-[32px] leading-[1.12] font-medium tracking-[-0.04em] text-shadow-soft motion-safe:animate-enter-right motion-safe:[animation-delay:120ms] md:w-[306px] md:text-5xl lg:w-auto lg:text-[52px] lg:leading-[1.1]">{{ $hero['title'] ?? '' }}</h1>
                             @if (filled($hero['text'] ?? null))
-                                <p class="max-w-[235px] text-sm leading-[1.4] tracking-[-0.02em] text-shadow-soft motion-safe:animate-enter-right motion-safe:[animation-delay:260ms] md:max-w-[405px] md:text-2xl lg:max-w-none lg:leading-8">{{ $hero['text'] }}</p>
+                                <p class="max-w-[235px] text-sm leading-[1.4] tracking-[-0.02em] text-white/65 text-shadow-soft motion-safe:animate-enter-right motion-safe:[animation-delay:260ms] md:max-w-[405px] md:text-2xl lg:max-w-none lg:leading-8">{{ $hero['text'] }}</p>
                             @endif
                         </div>
                     </div>
