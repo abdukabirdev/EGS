@@ -1,8 +1,8 @@
 @props(['dark' => false])
 
 {{--
-    Dark: floats over the full-screen hero of the home page without a logo (the big wordmark sits at the bottom of the hero; the menu has the logo link);
-    past the hero it gets a dark, blurred backdrop so the white icons stay readable.
+    Dark: floats over the full-screen hero of the home page without a logo while the big wordmark at the bottom of the hero is in view;
+    once the page scrolling over the hero covers the wordmark, the logo shows up in the header. Past the top it gets a dark, blurred backdrop so the white icons stay readable.
     Light: the white bar of the inner pages, which stays on top while the page scrolls.
     Both slide out of view while the page scrolls down and come back as soon as it scrolls up (or a link in them gets the focus).
     The blur lives on a backdrop layer and the menu next to the header, not inside it: the slide (a transform) and a backdrop filter
@@ -12,12 +12,14 @@
     x-data="{
         menuOpen: false,
         scrolled: false,
+        heroLogoCovered: false,
         hiddenByScroll: false,
         lastScrollY: 0,
         onScroll() {
             const scrollY = Math.max(window.scrollY, 0);
 
             this.scrolled = scrollY > 40;
+            this.heroLogoCovered = this.isHeroLogoCovered();
 
             if (this.menuOpen || Math.abs(scrollY - this.lastScrollY) < 8) {
                 return;
@@ -25,6 +27,16 @@
 
             this.hiddenByScroll = scrollY > this.lastScrollY && scrollY > 120;
             this.lastScrollY = scrollY;
+        },
+        isHeroLogoCovered() {
+            const heroLogo = document.querySelector('[data-hero-logo]');
+            const heroCover = document.querySelector('[data-hero-cover]');
+
+            if (! heroLogo || ! heroCover) {
+                return false;
+            }
+
+            return heroCover.getBoundingClientRect().top <= heroLogo.getBoundingClientRect().top;
         },
     }"
     x-init="onScroll()"
@@ -44,7 +56,7 @@
         @if ($dark)
             <div
                 x-cloak
-                class="pointer-events-none absolute inset-x-0 top-0 h-20 bg-linear-to-b from-black/60 to-transparent mask-b-from-40% backdrop-blur-md transition-opacity duration-300 md:h-24 lg:h-[104px]"
+                class="pointer-events-none absolute inset-x-0 top-0 h-20 bg-linear-to-b from-black/85 to-black/30 mask-b-from-65% backdrop-blur-md transition-opacity duration-300 md:h-24 lg:h-[104px]"
                 x-bind:class="scrolled ? 'opacity-100' : 'opacity-0'"
                 aria-hidden="true"
             ></div>
@@ -62,7 +74,17 @@
             'h-16 md:h-20 lg:h-[88px]' => ! $dark,
         ])>
             @if ($dark)
-                <span class="justify-self-start" aria-hidden="true"></span>
+                <a
+                    href="{{ localized_route('home') }}"
+                    x-cloak
+                    x-show="heroLogoCovered"
+                    x-transition.opacity.duration.300ms
+                    class="justify-self-start text-white"
+                    aria-label="EGS Group"
+                >
+                    <x-icons.logo class="h-9 w-auto" />
+                </a>
+                <span x-show="! heroLogoCovered" class="justify-self-start" aria-hidden="true"></span>
             @else
                 <a href="{{ localized_route('home') }}" class="justify-self-start text-heading" aria-label="EGS Group">
                     <x-icons.logo class="h-9 w-auto" />

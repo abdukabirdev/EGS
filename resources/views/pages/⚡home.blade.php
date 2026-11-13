@@ -197,7 +197,7 @@ new class extends Component
                     <x-site.quote-button variant="white" size="sm" class="mt-4 motion-safe:animate-enter-right motion-safe:[animation-delay:400ms] md:hidden" />
                 </div>
 
-                <x-icons.logo class="absolute bottom-10 left-0 h-auto w-[72%] md:w-[48%] lg:bottom-16 lg:w-[42%] motion-safe:animate-enter-right motion-safe:[animation-delay:500ms]" />
+                <x-icons.logo data-hero-logo class="absolute bottom-10 left-0 h-auto w-[72%] md:w-[48%] lg:bottom-16 lg:w-[42%] motion-safe:animate-enter-right motion-safe:[animation-delay:500ms]" />
                 <p class="sr-only">EGS Group</p>
 
                 @if ($video)
@@ -218,7 +218,7 @@ new class extends Component
     </section>
 
     {{-- Everything below the hero is one opaque sheet that scrolls up over it; a soft shadow on the hero marks its edge. --}}
-    <div class="relative z-10 bg-white shadow-[0_-16px_48px_rgb(0_0_0/0.35)]">
+    <div data-hero-cover class="relative z-10 bg-white shadow-[0_-16px_48px_rgb(0_0_0/0.35)]">
         {{-- About --}}
         <section id="about" class="container-page flex scroll-mt-12 flex-col gap-16 py-16">
             <div class="flex flex-col gap-8 md:gap-12 lg:gap-24">

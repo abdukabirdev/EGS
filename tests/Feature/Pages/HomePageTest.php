@@ -100,11 +100,14 @@ test('keeps the hero in place while the rest of the page scrolls over it', funct
         ->assertSee('absolute bottom-10 left-0 h-auto w-[72%]', false);
 });
 
-test('shows the logo only at the bottom of the hero, not in the header', function () {
+test('shows the logo in the home header only once the page covers the wordmark of the hero', function () {
     $this->get(route('home'))
         ->assertOk()
         ->assertDontSee('justify-self-start text-heading', false)
-        ->assertDontSee('wordmark-enter', false);
+        ->assertDontSee('wordmark-enter', false)
+        ->assertSee('x-show="heroLogoCovered"', false)
+        ->assertSee('data-hero-logo', false)
+        ->assertSee('data-hero-cover', false);
 
     $this->get(route('about'))
         ->assertOk()
