@@ -1,10 +1,27 @@
-<footer id="contact" class="relative isolate overflow-hidden bg-black text-white">
+{{-- The earth video behind the footer loads and plays only while the footer is on screen; with reduced motion only the still photo shows. --}}
+<footer
+    id="contact"
+    x-data="{ reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches }"
+    x-intersect:enter="reducedMotion || $refs.video.play().catch(() => {})"
+    x-intersect:leave="$refs.video.pause()"
+    class="relative isolate overflow-hidden bg-black text-white"
+>
     <img
         src="{{ asset('images/footer-earth.jpg') }}"
         alt=""
         loading="lazy"
         class="absolute inset-0 -z-20 size-full object-cover object-center lg:object-top"
     >
+    <video
+        x-ref="video"
+        src="{{ asset('videos/footer-earth.mp4') }}"
+        muted
+        loop
+        playsinline
+        preload="none"
+        aria-hidden="true"
+        class="absolute inset-0 -z-20 size-full object-cover object-center motion-reduce:hidden"
+    ></video>
     {{-- The photo is darkened all over (most behind the heading at the top) so the white text stays readable on the bright parts of the earth. --}}
     <div class="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.7),rgb(0_0_0/0.45)_45%,rgb(0_0_0/0.6))]"></div>
 

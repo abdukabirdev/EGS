@@ -28,7 +28,7 @@ test('renders the content managed in the admin panel', function () {
 });
 
 test('plays the hero background video uploaded in the admin panel', function () {
-    $this->get(route('home'))->assertDontSee('<video', false);
+    $this->get(route('home'))->assertDontSee('toggleSound()', false);
 
     Setting::factory()->create(['key' => 'hero', 'value' => ['title' => ['en' => 'Hero'], 'video' => 'site/hero.mp4']]);
 
@@ -131,6 +131,14 @@ test('links the careers site as vacancies in the menu and the footer', function 
         ->assertOk()
         ->assertSee('href="https://jobs.example.com/"', false)
         ->assertDontSee('candidate.websol.uz', false);
+});
+
+test('plays the earth video behind the footer only while it is on screen', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('videos/footer-earth.mp4', false)
+        ->assertSee('x-intersect:leave="$refs.video.pause()"', false)
+        ->assertSee('images/footer-earth.jpg', false);
 });
 
 test('shows the company details in the footer', function () {
