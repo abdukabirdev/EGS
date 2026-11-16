@@ -296,3 +296,9 @@ document.addEventListener('alpine:init', () => {
         cleanup(() => observer.disconnect());
     });
 });
+
+const contentComparison = document.getElementById('content-comparison');
+
+if (contentComparison) {
+    import('./content-comparison').then(({ default: compareContent }) => compareContent(contentComparison));
+}

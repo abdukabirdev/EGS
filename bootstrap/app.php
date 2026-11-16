@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\ToggleContentComparison;
 use App\Support\Localization;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(AddSecurityHeaders::class);
+        $middleware->web(append: ToggleContentComparison::class);
 
         // Set the language before route models are resolved, so a missing record shows the 404 page in the page's language.
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: SetLocale::class);

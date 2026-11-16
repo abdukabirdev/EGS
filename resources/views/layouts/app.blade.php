@@ -1,3 +1,4 @@
+@use('App\Support\ContentComparison')
 @use('App\Support\Localization')
 
 @php
@@ -53,5 +54,9 @@
         </main>
 
         <x-site.footer />
+
+        @if (ContentComparison::isEnabled())
+            <x-site.content-comparison />
+        @endif
     </body>
 </html>
