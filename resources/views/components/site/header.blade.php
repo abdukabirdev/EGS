@@ -74,17 +74,15 @@
             'h-16 md:h-20 lg:h-[88px]' => ! $dark,
         ])>
             @if ($dark)
+                {{-- Fades instead of leaving the layout, so the grid always keeps its three cells and the button never wraps to a second row. --}}
                 <a
                     href="{{ localized_route('home') }}"
-                    x-cloak
-                    x-show="heroLogoCovered"
-                    x-transition.opacity.duration.300ms
-                    class="justify-self-start text-white"
+                    class="invisible justify-self-start text-white opacity-0 transition-[opacity,visibility] duration-300"
+                    x-bind:class="{ 'invisible opacity-0': ! heroLogoCovered }"
                     aria-label="EGS Group"
                 >
                     <x-icons.logo class="h-9 w-auto" />
                 </a>
-                <span x-show="! heroLogoCovered" class="justify-self-start" aria-hidden="true"></span>
             @else
                 <a href="{{ localized_route('home') }}" class="justify-self-start text-heading" aria-label="EGS Group">
                     <x-icons.logo class="h-9 w-auto" />
