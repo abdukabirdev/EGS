@@ -2,6 +2,7 @@
 
 use App\Filament\Pages\ManageAboutPage;
 use App\Filament\Pages\ManageQuotePage;
+use App\Filament\Support\TranslatableTabs;
 use App\Models\Setting;
 use App\Models\User;
 use Livewire\Livewire;
@@ -38,4 +39,17 @@ test('requires the English page title', function () {
         ->fillForm(['quote_page.title.en' => ''])
         ->call('save')
         ->assertHasFormErrors(['quote_page.title.en' => 'required']);
+});
+
+test('opens the language tabs on the language chosen last', function () {
+    $this->actingAs(User::factory()->create());
+
+    $this->get(route('filament.admin.pages.manage-about-page'))
+        ->assertOk()
+        ->assertDontSee('activeTab: 2,', escape: false);
+
+    $this->withUnencryptedCookie(TranslatableTabs::LANGUAGE_COOKIE, 'ru')
+        ->get(route('filament.admin.pages.manage-about-page'))
+        ->assertOk()
+        ->assertSee('activeTab: 2,', escape: false);
 });

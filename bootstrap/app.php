@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Support\TranslatableTabs;
 use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\ToggleContentComparison;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(AddSecurityHeaders::class);
         $middleware->web(append: ToggleContentComparison::class);
+        $middleware->encryptCookies(except: [TranslatableTabs::LANGUAGE_COOKIE]);
 
         // Set the language before route models are resolved, so a missing record shows the 404 page in the page's language.
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: SetLocale::class);
