@@ -4,6 +4,7 @@ namespace App\Filament\Support;
 
 use Closure;
 use Filament\Forms\Components\Field;
+use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -63,5 +64,18 @@ class TranslatableTabs
         return array_values(collect(config()->array('app.supported_locales'))
             ->map(fn (string $language, string $locale): Field => $field($locale, $locale === $fallbackLocale)->hint(mb_strtoupper($locale)))
             ->all());
+    }
+
+    /**
+     * A one-line text for the side-by-side language fields: a long text wraps onto the next lines instead of hiding its
+     * end, while Enter adds no line break and pasted line breaks are saved as spaces.
+     */
+    public static function wrappingTextInput(string $name): Textarea
+    {
+        return Textarea::make($name)
+            ->rows(1)
+            ->autosize()
+            ->extraInputAttributes(['x-on:keydown.enter.prevent' => ''])
+            ->dehydrateStateUsing(fn (?string $state): ?string => $state === null ? null : preg_replace('/\s*\R\s*/u', ' ', $state));
     }
 }

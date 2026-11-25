@@ -93,12 +93,12 @@ class SolutionForm
                         Repeater::make('facts')
                             ->label('Ключевые факты (под текстом)')
                             ->schema([
-                                Grid::make(3)->schema(TranslatableTabs::inline(fn (string $locale, bool $isRequired): TextInput => TextInput::make("label.{$locale}")
+                                Grid::make(3)->schema(TranslatableTabs::inline(fn (string $locale, bool $isRequired): Textarea => TranslatableTabs::wrappingTextInput("label.{$locale}")
                                     ->label('Подпись')
                                     ->placeholder('Transit time')
                                     ->required($isRequired)
                                     ->maxLength(40))),
-                                Grid::make(3)->schema(TranslatableTabs::inline(fn (string $locale, bool $isRequired): TextInput => TextInput::make("value.{$locale}")
+                                Grid::make(3)->schema(TranslatableTabs::inline(fn (string $locale, bool $isRequired): Textarea => TranslatableTabs::wrappingTextInput("value.{$locale}")
                                     ->label('Значение')
                                     ->placeholder('5–14 days')
                                     ->required($isRequired)
@@ -117,7 +117,7 @@ class SolutionForm
                                     ->label('Иконка')
                                     ->options(FeatureIcon::class)
                                     ->required(),
-                                Grid::make(3)->schema(TranslatableTabs::inline(fn (string $locale, bool $isRequired): TextInput => TextInput::make("title.{$locale}")
+                                Grid::make(3)->schema(TranslatableTabs::inline(fn (string $locale, bool $isRequired): Textarea => TranslatableTabs::wrappingTextInput("title.{$locale}")
                                     ->label('Заголовок')
                                     ->required($isRequired)
                                     ->maxLength(60))),

@@ -38,7 +38,7 @@ class ManageQuotePage extends ManageSettingsPage
                     ->columnSpanFull()
                     ->schema([
                         $this->itemsRepeater('quote_page.steps', 'Что будет дальше (шаги)', fn (): array => [
-                            $this->languages(fn (string $locale, bool $isRequired): TextInput => TextInput::make("title.{$locale}")
+                            $this->languages(fn (string $locale, bool $isRequired): Textarea => TranslatableTabs::wrappingTextInput("title.{$locale}")
                                 ->label('Заголовок')
                                 ->required($isRequired)
                                 ->maxLength(60)),
@@ -58,7 +58,7 @@ class ManageQuotePage extends ManageSettingsPage
                                 ->placeholder('640+')
                                 ->required()
                                 ->maxLength(10),
-                            $this->languages(fn (string $locale, bool $isRequired): TextInput => TextInput::make("label.{$locale}")
+                            $this->languages(fn (string $locale, bool $isRequired): Textarea => TranslatableTabs::wrappingTextInput("label.{$locale}")
                                 ->label('Подпись')
                                 ->required($isRequired)
                                 ->maxLength(40)),

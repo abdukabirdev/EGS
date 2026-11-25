@@ -53,3 +53,20 @@ test('opens the language tabs on the language chosen last', function () {
         ->assertOk()
         ->assertSee('activeTab: 2,', escape: false);
 });
+
+test('saves the line breaks of a one-line list text as spaces', function () {
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test(ManageAboutPage::class)
+        ->fillForm([
+            'about_page.title.en' => 'About EGS Group',
+            'about_page.story_heading.en' => 'Cargo across three continents',
+            'about_page.story_points' => [
+                ['text' => ['en' => "One manager\nfor every shipment", 'ru' => '', 'uz' => '']],
+            ],
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(array_values(Setting::group('about_page')['story_points'])[0]['text']['en'])->toBe('One manager for every shipment');
+});

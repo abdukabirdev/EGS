@@ -56,7 +56,7 @@ class ManageVacanciesPage extends ManageSettingsPage
                                         ->label('Иконка')
                                         ->options(FeatureIcon::class)
                                         ->required(),
-                                    $this->languages(fn (string $locale, bool $isRequired): TextInput => TextInput::make("title.{$locale}")
+                                    $this->languages(fn (string $locale, bool $isRequired): Textarea => TranslatableTabs::wrappingTextInput("title.{$locale}")
                                         ->label('Заголовок')
                                         ->required($isRequired)
                                         ->maxLength(60)),

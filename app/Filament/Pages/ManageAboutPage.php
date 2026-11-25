@@ -52,7 +52,7 @@ class ManageAboutPage extends ManageSettingsPage
                                         ->rows(3),
                                 ], 'story'),
                                 $this->itemsRepeater('about_page.story_points', 'Пункты с галочками', fn (): array => [
-                                    $this->languages(fn (string $locale, bool $isRequired): TextInput => TextInput::make("text.{$locale}")
+                                    $this->languages(fn (string $locale, bool $isRequired): Textarea => TranslatableTabs::wrappingTextInput("text.{$locale}")
                                         ->label('Текст')
                                         ->required($isRequired)
                                         ->maxLength(120)),
@@ -108,7 +108,7 @@ class ManageAboutPage extends ManageSettingsPage
                                         ->label('Год')
                                         ->required()
                                         ->maxLength(10),
-                                    $this->languages(fn (string $locale, bool $isRequired): TextInput => TextInput::make("title.{$locale}")
+                                    $this->languages(fn (string $locale, bool $isRequired): Textarea => TranslatableTabs::wrappingTextInput("title.{$locale}")
                                         ->label('Событие')
                                         ->required($isRequired)
                                         ->maxLength(80)),
@@ -135,7 +135,7 @@ class ManageAboutPage extends ManageSettingsPage
                                         ->placeholder('EGS Group'),
                                 ], 'mission'),
                                 $this->itemsRepeater('about_page.values', 'Ценности', fn (): array => [
-                                    $this->languages(fn (string $locale, bool $isRequired): TextInput => TextInput::make("title.{$locale}")
+                                    $this->languages(fn (string $locale, bool $isRequired): Textarea => TranslatableTabs::wrappingTextInput("title.{$locale}")
                                         ->label('Название')
                                         ->required($isRequired)
                                         ->maxLength(60)),

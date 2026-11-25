@@ -5,7 +5,6 @@ namespace App\Filament\Pages;
 use App\Filament\Support\TranslatableTabs;
 use BackedEnum;
 use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
@@ -50,7 +49,7 @@ class ManageSolutionsPage extends ManageSettingsPage
                                         ->rows(2),
                                 ], 'steps'),
                                 $this->itemsRepeater('solutions_page.steps', 'Шаги (номер ставится автоматически)', fn (): array => [
-                                    $this->languages(fn (string $locale, bool $isRequired): TextInput => TextInput::make("title.{$locale}")
+                                    $this->languages(fn (string $locale, bool $isRequired): Textarea => TranslatableTabs::wrappingTextInput("title.{$locale}")
                                         ->label('Название')
                                         ->required($isRequired)
                                         ->maxLength(60)),
@@ -84,7 +83,7 @@ class ManageSolutionsPage extends ManageSettingsPage
                                         ->rows(2),
                                 ], 'service'),
                                 $this->itemsRepeater('solution_page.quote_points', 'Пункты с галочками рядом с формой', fn (): array => [
-                                    $this->languages(fn (string $locale, bool $isRequired): TextInput => TextInput::make("text.{$locale}")
+                                    $this->languages(fn (string $locale, bool $isRequired): Textarea => TranslatableTabs::wrappingTextInput("text.{$locale}")
                                         ->label('Текст')
                                         ->required($isRequired)
                                         ->maxLength(80)),
