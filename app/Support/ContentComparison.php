@@ -137,6 +137,113 @@ class ContentComparison
      */
     protected static function originals(): array
     {
+        return once(static::captureOriginals(...));
+    }
+
+    /**
+     * The original settings groups, keyed by the group, e.g. `['hero' => ['title' => ['en' => ...]]]`.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function originalSettings(): array
+    {
+        return static::originals()[0];
+    }
+
+    /**
+     * The original attributes of a list record (a question, a vacancy...), or null when the record was added in the admin panel.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function originalRecord(Model $record): ?array
+    {
+        $list = static::originals()[1][$record::class] ?? null;
+
+        if ($list === null) {
+            return null;
+        }
+
+        $key = $list['key']($record);
+
+        foreach ($list['rows'] as $row) {
+            if ($key === $list['key']((new ($record::class))->forceFill($row))) {
+                return $row;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The original value at the place of an edited value. List items are matched by their position: `$current` is the
+     * edited content the place belongs to, whose list items may be keyed by random ids instead of their position.
+     *
+     * @param  list<string>  $segments  the place, e.g. `['about_page', 'story_points', '<id>', 'text', 'ru']`
+     */
+    public static function originalValueAt(mixed $original, mixed $current, array $segments): mixed
+    {
+        foreach ($segments as $segment) {
+            if (! is_array($original)) {
+                return null;
+            }
+
+            if (! array_key_exists($segment, $original) && array_is_list($original) && is_array($current) && array_key_exists($segment, $current)) {
+                $position = array_search($segment, array_keys($current), true);
+                $original = $original[$position] ?? null;
+            } else {
+                $original = $original[$segment] ?? null;
+            }
+
+            $current = is_array($current) ? ($current[$segment] ?? null) : null;
+        }
+
+        return $original;
+    }
+
+    /**
+     * Whether two texts are the same; HTML texts are compared without their markup, which the rich editor rewrites.
+     */
+    public static function isSameText(string $text, string $original, bool $isHtml = false): bool
+    {
+        return static::comparable($text, $isHtml) === static::comparable($original, $isHtml);
+    }
+
+    /**
+     * Whether the text is one of the original texts in any language, wherever it stands (a reordered or a moved text).
+     */
+    public static function isOriginalText(string $text, bool $isHtml = false): bool
+    {
+        $originalTexts = once(function (): array {
+            [$settings, $lists] = static::originals();
+
+            $texts = [];
+
+            array_walk_recursive($settings, function (mixed $value) use (&$texts): void {
+                $texts[] = $value;
+            });
+
+            foreach ($lists as $list) {
+                array_walk_recursive($list['rows'], function (mixed $value) use (&$texts): void {
+                    $texts[] = $value;
+                });
+            }
+
+            $texts = array_filter($texts, is_string(...));
+
+            return [
+                'plain' => array_flip(array_map(fn (string $text): string => static::comparable($text), $texts)),
+                'html' => array_flip(array_map(fn (string $text): string => static::comparable($text, isHtml: true), $texts)),
+            ];
+        });
+
+        return isset($originalTexts[$isHtml ? 'html' : 'plain'][static::comparable($text, $isHtml)]);
+    }
+
+    /**
+     * @return array{0: array<string, array<string, mixed>>, 1: array<class-string<Model>, array{rows: list<array<string, mixed>>, key: \Closure(Model): string}>}
+     */
+    protected static function captureOriginals(): array
+    {
         $seeders = [
             new class extends HomePageSeeder
             {
@@ -213,5 +320,14 @@ class ContentComparison
     protected static function normalize(string $text): string
     {
         return trim(str_replace("\r\n", "\n", $text));
+    }
+
+    protected static function comparable(string $text, bool $isHtml = false): string
+    {
+        if (! $isHtml) {
+            return static::normalize($text);
+        }
+
+        return trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($text))));
     }
 }
