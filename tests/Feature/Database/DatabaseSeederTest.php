@@ -10,6 +10,8 @@ beforeEach(function () {
 });
 
 test('creates the admin account once with a random password', function () {
+    config(['app.admin.password' => null]);
+
     $this->seed(DatabaseSeeder::class);
     $this->seed(DatabaseSeeder::class);
 
