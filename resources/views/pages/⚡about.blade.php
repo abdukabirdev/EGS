@@ -283,7 +283,11 @@ new class extends Component
                     :description="$content['leadership_text'] ?? null"
                 />
 
-                <ul class="grid grid-cols-2 gap-x-4 gap-y-10 [--reveal-step:150ms] lg:grid-cols-4 lg:gap-6 lg:[--reveal-step:250ms]">
+                <ul @class([
+                    'grid grid-cols-2 gap-x-4 gap-y-10 [--reveal-step:150ms] lg:gap-6 lg:[--reveal-step:250ms]',
+                    'lg:grid-cols-5' => $this->leaders->count() === 5,
+                    'lg:grid-cols-4' => $this->leaders->count() !== 5,
+                ])>
                     @foreach ($this->leaders as $leader)
                         <li wire:key="leader-{{ $leader->id }}" x-data x-reveal style="--reveal-index: {{ $loop->index % 4 }}" class="flex flex-col gap-4 md:gap-5">
                             <div class="reveal-open aspect-[326/420] overflow-hidden bg-mist">

@@ -202,7 +202,11 @@ new class extends Component
 
             <div class="flex flex-col gap-6">
                 <x-site.section-label>{{ __('All offices') }}</x-site.section-label>
-                <ul class="grid gap-4 md:grid-cols-2 md:[--reveal-step:120ms] lg:grid-cols-4 lg:gap-6 lg:[--reveal-step:180ms]">
+                <ul @class([
+                    'grid gap-4 md:grid-cols-2 md:[--reveal-step:120ms] lg:gap-6 lg:[--reveal-step:180ms]',
+                    'lg:grid-cols-5' => $this->offices->count() === 5,
+                    'lg:grid-cols-4' => $this->offices->count() !== 5,
+                ])>
                     @foreach ($this->offices as $office)
                         <li wire:key="office-{{ $office->id }}" x-data x-reveal style="--reveal-index: {{ $loop->index % 4 }}" class="reveal-rise flex flex-col gap-4 rounded-2xl bg-mist p-6 lg:p-7">
                             <div class="flex items-center justify-between gap-3">

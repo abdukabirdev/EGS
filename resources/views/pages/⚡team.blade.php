@@ -107,7 +107,11 @@ new class extends Component
                                 <p class="font-mono text-xs leading-none text-muted uppercase">{{ trans_choice(':count person|:count people', $department->teamMembers->count(), ['count' => Str::padLeft($department->teamMembers->count(), 2, '0')]) }}</p>
                             </div>
 
-                            <ul class="grid flex-1 grid-cols-2 gap-3 [--reveal-step:120ms] md:grid-cols-4 md:gap-4 md:[--reveal-step:180ms]">
+                            <ul @class([
+                                'grid flex-1 grid-cols-2 gap-3 [--reveal-step:120ms] md:gap-4 md:[--reveal-step:180ms]',
+                                'md:grid-cols-3 xl:grid-cols-5' => $department->teamMembers->count() === 5,
+                                'md:grid-cols-4' => $department->teamMembers->count() !== 5,
+                            ])>
                                 @foreach ($department->teamMembers as $member)
                                     <li wire:key="member-{{ $member->id }}" x-data x-reveal style="--reveal-index: {{ $loop->index % 4 }}" class="flex flex-col gap-4 rounded-xl bg-white p-2 pb-4">
                                         <div class="reveal-open flex aspect-[232/280] items-center justify-center overflow-hidden rounded-lg bg-[#ececee] text-muted">
