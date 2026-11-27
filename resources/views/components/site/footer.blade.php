@@ -53,7 +53,7 @@
                     <p>{{ __('Links') }}</p>
                     <ul class="flex flex-col gap-3 lg:gap-4">
                         <li><a href="{{ $vacanciesUrl }}" target="_blank" rel="noopener" class="transition hover:text-white/70">{{ __('Vacancies') }}</a></li>
-                        @foreach (['linkedin' => 'LinkedIn', 'twitter' => 'Twitter', 'facebook' => 'Facebook'] as $network => $label)
+                        @foreach (['instagram' => 'Instagram', 'linkedin' => 'LinkedIn', 'twitter' => 'Twitter', 'facebook' => 'Facebook'] as $network => $label)
                             @if (filled($contacts[$network] ?? null))
                                 <li><a href="{{ $contacts[$network] }}" target="_blank" rel="noopener" class="transition hover:text-white/70">{{ $label }}</a></li>
                             @endif
@@ -66,15 +66,15 @@
         <div class="flex flex-col gap-8 md:gap-11">
             @php($emails = array_filter([__('Business') => $contacts['sales_email'] ?? null, __('Careers') => $contacts['careers_email'] ?? null]))
             @if (filled($company['address'] ?? null) || $emails !== [])
-                <dl class="grid gap-6 text-base leading-[1.4] tracking-[-0.02em] md:grid-cols-3 md:gap-8 lg:text-xl lg:leading-[1.3]">
+                <dl class="grid gap-6 text-base leading-[1.4] tracking-[-0.02em] md:grid-cols-3 md:gap-8 lg:flex lg:gap-x-32 lg:text-xl lg:leading-[1.3]">
                     @if (filled($company['address'] ?? null))
-                        <div class="flex flex-col gap-1.5">
+                        <div class="flex flex-col gap-1.5 lg:mr-auto lg:max-w-[612px]">
                             <dt class="text-sm text-white/60 lg:text-base">{{ __('Head office') }}</dt>
                             <dd>{{ $company['address'] }}</dd>
                         </div>
                     @endif
                     @foreach ($emails as $label => $email)
-                        <div class="flex flex-col gap-1.5">
+                        <div class="flex flex-col gap-1.5 lg:shrink-0">
                             <dt class="text-sm text-white/60 lg:text-base">{{ $label }}</dt>
                             <dd><a href="mailto:{{ $email }}" class="break-all transition hover:text-white/70">{{ $email }}</a></dd>
                         </div>
@@ -100,7 +100,7 @@
                     @if (filled($company['tagline'] ?? null))
                         <p class="text-white/60">{{ $company['tagline'] }}</p>
                     @endif
-                    <p>© {{ now()->year }} EGS Group, Inc. {{ __('All rights reserved.') }}</p>
+                    <p>© {{ now()->year }} EGS Group. {{ __('All rights reserved.') }}</p>
                 </div>
                 <div class="flex justify-between md:gap-6 lg:gap-32">
                     <a href="{{ localized_route('terms') }}" class="transition hover:text-white/70">{{ __('Terms of use') }}</a>
