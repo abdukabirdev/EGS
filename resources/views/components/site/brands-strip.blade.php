@@ -16,7 +16,7 @@
                     <ul class="flex shrink-0 items-center" @if ($copy) aria-hidden="true" @endif>
                         @foreach ($marqueeBrands as $brand)
                             <li wire:key="brand-{{ $copy }}-{{ $loop->index }}" class="px-[27px] md:px-16">
-                                <img src="{{ $brand->fileUrl('logo') }}" alt="{{ $copy ? '' : $brand->name }}" loading="lazy" class="h-[22px] w-auto max-w-[140px] object-contain opacity-60 grayscale transition duration-300 hover:opacity-100 hover:grayscale-0 md:h-[31px]">
+                                <img src="{{ $brand->fileUrl('logo') }}" alt="{{ $copy ? '' : $brand->name }}" loading="lazy" class="h-[30px] w-auto max-w-[180px] object-contain opacity-60 grayscale transition duration-300 hover:opacity-100 hover:grayscale-0 md:h-[42px] md:max-w-[200px]">
                             </li>
                         @endforeach
                     </ul>
