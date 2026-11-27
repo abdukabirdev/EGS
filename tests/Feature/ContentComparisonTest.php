@@ -7,17 +7,17 @@ use App\Support\ContentComparison;
 
 test('marks the texts edited in the admin panel as changed and the original ones as unchanged', function () {
     Setting::factory()->create(['key' => 'hero', 'value' => [
-        'title' => ['en' => 'Global cargo transportation', 'ru' => 'Международные грузоперевозки'],
+        'title' => ['en' => 'EASTLINE GENERAL SERVICES GROUP', 'ru' => 'EASTLINE GENERAL SERVICES GROUP'],
         'text' => ['en' => 'Edited in the admin panel', 'ru' => "Текст, изменённый\r\nв админке"],
     ]]);
     Faq::factory()->create(['question' => ['en' => 'A question added in the admin panel', 'ru' => 'Новый вопрос']]);
 
     $entries = collect(ContentComparison::entries('ru'))->keyBy('text');
 
-    expect($entries['Международные грузоперевозки'])->toMatchArray(['changed' => false])
+    expect($entries['EASTLINE GENERAL SERVICES GROUP'])->toMatchArray(['changed' => false])
         ->and($entries["Текст, изменённый\r\nв админке"])->toMatchArray([
             'changed' => true,
-            'original' => 'Расстояния, таможня, меняющиеся маршруты — логистика никогда не бывает простой. Мы больше 15 лет делаем так, чтобы она такой казалась.',
+            'original' => 'No Borders Only Solutions',
         ])
         ->and($entries['Новый вопрос'])->toMatchArray(['changed' => true, 'original' => null]);
 });

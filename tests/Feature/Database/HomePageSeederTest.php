@@ -19,7 +19,7 @@ test('can be run again without duplicating the home page content', function () {
 
     expect(Statistic::query()->count())->toBe(4)
         ->and(Solution::query()->count())->toBe(6)
-        ->and(Brand::query()->count())->toBe(4)
+        ->and(Brand::query()->count())->toBe(14)
         ->and(Advantage::query()->count())->toBe(3)
         ->and(Testimonial::query()->count())->toBe(3);
 });
@@ -30,8 +30,8 @@ test('keeps the texts edited in the admin panel and only adds missing keys', fun
 
     $this->seed(HomePageSeeder::class);
 
-    expect(Setting::group('hero')['title'])->toMatchArray(['en' => 'Edited title', 'ru' => 'Международные грузоперевозки'])
-        ->and(Setting::group('contacts'))->toMatchArray(['email' => 'office@egsgroup.com', 'phone' => '+45 121 231 289']);
+    expect(Setting::group('hero')['title'])->toMatchArray(['en' => 'Edited title', 'ru' => 'EASTLINE GENERAL SERVICES GROUP'])
+        ->and(Setting::group('contacts'))->toMatchArray(['email' => 'office@egsgroup.com', 'phone' => '+998 94 660 20 66']);
 });
 
 test('does not add demo records next to content created in the admin panel', function () {
@@ -49,7 +49,7 @@ test('does not bring back demo records deleted in the admin panel', function () 
 
     $this->seed(HomePageSeeder::class);
 
-    expect(Brand::query()->count())->toBe(3);
+    expect(Brand::query()->count())->toBe(13);
 });
 
 test('keeps the texts and images an admin cleared after the first seed', function () {

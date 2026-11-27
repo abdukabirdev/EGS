@@ -14,7 +14,7 @@ beforeEach(function () {
 
 test('marks the unchanged texts of a settings page green and the edited ones orange with their original', function () {
     Setting::factory()->create(['key' => 'hero', 'value' => [
-        'title' => ['en' => 'Global cargo transportation', 'ru' => 'Международные грузоперевозки'],
+        'title' => ['en' => 'EASTLINE GENERAL SERVICES GROUP', 'ru' => 'EASTLINE GENERAL SERVICES GROUP'],
         'text' => ['ru' => 'Текст, изменённый в админке'],
     ]]);
 
@@ -22,19 +22,19 @@ test('marks the unchanged texts of a settings page green and the edited ones ora
         ->assertOk()
         ->assertSeeText('Как в исходнике')
         ->assertSeeText('Изменено')
-        ->assertSeeText('Исходный: Расстояния, таможня, меняющиеся маршруты')
+        ->assertSeeText('Исходный: No Borders Only Solutions')
         ->assertSeeText('Вернуть исходный');
 });
 
 test('puts the original text back into an edited field', function () {
     Setting::factory()->create(['key' => 'hero', 'value' => [
-        'title' => ['en' => 'Global cargo transportation'],
+        'title' => ['en' => 'EASTLINE GENERAL SERVICES GROUP'],
         'text' => ['ru' => 'Текст, изменённый в админке'],
     ]]);
 
     Livewire::test(ManageSiteContent::class)
         ->callAction(TestAction::make('restoreOriginalText')->schemaComponent('hero-ru.hero.text.ru'))
-        ->assertSchemaStateSet(['hero.text.ru' => 'Расстояния, таможня, меняющиеся маршруты — логистика никогда не бывает простой. Мы больше 15 лет делаем так, чтобы она такой казалась.']);
+        ->assertSchemaStateSet(['hero.text.ru' => 'No Borders Only Solutions']);
 });
 
 test('marks the edited texts of a list record against its original', function () {
