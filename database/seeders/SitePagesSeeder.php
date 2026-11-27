@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Enums\FeatureIcon;
 use App\Enums\TransportMode;
 use App\Models\Certificate;
 use App\Models\Department;
@@ -15,11 +14,11 @@ use Database\Seeders\Concerns\SeedsSiteContent;
 use Illuminate\Database\Seeder;
 
 /**
- * Fills the inner pages (about, solutions, team, vacancies, certificates, news, contacts, request a quote)
- * with the content from the approved design (EN) and its RU / UZ translations.
+ * Fills the inner pages (about, solutions, team, vacancies, quote, contacts, certificates) with the EGS Group content.
  *
- * Safe to run again, like {@see HomePageSeeder}: page texts only receive the keys they are missing,
- * and each list is seeded only while its table is still empty.
+ * Safe to run again: settings only receive the keys they are missing, and the lists are only completed while their
+ * tables hold nothing but seeded records (see {@see SeedsSiteContent::seedList()}), so content edited in the admin
+ * panel is never overwritten or duplicated.
  */
 class SitePagesSeeder extends Seeder
 {
@@ -30,398 +29,959 @@ class SitePagesSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->seedSettings([
-            'about_page' => $this->aboutPage(),
-            'solutions_page' => $this->solutionsPage(),
-            'solution_page' => $this->solutionPage(),
-            'team_page' => $this->teamPage(),
-            'vacancies_page' => $this->vacanciesPage(),
+        $this->seedSettings($this->settings());
+
+        $this->seedList(ShippingRoute::class, $this->shippingRoutes(), fn (ShippingRoute $route): string => ($route->origin['en'] ?? '').' → '.($route->destination['en'] ?? ''));
+        $this->seedList(Faq::class, $this->faqs(), fn (Faq $faq): string => $faq->question['en'] ?? '');
+        $this->seedList(Department::class, $this->departments(), fn (Department $department): string => $department->slug);
+        $this->seedList(TeamMember::class, $this->teamMembers(), fn (TeamMember $member): string => $member->name);
+        $this->seedList(Vacancy::class, $this->vacancies(), fn (Vacancy $vacancy): string => $vacancy->title['en'] ?? '');
+        $this->seedList(Certificate::class, $this->certificates(), fn (Certificate $certificate): string => $certificate->title['en'] ?? '');
+        $this->seedList(Office::class, $this->offices(), fn (Office $office): string => $office->city['en'] ?? '');
+    }
+
+    /**
+     * The settings groups, keyed by the group.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    protected function settings(): array
+    {
+        return [
+            'about_page' => [
+                'intro' => [
+                    'en' => 'EGS Group is an international logistics company that helps businesses build reliable supply chains. We organise road, rail, air, container and multimodal transport across the CIS, Europe, China, Asia, Turkey and other regions.',
+                    'ru' => 'EGS Group — международная логистическая компания, которая помогает бизнесу выстраивать надёжные цепочки поставок. Мы организуем автомобильные, железнодорожные, авиационные, контейнерные и мультимодальные перевозки по СНГ, Европе, Китаю, Азии, Турции и другим регионам.',
+                    'uz' => 'EGS Group — bizneslarga ishonchli taʼminot zanjirlarini qurishga yordam beradigan xalqaro logistika kompaniyasi. MDH, Yevropa, Xitoy, Osiyo, Turkiya va boshqa mintaqalar boʻylab avtomobil, temir yoʻl, havo, konteyner va multimodal tashishlarni tashkil qilamiz.',
+                ],
+                'title' => [
+                    'en' => 'About the company',
+                    'ru' => 'О компании',
+                    'uz' => 'Kompaniya haqida',
+                ],
+                'values' => [
+                    [
+                        'text' => [
+                            'en' => 'We commit only to what we can deliver — and deliver what we commit to.',
+                            'ru' => 'Обещаем только то, что можем выполнить, — и выполняем обещанное.',
+                            'uz' => 'Faqat bajara oladigan narsani vaʼda qilamiz — va vaʼdamizni bajaramiz.',
+                        ],
+                        'title' => [
+                            'en' => 'Reliability',
+                            'ru' => 'Надёжность',
+                            'uz' => 'Ishonchlilik',
+                        ],
+                    ],
+                    [
+                        'text' => [
+                            'en' => 'Clear pricing, honest timelines and real-time status at every stage.',
+                            'ru' => 'Понятные цены, честные сроки и статус в реальном времени на каждом этапе.',
+                            'uz' => 'Tushunarli narxlar, halol muddatlar va har bir bosqichda real vaqtdagi holat.',
+                        ],
+                        'title' => [
+                            'en' => 'Transparency',
+                            'ru' => 'Прозрачность',
+                            'uz' => 'Shaffoflik',
+                        ],
+                    ],
+                    [
+                        'text' => [
+                            'en' => 'We treat every client’s cargo as our own and build relationships for years.',
+                            'ru' => 'Относимся к грузу каждого клиента как к своему и строим отношения на годы.',
+                            'uz' => 'Har bir mijozning yukiga oʻzimiznikidek qaraymiz va yillarga choʻziladigan munosabatlar quramiz.',
+                        ],
+                        'title' => [
+                            'en' => 'Partnership',
+                            'ru' => 'Партнёрство',
+                            'uz' => 'Hamkorlik',
+                        ],
+                    ],
+                ],
+                'faq_text' => [
+                    'en' => 'Can’t find what you’re looking for? Our team replies within one business day.',
+                    'ru' => 'Не нашли ответ? Наша команда отвечает в течение одного рабочего дня.',
+                    'uz' => 'Javob topa olmadingizmi? Jamoamiz bir ish kuni ichida javob beradi.',
+                ],
+                'video_url' => 'https://www.youtube.com/watch?v=VGY5XoPUmP4',
+                'milestones' => [
+                    [
+                        'text' => [
+                            'en' => 'EGS Group opens its office in Tashkent and starts organising freight transport.',
+                            'ru' => 'EGS Group открывает офис в Ташкенте и начинает организовывать грузоперевозки.',
+                            'uz' => 'EGS Group Toshkentda ofis ochadi va yuk tashishlarni tashkil qilishni boshlaydi.',
+                        ],
+                        'year' => '2013',
+                        'title' => [
+                            'en' => 'Company founded',
+                            'ru' => 'Основание компании',
+                            'uz' => 'Kompaniyaga asos solindi',
+                        ],
+                    ],
+                    [
+                        'text' => [
+                            'en' => 'Three subsidiaries, a team of 30+ people and more than 2,000 shipments.',
+                            'ru' => 'Три дочерние компании, команда 30+ человек и более 2 000 перевозок.',
+                            'uz' => 'Uchta shoʻba kompaniya, 30 dan ortiq xodim va 2 000 dan ortiq tashish.',
+                        ],
+                        'year' => '2020',
+                        'title' => [
+                            'en' => 'A group of companies',
+                            'ru' => 'Группа компаний',
+                            'uz' => 'Kompaniyalar guruhi',
+                        ],
+                    ],
+                    [
+                        'text' => [
+                            'en' => 'We open an office in Istanbul; the team grows to 50+ people and shipments pass 5,000.',
+                            'ru' => 'Открываем офис в Стамбуле: команда выросла до 50+ человек, перевозок — более 5 000.',
+                            'uz' => 'Istanbulda ofis ochamiz: jamoa 50 kishidan oshdi, tashishlar soni 5 000 dan oshdi.',
+                        ],
+                        'year' => '2022',
+                        'title' => [
+                            'en' => 'Office in Turkey',
+                            'ru' => 'Офис в Турции',
+                            'uz' => 'Turkiyadagi ofis',
+                        ],
+                    ],
+                    [
+                        'text' => [
+                            'en' => 'New offices in the Moscow region and Vilnius, a team of 100+ people and more than 9,000 shipments.',
+                            'ru' => 'Новые офисы в Подмосковье и Вильнюсе, команда 100+ человек и более 9 000 перевозок.',
+                            'uz' => 'Moskva viloyati va Vilnyusda yangi ofislar, 100 dan ortiq xodim va 9 000 dan ortiq tashish.',
+                        ],
+                        'year' => '2023',
+                        'title' => [
+                            'en' => 'Offices in Russia and Lithuania',
+                            'ru' => 'Офисы в России и Литве',
+                            'uz' => 'Rossiya va Litvadagi ofislar',
+                        ],
+                    ],
+                    [
+                        'text' => [
+                            'en' => '150+ employees, 4 international and 12 regional offices, and more than 13,000 shipments a year.',
+                            'ru' => '150+ сотрудников, 4 международных и 12 региональных офисов и более 13 000 перевозок за год.',
+                            'uz' => '150 dan ortiq xodim, 4 ta xalqaro va 12 ta hududiy ofis, yiliga 13 000 dan ortiq tashish.',
+                        ],
+                        'year' => '2025',
+                        'title' => [
+                            'en' => 'An international network',
+                            'ru' => 'Международная сеть',
+                            'uz' => 'Xalqaro tarmoq',
+                        ],
+                    ],
+                ],
+                'story_text' => [
+                    'en' => 'Since 2013 EGS Group has organised road, rail, air, container and multimodal transport — more than 13,000 shipments in 2025 alone, with one manager responsible for your cargo from pickup to delivery.',
+                    'ru' => 'С 2013 года EGS Group организует авто-, ж/д, авиа-, контейнерные и мультимодальные перевозки — только в 2025 году более 13 000 перевозок, и за ваш груз от забора до доставки отвечает один менеджер.',
+                    'uz' => '2013-yildan beri EGS Group avtomobil, temir yoʻl, havo, konteyner va multimodal tashishlarni tashkil qiladi — faqat 2025-yilda 13 000 dan ortiq tashish, yukingiz uchun esa olib ketishdan yetkazishgacha bitta menejer javob beradi.',
+                ],
+                'faq_heading' => [
+                    'en' => "Questions,\nanswered.",
+                    'ru' => "Ответы\nна вопросы.",
+                    'uz' => "Savollarga\njavoblar.",
+                ],
+                'video_title' => [
+                    'en' => 'EGS Group in one video',
+                    'ru' => 'EGS Group в одном видео',
+                    'uz' => 'EGS Group bitta videoda',
+                ],
+                'numbers_text' => [
+                    'en' => 'Figures we are proud of — and that our clients feel in every shipment.',
+                    'ru' => 'Цифры, которыми мы гордимся, — и которые клиенты ощущают в каждой перевозке.',
+                    'uz' => 'Biz faxrlanadigan raqamlar — mijozlarimiz ularni har bir yukda his qiladi.',
+                ],
+                'story_points' => [
+                    [
+                        'text' => [
+                            'en' => 'One dedicated manager for every shipment',
+                            'ru' => 'Персональный менеджер для каждой перевозки',
+                            'uz' => 'Har bir yuk uchun shaxsiy menejer',
+                        ],
+                    ],
+                    [
+                        'text' => [
+                            'en' => 'Offices in Uzbekistan, Turkey, Russia, Lithuania and Korea',
+                            'ru' => 'Офисы в Узбекистане, Турции, России, Литве и Корее',
+                            'uz' => 'Oʻzbekiston, Turkiya, Rossiya, Litva va Koreyadagi ofislar',
+                        ],
+                    ],
+                    [
+                        'text' => [
+                            'en' => 'Real-time cargo tracking in our own Zanjeer system',
+                            'ru' => 'Отслеживание грузов в реальном времени в собственной системе Zanjeer',
+                            'uz' => 'Oʻzimizning Zanjeer tizimida yuklarni real vaqtda kuzatish',
+                        ],
+                    ],
+                ],
+                'video_poster' => $this->storeImage('about-video-poster-truck.jpg', 'site'),
+                'mission_quote' => [
+                    'en' => 'To make international logistics reliable, clear and manageable for business.',
+                    'ru' => 'Делать международную логистику надёжной, понятной и управляемой для бизнеса.',
+                    'uz' => 'Xalqaro logistikani biznes uchun ishonchli, tushunarli va boshqariladigan qilish.',
+                ],
+                'story_heading' => [
+                    'en' => 'Cargo across three continents, managed by one team.',
+                    'ru' => 'Грузы на трёх континентах под управлением одной команды.',
+                    'uz' => 'Uch qitʼadagi yuklar — bitta jamoa boshqaruvida.',
+                ],
+                'video_caption' => [
+                    'en' => 'EGS Group · Corporate film',
+                    'ru' => 'EGS Group · Корпоративный фильм',
+                    'uz' => 'EGS Group · Korporativ film',
+                ],
+                'mission_author' => [
+                    'en' => 'Leadership team',
+                    'ru' => 'Команда руководителей',
+                    'uz' => 'Rahbariyat jamoasi',
+                ],
+                'video_duration' => '02:36',
+                'leadership_text' => [
+                    'en' => 'Experienced leaders who have built EGS Group into a trusted international logistics partner.',
+                    'ru' => 'Опытные руководители, которые сделали EGS Group надёжным международным логистическим партнёром.',
+                    'uz' => 'EGS Groupni ishonchli xalqaro logistika hamkoriga aylantirgan tajribali rahbarlar.',
+                ],
+                'milestones_text' => [
+                    'en' => 'From a single office in Tashkent to an international network — the key moments of our growth.',
+                    'ru' => 'От одного офиса в Ташкенте до международной сети — ключевые моменты нашего роста.',
+                    'uz' => 'Toshkentdagi bitta ofisdan xalqaro tarmoqqacha — oʻsishimizning asosiy lahzalari.',
+                ],
+                'numbers_heading' => [
+                    'en' => "Scale you can\nrely on.",
+                    'ru' => "Масштаб, на который\nможно положиться.",
+                    'uz' => "Ishonsa boʻladigan\nmiqyos.",
+                ],
+                'leadership_heading' => [
+                    'en' => "The people behind\nevery route.",
+                    'ru' => "Люди, которые стоят\nза каждым маршрутом.",
+                    'uz' => "Har bir yoʻnalish ortidagi\ninsonlar.",
+                ],
+                'milestones_heading' => [
+                    'en' => "Milestones that\nshaped EGS.",
+                    'ru' => "Вехи, которые\nсформировали EGS.",
+                    'uz' => "EGSni shakllantirgan\nbosqichlar.",
+                ],
+                'mission_author_note' => [
+                    'en' => 'EGS Group',
+                    'ru' => 'EGS Group',
+                    'uz' => 'EGS Group',
+                ],
+                'mission_quote_muted' => [
+                    'en' => 'We take on the complexity of transport so our clients can focus on growth and their own goals.',
+                    'ru' => "Мы берём на себя сложность перевозок, чтобы наши клиенты могли \nсосредоточиться на развитии и своих целях.",
+                    'uz' => 'Biz tashish murakkabligini oʻz zimmamizga olamiz — mijozlarimiz esa rivojlanish va oʻz maqsadlariga eʼtibor qaratadi.',
+                ],
+            ],
+            'solutions_page' => [
+                'intro' => [
+                    'en' => 'Road, rail, air, container, multimodal and courier transport — each tailored to your cargo, timing and budget.',
+                    'ru' => 'Авто-, ж/д, авиа-, контейнерные, мультимодальные и курьерские перевозки — каждая под ваш груз, сроки и бюджет.',
+                    'uz' => 'Avtomobil, temir yoʻl, havo, konteyner, multimodal va kuryerlik tashishlari — har biri yukingiz, muddat va byudjetingizga moslab.',
+                ],
+                'steps' => [
+                    [
+                        'text' => [
+                            'en' => 'Tell us the route, cargo and dates — via the form, phone or Telegram.',
+                            'ru' => 'Расскажите о маршруте, грузе и сроках — через форму, по телефону или в Telegram.',
+                            'uz' => 'Yoʻnalish, yuk va muddatlar haqida ayting — forma, telefon yoki Telegram orqali.',
+                        ],
+                        'title' => [
+                            'en' => 'Send a request',
+                            'ru' => 'Оставьте заявку',
+                            'uz' => 'Soʻrov yuboring',
+                        ],
+                    ],
+                    [
+                        'text' => [
+                            'en' => 'Within 2 hours you receive a price and the best transport option.',
+                            'ru' => 'В течение 2 часов вы получите цену и лучший вариант перевозки.',
+                            'uz' => '2 soat ichida narx va eng yaxshi tashish variantini olasiz.',
+                        ],
+                        'title' => [
+                            'en' => 'Get a fixed quote',
+                            'ru' => 'Получите фиксированную цену',
+                            'uz' => 'Qatʼiy narxni oling',
+                        ],
+                    ],
+                    [
+                        'text' => [
+                            'en' => 'Pickup, documents, customs and route monitoring by your manager.',
+                            'ru' => 'Забор груза, документы, таможня и контроль маршрута — за вашим менеджером.',
+                            'uz' => 'Yukni olish, hujjatlar, bojxona va yoʻnalish nazorati — menejeringiz zimmasida.',
+                        ],
+                        'title' => [
+                            'en' => 'We handle the rest',
+                            'ru' => 'Остальное — на нас',
+                            'uz' => 'Qolgani bizning zimmamizda',
+                        ],
+                    ],
+                    [
+                        'text' => [
+                            'en' => 'We track your cargo in real time and update you at every stage — right up to the door.',
+                            'ru' => 'Мы отслеживаем груз в реальном времени и сообщаем статус на каждом этапе — до самой двери.',
+                            'uz' => 'Yukingizni real vaqtda kuzatamiz va har bir bosqichda holat haqida xabar beramiz — eshigingizgacha.',
+                        ],
+                        'title' => [
+                            'en' => 'Track to delivery',
+                            'ru' => 'Следите до доставки',
+                            'uz' => 'Yetkazilguncha kuzating',
+                        ],
+                    ],
+                ],
+                'title' => [
+                    'en' => 'Solutions',
+                    'ru' => 'Услуги',
+                    'uz' => 'Xizmatlar',
+                ],
+                'steps_text' => [
+                    'en' => 'No paperwork on your side and no surprises on the invoice — we take care of the whole chain.',
+                    'ru' => 'Никакой бумажной работы с вашей стороны и никаких сюрпризов в счёте — всю цепочку берём на себя.',
+                    'uz' => 'Siz tomondan hech qanday qogʻozbozlik va hisobda kutilmagan narsalar yoʻq — butun zanjirni oʻzimiz boshqaramiz.',
+                ],
+                'routes_text' => [
+                    'en' => 'Regular departures on our main corridors. Need something else? We build custom routes too.',
+                    'ru' => 'Регулярные отправки по основным коридорам. Нужно что-то другое? Построим индивидуальный маршрут.',
+                    'uz' => 'Asosiy yoʻlaklarimizda muntazam joʻnatmalar. Boshqa yoʻnalish kerakmi? Alohida yoʻnalish ham tuzamiz.',
+                ],
+                'steps_heading' => [
+                    'en' => "From request to\ndelivery in 4 steps.",
+                    'ru' => "От заявки до доставки\nза 4 шага.",
+                    'uz' => "Soʻrovdan yetkazishgacha\n4 qadamda.",
+                ],
+                'routes_heading' => [
+                    'en' => "Routes we run\nevery week.",
+                    'ru' => "Маршруты, по которым\nмы ездим каждую неделю.",
+                    'uz' => "Har hafta qatnaydigan\nyoʻnalishlarimiz.",
+                ],
+            ],
+            'solution_page' => [
+                'quote_text' => [
+                    'en' => 'Leave your route and cargo details — your manager will call back with a fixed price and the best option.',
+                    'ru' => 'Оставьте маршрут и данные о грузе — менеджер перезвонит с фиксированной ценой и лучшим вариантом.',
+                    'uz' => 'Yoʻnalish va yuk haqidagi maʼlumotlarni qoldiring — menejer qatʼiy narx va eng yaxshi variant bilan qayta qoʻngʻiroq qiladi.',
+                ],
+                'quote_points' => [
+                    [
+                        'text' => [
+                            'en' => 'Fixed price, no hidden fees',
+                            'ru' => 'Фиксированная цена без скрытых платежей',
+                            'uz' => 'Yashirin toʻlovlarsiz qatʼiy narx',
+                        ],
+                    ],
+                    [
+                        'text' => [
+                            'en' => 'Free consultation on documents',
+                            'ru' => 'Бесплатная консультация по документам',
+                            'uz' => 'Hujjatlar boʻyicha bepul maslahat',
+                        ],
+                    ],
+                    [
+                        'text' => [
+                            'en' => 'Reply within 2 working hours',
+                            'ru' => 'Ответ в течение 2 рабочих часов',
+                            'uz' => '2 ish soati ichida javob',
+                        ],
+                    ],
+                ],
+                'other_heading' => [
+                    'en' => "Explore more\nways to ship.",
+                    'ru' => "Другие способы\nдоставки.",
+                    'uz' => "Yetkazishning\nboshqa usullari.",
+                ],
+            ],
+            'team_page' => [
+                'intro' => [
+                    'en' => 'The people who turn complex tasks into effective solutions.',
+                    'ru' => 'Люди, которые превращают сложные задачи в эффективные решения.',
+                    'uz' => 'Murakkab vazifalarni samarali yechimlarga aylantiradigan insonlar.',
+                ],
+                'title' => [
+                    'en' => 'Our team',
+                    'ru' => 'Наша команда',
+                    'uz' => 'Jamoamiz',
+                ],
+                'join_text' => [
+                    'en' => 'We are growing and always open to people who love logistics, clear processes and solving real problems for clients.',
+                    'ru' => 'Мы растём и всегда рады людям, которые любят логистику, понятные процессы и решение реальных задач клиентов.',
+                    'uz' => 'Biz oʻsib bormoqdamiz va logistikani, aniq jarayonlarni hamda mijozlarning real muammolarini hal qilishni yaxshi koʻradigan insonlarga doim ochiqmiz.',
+                ],
+                'life_text' => [
+                    'en' => 'Workshops, team trips, late nights before peak season — and a lot of shared wins along the way.',
+                    'ru' => 'Воркшопы, командные поездки, поздние вечера перед высоким сезоном — и много общих побед.',
+                    'uz' => 'Seminarlar, jamoaviy sayohatlar, mavsum oldidan kech tunlar — va koʻplab umumiy gʻalabalar.',
+                ],
+                'join_image' => $this->storeImage('advantage-experience.jpg', 'site'),
+                'life_photos' => [
+                    $this->storeImage('egs-life-1.jpg', 'team-life'),
+                    $this->storeImage('egs-life-2.jpg', 'team-life'),
+                    $this->storeImage('egs-life-3.jpg', 'team-life'),
+                    $this->storeImage('egs-life-4.jpg', 'team-life'),
+                    $this->storeImage('egs-life-5.jpg', 'team-life'),
+                    $this->storeImage('egs-life-6.jpg', 'team-life'),
+                ],
+                'join_heading' => [
+                    'en' => "Want to join\nEGS Group?",
+                    'ru' => "Хотите в команду\nEGS Group?",
+                    'uz' => "EGS Group jamoasiga\nqoʻshilmoqchimisiz?",
+                ],
+                'life_heading' => [
+                    'en' => 'Life at EGS.',
+                    'ru' => 'Жизнь в EGS.',
+                    'uz' => 'EGSdagi hayot.',
+                ],
+                'people_heading' => [
+                    'en' => "People who move\nyour cargo.",
+                    'ru' => "Люди, которые\nвезут ваш груз.",
+                    'uz' => "Yukingizni yetkazadigan\ninsonlar.",
+                ],
+            ],
+            'vacancies_page' => [
+                'intro' => [
+                    'en' => "Become part of the international EGS Group team. Discover new opportunities for professional development and career growth.\nFollow the link t.me/EGS_Talent_Community",
+                    'ru' => "Станьте частью международной команды EGS Group. Откройте новые возможности для профессионального развития и карьерного роста.\nПереходите по ссылке t.me/EGS_Talent_Community",
+                    'uz' => "EGS Group xalqaro jamoasining bir qismiga aylaning. Kasbiy rivojlanish va karyera oʻsishi uchun yangi imkoniyatlarni kashf eting.\nHavola orqali oʻting: t.me/EGS_Talent_Community",
+                ],
+                'perks' => [
+                    [
+                        'icon' => 'trending-up',
+                        'text' => [
+                            'en' => 'Mentoring, internal training and promotions based on results.',
+                            'ru' => 'Наставничество, внутреннее обучение и повышение по результатам.',
+                            'uz' => 'Murabbiylik, ichki oʻqitish va natijalarga koʻra lavozim oshishi.',
+                        ],
+                        'title' => [
+                            'en' => 'Career growth',
+                            'ru' => 'Карьерный рост',
+                            'uz' => 'Karyera oʻsishi',
+                        ],
+                    ],
+                    [
+                        'icon' => 'globe',
+                        'text' => [
+                            'en' => 'Work with partners around the world and offices in 5 countries.',
+                            'ru' => 'Работа с партнёрами по всему миру и офисы в 5 странах.',
+                            'uz' => 'Butun dunyodagi hamkorlar bilan ishlash va 5 ta davlatdagi ofislar.',
+                        ],
+                        'title' => [
+                            'en' => 'International exposure',
+                            'ru' => 'Международный опыт',
+                            'uz' => 'Xalqaro tajriba',
+                        ],
+                    ],
+                    [
+                        'icon' => 'shield-check',
+                        'text' => [
+                            'en' => 'Full social package, stable salary and bonuses for results.',
+                            'ru' => 'Полный соцпакет, стабильная зарплата и бонусы за результат.',
+                            'uz' => 'Toʻliq ijtimoiy paket, barqaror maosh va natija uchun bonuslar.',
+                        ],
+                        'title' => [
+                            'en' => 'Official employment',
+                            'ru' => 'Официальное трудоустройство',
+                            'uz' => 'Rasmiy ishga joylashish',
+                        ],
+                    ],
+                    [
+                        'icon' => 'users',
+                        'text' => [
+                            'en' => 'Team trips, holidays together and a modern office in Tashkent.',
+                            'ru' => 'Командные поездки, общие праздники и современный офис в Ташкенте.',
+                            'uz' => 'Jamoaviy sayohatlar, birgalikdagi bayramlar va Toshkentdagi zamonaviy ofis.',
+                        ],
+                        'title' => [
+                            'en' => 'Strong team culture',
+                            'ru' => 'Сильная командная культура',
+                            'uz' => 'Kuchli jamoaviy madaniyat',
+                        ],
+                    ],
+                ],
+                'title' => [
+                    'en' => 'Vacancies',
+                    'ru' => 'Вакансии',
+                    'uz' => 'Boʻsh ish oʻrinlari',
+                ],
+                'cv_url' => 'https://hh.uz/',
+                'empty_text' => [
+                    'en' => 'Send us your CV anyway — we will get in touch as soon as a suitable position opens up.',
+                    'ru' => 'Всё равно пришлите резюме — мы свяжемся с вами, как только появится подходящая вакансия.',
+                    'uz' => 'Baribir rezyumengizni yuboring — mos lavozim ochilishi bilan siz bilan bogʻlanamiz.',
+                ],
+                'perks_text' => [
+                    'en' => 'We invest in people: clear roles, real responsibility and room to move between offices and departments.',
+                    'ru' => 'Мы вкладываемся в людей: понятные роли, реальная ответственность и возможность переходить между офисами и отделами.',
+                    'uz' => 'Biz insonlarga sarmoya kiritamiz: aniq vazifalar, haqiqiy masʼuliyat va ofislar hamda boʻlimlar oʻrtasida oʻtish imkoniyati.',
+                ],
+                'empty_heading' => [
+                    'en' => 'No open positions right now',
+                    'ru' => 'Сейчас открытых вакансий нет',
+                    'uz' => 'Hozircha boʻsh ish oʻrinlari yoʻq',
+                ],
+                'perks_heading' => [
+                    'en' => "Grow with an\ninternational team.",
+                    'ru' => "Растите вместе\nс международной командой.",
+                    'uz' => "Xalqaro jamoa bilan\nbirga oʻsing.",
+                ],
+            ],
             'quote_page' => [
-                'title' => ['en' => "Get a shipping quote\nfor your cargo", 'ru' => "Рассчитайте стоимость\nперевозки груза", 'uz' => "Yukingizni tashish\nnarxini hisoblang"],
                 'intro' => [
                     'en' => 'Two short steps, about 2 minutes. A manager replies with a fixed price within 2 working hours.',
                     'ru' => 'Два коротких шага, около 2 минут. Менеджер ответит фиксированной ценой в течение 2 рабочих часов.',
                     'uz' => 'Ikki qisqa qadam, taxminan 2 daqiqa. Menejer 2 ish soati ichida qatʼiy narx bilan javob beradi.',
                 ],
                 'steps' => [
-                    ['title' => ['en' => 'We review your request', 'ru' => 'Мы изучаем заявку', 'uz' => 'Soʻrovingizni koʻrib chiqamiz'], 'text' => [
-                        'en' => 'A logistics manager checks the route, cargo and the best transport option.',
-                        'ru' => 'Менеджер по логистике проверяет маршрут, груз и лучший вариант перевозки.',
-                        'uz' => 'Logistika menejeri yoʻnalish, yuk va eng yaxshi tashish variantini tekshiradi.',
-                    ]],
-                    ['title' => ['en' => 'You get a fixed quote', 'ru' => 'Вы получаете фиксированную цену', 'uz' => 'Qatʼiy narxni olasiz'], 'text' => [
-                        'en' => 'By phone or email within 2 working hours — no hidden fees.',
-                        'ru' => 'По телефону или email в течение 2 рабочих часов — без скрытых платежей.',
-                        'uz' => 'Telefon yoki email orqali 2 ish soati ichida — yashirin toʻlovlarsiz.',
-                    ]],
-                    ['title' => ['en' => 'We handle the rest', 'ru' => 'Остальное — на нас', 'uz' => 'Qolgani bizning zimmamizda'], 'text' => [
-                        'en' => 'Pickup, documents, customs and tracking until delivery.',
-                        'ru' => 'Забор груза, документы, таможня и отслеживание до доставки.',
-                        'uz' => 'Yukni olish, hujjatlar, bojxona va yetkazilgunga qadar kuzatish.',
-                    ]],
+                    [
+                        'text' => [
+                            'en' => 'A logistics manager checks the route, cargo and the best transport option.',
+                            'ru' => 'Менеджер по логистике проверяет маршрут, груз и лучший вариант перевозки.',
+                            'uz' => 'Logistika menejeri yoʻnalish, yuk va eng yaxshi tashish variantini tekshiradi.',
+                        ],
+                        'title' => [
+                            'en' => 'We review your request',
+                            'ru' => 'Мы изучаем заявку',
+                            'uz' => 'Soʻrovingizni koʻrib chiqamiz',
+                        ],
+                    ],
+                    [
+                        'text' => [
+                            'en' => 'By phone or email within 2 working hours — no hidden fees.',
+                            'ru' => 'По телефону или email в течение 2 рабочих часов — без скрытых платежей.',
+                            'uz' => 'Telefon yoki email orqali 2 ish soati ichida — yashirin toʻlovlarsiz.',
+                        ],
+                        'title' => [
+                            'en' => 'You get a fixed quote',
+                            'ru' => 'Вы получаете фиксированную цену',
+                            'uz' => 'Qatʼiy narxni olasiz',
+                        ],
+                    ],
+                    [
+                        'text' => [
+                            'en' => 'Pickup, documents, customs and tracking until delivery.',
+                            'ru' => 'Забор груза, документы, таможня и отслеживание до доставки.',
+                            'uz' => 'Yukni olish, hujjatlar, bojxona va yetkazilgunga qadar kuzatish.',
+                        ],
+                        'title' => [
+                            'en' => 'We handle the rest',
+                            'ru' => 'Остальное — на нас',
+                            'uz' => 'Qolgani bizning zimmamizda',
+                        ],
+                    ],
+                ],
+                'title' => [
+                    'en' => "Get a shipping quote\nfor your cargo",
+                    'ru' => "Рассчитайте стоимость\nперевозки груза",
+                    'uz' => "Yukingizni tashish\nnarxini hisoblang",
+                ],
+                'trust' => [
+                    [
+                        'label' => [
+                            'en' => 'years on the market',
+                            'ru' => 'лет на рынке',
+                            'uz' => 'yil bozorda',
+                        ],
+                        'value' => '13+',
+                    ],
+                    [
+                        'label' => [
+                            'en' => 'clients served',
+                            'ru' => 'клиентов',
+                            'uz' => 'mijoz',
+                        ],
+                        'value' => '10 000+',
+                    ],
+                    [
+                        'label' => [
+                            'en' => 'countries with offices',
+                            'ru' => 'стран с офисами',
+                            'uz' => 'ofisli davlatlar',
+                        ],
+                        'value' => '5',
+                    ],
                 ],
                 'talk_note' => [
                     'en' => 'Mon–Sat, 09:00–18:00 · replies in Telegram within 15 min',
                     'ru' => 'Пн–Сб, 09:00–18:00 · в Telegram отвечаем за 15 минут',
                     'uz' => 'Du–Sh, 09:00–18:00 · Telegramda 15 daqiqada javob beramiz',
                 ],
-                'trust' => [
-                    ['value' => '12+', 'label' => ['en' => 'years on the market', 'ru' => 'лет на рынке', 'uz' => 'yil bozorda']],
-                    ['value' => '640+', 'label' => ['en' => 'clients served', 'ru' => 'клиентов', 'uz' => 'mijoz']],
-                    ['value' => '9', 'label' => ['en' => 'offices', 'ru' => 'офисов', 'uz' => 'ofis']],
-                ],
             ],
             'contacts_page' => [
-                'title' => ['en' => 'Contacts', 'ru' => 'Контакты', 'uz' => 'Kontaktlar'],
                 'intro' => [
                     'en' => 'Questions about a shipment or a new route? Reach us directly or leave a request — a manager will contact you within one business day.',
                     'ru' => 'Вопросы о перевозке или новом маршруте? Свяжитесь с нами напрямую или оставьте заявку — менеджер ответит в течение одного рабочего дня.',
                     'uz' => 'Yuk yoki yangi yoʻnalish boʻyicha savollar bormi? Biz bilan toʻgʻridan-toʻgʻri bogʻlaning yoki soʻrov qoldiring — menejer bir ish kuni ichida javob beradi.',
                 ],
-                'form_heading' => ['en' => 'Write to us', 'ru' => 'Напишите нам', 'uz' => 'Bizga yozing'],
+                'title' => [
+                    'en' => 'Contacts',
+                    'ru' => 'Контакты',
+                    'uz' => 'Kontaktlar',
+                ],
                 'form_text' => [
                     'en' => 'General questions, partnerships, media or feedback — we reply within one business day.',
                     'ru' => 'Общие вопросы, партнёрство, СМИ или отзывы — отвечаем в течение одного рабочего дня.',
                     'uz' => 'Umumiy savollar, hamkorlik, OAV yoki fikr-mulohazalar — bir ish kuni ichida javob beramiz.',
                 ],
-                'quote_heading' => ['en' => 'Need a price for a shipment?', 'ru' => 'Нужна стоимость перевозки?', 'uz' => 'Yuk tashish narxi kerakmi?'],
                 'quote_text' => [
                     'en' => 'Use the quote form — you get a fixed price within 2 hours.',
                     'ru' => 'Заполните форму расчёта — фиксированная цена придёт в течение 2 часов.',
                     'uz' => 'Hisoblash formasidan foydalaning — qatʼiy narxni 2 soat ichida olasiz.',
                 ],
-                'offices_heading' => ['en' => "Nine offices.\nOne network.", 'ru' => "Девять офисов.\nОдна сеть.", 'uz' => "Toʻqqizta ofis.\nBitta tarmoq."],
+                'form_heading' => [
+                    'en' => 'Write to us',
+                    'ru' => 'Напишите нам',
+                    'uz' => 'Bizga yozing',
+                ],
                 'offices_text' => [
                     'en' => 'Choose a city to see the office location, address and opening hours.',
                     'ru' => 'Выберите город, чтобы увидеть офис на карте, адрес и часы работы.',
                     'uz' => 'Ofis joylashuvi, manzili va ish vaqtini koʻrish uchun shaharni tanlang.',
                 ],
+                'quote_heading' => [
+                    'en' => 'Need a price for a shipment?',
+                    'ru' => 'Нужна стоимость перевозки?',
+                    'uz' => 'Yuk tashish narxi kerakmi?',
+                ],
+                'offices_heading' => [
+                    'en' => "Five countries.\nOne network.",
+                    'ru' => "Пять стран.\nОдна сеть.",
+                    'uz' => "Beshta davlat.\nBitta tarmoq.",
+                ],
             ],
             'certificates_page' => [
-                'title' => ['en' => "Certificates &\nlicenses", 'ru' => "Сертификаты\nи лицензии", 'uz' => "Sertifikatlar\nva litsenziyalar"],
                 'intro' => [
-                    'en' => 'Licenses, memberships and official documents that confirm our standards. Click any certificate to view it full size.',
-                    'ru' => 'Лицензии, членства и официальные документы, которые подтверждают наши стандарты. Нажмите на сертификат, чтобы открыть его целиком.',
-                    'uz' => 'Standartlarimizni tasdiqlaydigan litsenziyalar, aʼzoliklar va rasmiy hujjatlar. Toʻliq koʻrish uchun istalgan sertifikatni bosing.',
+                    'en' => 'Professionalism backed by documents.',
+                    'ru' => 'Профессионализм, подтверждённый документами.',
+                    'uz' => 'Hujjatlar bilan tasdiqlangan professionallik.',
                 ],
-            ],
-        ]);
-
-        $this->seedList(ShippingRoute::class, $this->ordered($this->shippingRoutes()), fn (ShippingRoute $route): string => ($route->origin['en'] ?? '').' → '.($route->destination['en'] ?? ''));
-
-        $this->seedList(Faq::class, $this->ordered($this->faqs()), fn (Faq $faq): string => $faq->question['en'] ?? '');
-        $this->seedList(Department::class, $this->ordered($this->departments()), fn (Department $department): string => $department->slug);
-        $this->seedList(TeamMember::class, $this->teamMembers(), fn (TeamMember $member): string => $member->name);
-        $this->seedList(Vacancy::class, $this->ordered($this->vacancies()), fn (Vacancy $vacancy): string => $vacancy->title['en'] ?? '');
-        $this->seedList(Certificate::class, $this->ordered($this->certificates()), fn (Certificate $certificate): string => $certificate->title['en'] ?? '');
-        $this->seedList(Office::class, $this->ordered($this->offices()), fn (Office $office): string => $office->city['en'] ?? '');
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    protected function aboutPage(): array
-    {
-        return [
-            'title' => ['en' => 'About EGS Group', 'ru' => 'О компании EGS Group', 'uz' => 'EGS Group haqida'],
-            'intro' => [
-                'en' => 'Our story, experience, values and the people who lead EGS — twelve years of moving cargo across Asia, Europe and the Middle East.',
-                'ru' => 'Наша история, опыт, ценности и люди, которые руководят EGS, — двенадцать лет перевозок по Азии, Европе и Ближнему Востоку.',
-                'uz' => 'Tariximiz, tajribamiz, qadriyatlarimiz va EGSni boshqaradigan insonlar — Osiyo, Yevropa va Yaqin Sharq boʻylab oʻn ikki yillik yuk tashish.',
-            ],
-            'story_heading' => [
-                'en' => 'Cargo across three continents, managed by one team.',
-                'ru' => 'Грузы на трёх континентах под управлением одной команды.',
-                'uz' => 'Uch qitʼadagi yuklar — bitta jamoa boshqaruvida.',
-            ],
-            'story_text' => [
-                'en' => 'Since 2014 EGS Group has handled road, air, sea and rail freight for 640+ companies — with one manager responsible for your cargo from pickup to delivery.',
-                'ru' => 'С 2014 года EGS Group организует авто-, авиа-, морские и железнодорожные перевозки для 640+ компаний — и за ваш груз от забора до доставки отвечает один менеджер.',
-                'uz' => '2014 yildan beri EGS Group 640 dan ortiq kompaniya uchun avtomobil, havo, dengiz va temir yoʻl tashuvlarini tashkil qiladi — yukingiz uchun olishdan yetkazishgacha bitta menejer javob beradi.',
-            ],
-            'story_points' => [
-                ['text' => ['en' => 'One dedicated manager for every shipment', 'ru' => 'Персональный менеджер для каждой перевозки', 'uz' => 'Har bir yuk uchun shaxsiy menejer']],
-                ['text' => ['en' => 'Own offices in 9 cities and 200+ vetted carriers', 'ru' => 'Свои офисы в 9 городах и 200+ проверенных перевозчиков', 'uz' => '9 ta shaharda oʻz ofislarimiz va 200 dan ortiq tekshirilgan tashuvchi']],
-                ['text' => ['en' => 'Real-time tracking in the client portal', 'ru' => 'Отслеживание в реальном времени в личном кабинете', 'uz' => 'Shaxsiy kabinetda real vaqtda kuzatish']],
-            ],
-            'video_url' => null,
-            'video_poster' => $this->storeImage('quote-truck.jpg', 'site'),
-            'video_caption' => ['en' => 'EGS Group · Corporate film', 'ru' => 'EGS Group · Корпоративный фильм', 'uz' => 'EGS Group · Korporativ film'],
-            'video_title' => ['en' => 'Our story in two minutes', 'ru' => 'Наша история за две минуты', 'uz' => 'Tariximiz ikki daqiqada'],
-            'video_duration' => '02:14',
-            'numbers_heading' => ['en' => "Scale you can\nrely on.", 'ru' => "Масштаб, на который\nможно положиться.", 'uz' => "Ishonsa boʻladigan\nmiqyos."],
-            'numbers_text' => [
-                'en' => 'Figures we are proud of — and that our clients feel in every shipment.',
-                'ru' => 'Цифры, которыми мы гордимся, — и которые клиенты ощущают в каждой перевозке.',
-                'uz' => 'Biz faxrlanadigan raqamlar — mijozlarimiz ularni har bir yukda his qiladi.',
-            ],
-            'milestones_heading' => ['en' => "Milestones that\nshaped EGS.", 'ru' => "Вехи, которые\nсформировали EGS.", 'uz' => "EGSni shakllantirgan\nbosqichlar."],
-            'milestones_text' => [
-                'en' => 'From a single office in Tashkent to an international network — the key moments of our growth.',
-                'ru' => 'От одного офиса в Ташкенте до международной сети — ключевые моменты нашего роста.',
-                'uz' => 'Toshkentdagi bitta ofisdan xalqaro tarmoqqacha — oʻsishimizning asosiy lahzalari.',
-            ],
-            'milestones' => [
-                [
-                    'year' => '2014',
-                    'title' => ['en' => 'Company founded', 'ru' => 'Основание компании', 'uz' => 'Kompaniya tashkil topdi'],
-                    'text' => [
-                        'en' => 'EGS Group opens its first office in Tashkent, focused on road freight across Central Asia.',
-                        'ru' => 'EGS Group открывает первый офис в Ташкенте и занимается автоперевозками по Центральной Азии.',
-                        'uz' => 'EGS Group Toshkentda birinchi ofisini ochadi va Markaziy Osiyo boʻylab avtomobil tashuviga eʼtibor qaratadi.',
-                    ],
+                'title' => [
+                    'en' => "Certificates &\nlicenses",
+                    'ru' => "Сертификаты\nи лицензии",
+                    'uz' => "Sertifikatlar\nva litsenziyalar",
                 ],
-                [
-                    'year' => '2017',
-                    'title' => ['en' => 'First international lines', 'ru' => 'Первые международные линии', 'uz' => 'Birinchi xalqaro yoʻnalishlar'],
-                    'text' => [
-                        'en' => 'Regular routes to Europe and China, with customs brokerage brought in-house.',
-                        'ru' => 'Регулярные маршруты в Европу и Китай, собственный таможенный брокер.',
-                        'uz' => 'Yevropa va Xitoyga muntazam yoʻnalishlar, oʻzimizning bojxona brokerimiz.',
-                    ],
-                ],
-                [
-                    'year' => '2020',
-                    'title' => ['en' => 'Office in Dubai', 'ru' => 'Офис в Дубае', 'uz' => 'Dubaydagi ofis'],
-                    'text' => [
-                        'en' => 'A Middle East hub opens, linking sea and air freight through Jebel Ali.',
-                        'ru' => 'Открывается хаб на Ближнем Востоке, связывающий морские и авиаперевозки через Джебель-Али.',
-                        'uz' => 'Yaqin Sharqda Jebel Ali orqali dengiz va havo tashuvlarini bogʻlovchi xab ochiladi.',
-                    ],
-                ],
-                [
-                    'year' => '2023',
-                    'title' => ['en' => 'Own partner network', 'ru' => 'Собственная сеть партнёров', 'uz' => 'Oʻz hamkorlar tarmogʻimiz'],
-                    'text' => [
-                        'en' => 'More than 200 vetted carriers and agents across 40 countries.',
-                        'ru' => 'Более 200 проверенных перевозчиков и агентов в 40 странах.',
-                        'uz' => '40 ta davlatda 200 dan ortiq tekshirilgan tashuvchi va agentlar.',
-                    ],
-                ],
-                [
-                    'year' => '2026',
-                    'title' => ['en' => '9 offices worldwide', 'ru' => '9 офисов по всему миру', 'uz' => 'Dunyo boʻylab 9 ta ofis'],
-                    'text' => [
-                        'en' => 'Multimodal logistics with real-time tracking in the client portal.',
-                        'ru' => 'Мультимодальная логистика с отслеживанием в реальном времени в личном кабинете.',
-                        'uz' => 'Shaxsiy kabinetda real vaqtda kuzatiladigan multimodal logistika.',
-                    ],
-                ],
-            ],
-            'mission_quote' => [
-                'en' => 'To make international logistics simple, transparent and reliable —',
-                'ru' => 'Сделать международную логистику простой, прозрачной и надёжной —',
-                'uz' => 'Xalqaro logistikani oddiy, shaffof va ishonchli qilish —',
-            ],
-            'mission_quote_muted' => [
-                'en' => 'so our clients can focus on growing their business while we take care of every kilometre in between.',
-                'ru' => 'чтобы клиенты могли развивать свой бизнес, пока мы заботимся о каждом километре пути.',
-                'uz' => 'mijozlarimiz biznesini rivojlantirishga eʼtibor qaratsin, yoʻlning har bir kilometrini esa biz oʻz zimmamizga olamiz.',
-            ],
-            'mission_author' => ['en' => 'Leadership team', 'ru' => 'Команда руководителей', 'uz' => 'Rahbariyat jamoasi'],
-            'mission_author_note' => ['en' => 'EGS Group', 'ru' => 'EGS Group', 'uz' => 'EGS Group'],
-            'values' => [
-                [
-                    'title' => ['en' => 'Reliability', 'ru' => 'Надёжность', 'uz' => 'Ishonchlilik'],
-                    'text' => [
-                        'en' => 'We commit only to what we can deliver — and deliver what we commit to.',
-                        'ru' => 'Обещаем только то, что можем выполнить, — и выполняем обещанное.',
-                        'uz' => 'Faqat bajara oladigan narsani vaʼda qilamiz — va vaʼdamizni bajaramiz.',
-                    ],
-                ],
-                [
-                    'title' => ['en' => 'Transparency', 'ru' => 'Прозрачность', 'uz' => 'Shaffoflik'],
-                    'text' => [
-                        'en' => 'Clear pricing, honest timelines and real-time status at every stage.',
-                        'ru' => 'Понятные цены, честные сроки и статус в реальном времени на каждом этапе.',
-                        'uz' => 'Tushunarli narxlar, halol muddatlar va har bir bosqichda real vaqtdagi holat.',
-                    ],
-                ],
-                [
-                    'title' => ['en' => 'Partnership', 'ru' => 'Партнёрство', 'uz' => 'Hamkorlik'],
-                    'text' => [
-                        'en' => 'We treat every client’s cargo as our own and build relationships for years.',
-                        'ru' => 'Относимся к грузу каждого клиента как к своему и строим отношения на годы.',
-                        'uz' => 'Har bir mijozning yukiga oʻzimiznikidek qaraymiz va yillarga choʻziladigan munosabatlar quramiz.',
-                    ],
-                ],
-            ],
-            'leadership_heading' => ['en' => "The people behind\nevery route.", 'ru' => "Люди, которые стоят\nза каждым маршрутом.", 'uz' => "Har bir yoʻnalish ortidagi\ninsonlar."],
-            'leadership_text' => [
-                'en' => 'Experienced leaders who have built EGS Group into a trusted international logistics partner.',
-                'ru' => 'Опытные руководители, которые сделали EGS Group надёжным международным логистическим партнёром.',
-                'uz' => 'EGS Groupni ishonchli xalqaro logistika hamkoriga aylantirgan tajribali rahbarlar.',
-            ],
-            'faq_heading' => ['en' => "Questions,\nanswered.", 'ru' => "Ответы\nна вопросы.", 'uz' => "Savollarga\njavoblar."],
-            'faq_text' => [
-                'en' => 'Can’t find what you’re looking for? Our team replies within one business day.',
-                'ru' => 'Не нашли ответ? Наша команда отвечает в течение одного рабочего дня.',
-                'uz' => 'Javob topa olmadingizmi? Jamoamiz bir ish kuni ichida javob beradi.',
             ],
         ];
     }
 
     /**
-     * @return array<string, mixed>
+     * @return list<array<string, mixed>>
      */
-    protected function solutionsPage(): array
+    protected function shippingRoutes(): array
     {
-        $step = fn (array $title, array $text): array => ['title' => $title, 'text' => $text];
-
         return [
-            'title' => ['en' => 'Solutions', 'ru' => 'Услуги', 'uz' => 'Xizmatlar'],
-            'intro' => [
-                'en' => 'Road, air, sea, rail and courier services — each one planned around your cargo, timeline and budget.',
-                'ru' => 'Авто-, авиа-, морские, железнодорожные и курьерские перевозки — каждая под ваш груз, сроки и бюджет.',
-                'uz' => 'Avtomobil, havo, dengiz, temir yoʻl va kuryerlik xizmatlari — har biri yukingiz, muddat va byudjetingizga moslab rejalashtiriladi.',
+            [
+                'origin' => [
+                    'en' => 'China',
+                    'ru' => 'Китай',
+                    'uz' => 'Xitoy',
+                ],
+                'destination' => [
+                    'en' => 'Uzbekistan',
+                    'ru' => 'Узбекистан',
+                    'uz' => 'Oʻzbekiston',
+                ],
+                'transport_modes' => [
+                    TransportMode::Road,
+                    TransportMode::Rail,
+                    TransportMode::Air,
+                ],
+                'transit_time' => [
+                    'en' => '7–14 days',
+                    'ru' => '7–14 дней',
+                    'uz' => '7–14 kun',
+                ],
+                'sort_order' => 0,
             ],
-            'steps_heading' => ['en' => "From request to\ndelivery in 4 steps.", 'ru' => "От заявки до доставки\nза 4 шага.", 'uz' => "Soʻrovdan yetkazishgacha\n4 qadamda."],
-            'steps_text' => [
-                'en' => 'No paperwork on your side and no surprises on the invoice — we take care of the whole chain.',
-                'ru' => 'Никакой бумажной работы с вашей стороны и никаких сюрпризов в счёте — всю цепочку берём на себя.',
-                'uz' => 'Siz tomondan hech qanday qogʻozbozlik va hisobda kutilmagan narsalar yoʻq — butun zanjirni oʻzimiz boshqaramiz.',
+            [
+                'origin' => [
+                    'en' => 'Turkey',
+                    'ru' => 'Турция',
+                    'uz' => 'Turkiya',
+                ],
+                'destination' => [
+                    'en' => 'Uzbekistan',
+                    'ru' => 'Узбекистан',
+                    'uz' => 'Oʻzbekiston',
+                ],
+                'transport_modes' => [
+                    TransportMode::Road,
+                    TransportMode::Ocean,
+                ],
+                'transit_time' => [
+                    'en' => '8–12 days',
+                    'ru' => '8–12 дней',
+                    'uz' => '8–12 kun',
+                ],
+                'sort_order' => 1,
             ],
-            'steps' => [
-                $step(['en' => 'Send a request', 'ru' => 'Оставьте заявку', 'uz' => 'Soʻrov yuboring'], [
-                    'en' => 'Tell us the route, cargo and dates — via the form, phone or Telegram.',
-                    'ru' => 'Расскажите о маршруте, грузе и сроках — через форму, по телефону или в Telegram.',
-                    'uz' => 'Yoʻnalish, yuk va muddatlar haqida ayting — forma, telefon yoki Telegram orqali.',
-                ]),
-                $step(['en' => 'Get a fixed quote', 'ru' => 'Получите фиксированную цену', 'uz' => 'Qatʼiy narxni oling'], [
-                    'en' => 'Within 2 hours you receive a price and the best transport option.',
-                    'ru' => 'В течение 2 часов вы получите цену и лучший вариант перевозки.',
-                    'uz' => '2 soat ichida narx va eng yaxshi tashish variantini olasiz.',
-                ]),
-                $step(['en' => 'We handle the rest', 'ru' => 'Остальное — на нас', 'uz' => 'Qolgani bizning zimmamizda'], [
-                    'en' => 'Pickup, documents, customs and route monitoring by your manager.',
-                    'ru' => 'Забор груза, документы, таможня и контроль маршрута — за вашим менеджером.',
-                    'uz' => 'Yukni olish, hujjatlar, bojxona va yoʻnalish nazorati — menejeringiz zimmasida.',
-                ]),
-                $step(['en' => 'Track to delivery', 'ru' => 'Следите до доставки', 'uz' => 'Yetkazilguncha kuzating'], [
-                    'en' => 'Follow your cargo in the client portal until it reaches the door.',
-                    'ru' => 'Следите за грузом в личном кабинете, пока он не доберётся до двери.',
-                    'uz' => 'Yuk eshigingizgacha yetib kelguncha uni shaxsiy kabinetda kuzating.',
-                ]),
+            [
+                'origin' => [
+                    'en' => 'Europe',
+                    'ru' => 'Европа',
+                    'uz' => 'Yevropa',
+                ],
+                'destination' => [
+                    'en' => 'Uzbekistan',
+                    'ru' => 'Узбекистан',
+                    'uz' => 'Oʻzbekiston',
+                ],
+                'transport_modes' => [
+                    TransportMode::Road,
+                    TransportMode::Rail,
+                ],
+                'transit_time' => [
+                    'en' => '10–16 days',
+                    'ru' => '10–16 дней',
+                    'uz' => '10–16 kun',
+                ],
+                'sort_order' => 2,
             ],
-            'routes_heading' => ['en' => "Routes we run\nevery week.", 'ru' => "Маршруты, по которым\nмы ездим каждую неделю.", 'uz' => "Har hafta qatnaydigan\nyoʻnalishlarimiz."],
-            'routes_text' => [
-                'en' => 'Regular departures on our main corridors. Need something else? We build custom routes too.',
-                'ru' => 'Регулярные отправки по основным коридорам. Нужно что-то другое? Построим индивидуальный маршрут.',
-                'uz' => 'Asosiy yoʻlaklarimizda muntazam joʻnatmalar. Boshqa yoʻnalish kerakmi? Alohida yoʻnalish ham tuzamiz.',
+            [
+                'origin' => [
+                    'en' => 'Russia and the CIS',
+                    'ru' => 'Россия и СНГ',
+                    'uz' => 'Rossiya va MDH',
+                ],
+                'destination' => [
+                    'en' => 'Uzbekistan',
+                    'ru' => 'Узбекистан',
+                    'uz' => 'Oʻzbekiston',
+                ],
+                'transport_modes' => [
+                    TransportMode::Road,
+                    TransportMode::Rail,
+                ],
+                'transit_time' => [
+                    'en' => '5–10 days',
+                    'ru' => '5–10 дней',
+                    'uz' => '5–10 kun',
+                ],
+                'sort_order' => 3,
             ],
         ];
     }
 
     /**
-     * Texts shared by the pages of the individual services.
+     * @return list<array<string, mixed>>
+     */
+    protected function faqs(): array
+    {
+        return [
+            [
+                'question' => [
+                    'en' => 'How do I calculate the cost of shipping?',
+                    'ru' => 'Как рассчитать стоимость перевозки?',
+                    'uz' => 'Tashish narxini qanday hisoblash mumkin?',
+                ],
+                'answer' => [
+                    'en' => 'Send us the route, cargo type, weight and dimensions through the quote form or call your manager. We compare carriers and transport modes and come back with a detailed estimate — usually within a few hours on business days.',
+                    'ru' => 'Отправьте маршрут, тип груза, вес и габариты через форму расчёта или позвоните менеджеру. Мы сравним перевозчиков и виды транспорта и пришлём подробный расчёт — обычно в течение нескольких часов в рабочие дни.',
+                    'uz' => 'Yoʻnalish, yuk turi, ogʻirligi va oʻlchamlarini hisoblash formasi orqali yuboring yoki menejerga qoʻngʻiroq qiling. Biz tashuvchilar va transport turlarini solishtirib, batafsil hisob-kitobni yuboramiz — odatda ish kunlarida bir necha soat ichida.',
+                ],
+                'sort_order' => 0,
+            ],
+            [
+                'question' => [
+                    'en' => 'Which countries and routes does EGS Group serve?',
+                    'ru' => 'В какие страны и по каким маршрутам работает EGS Group?',
+                    'uz' => 'EGS Group qaysi davlatlar va yoʻnalishlarda ishlaydi?',
+                ],
+                'answer' => [
+                    'en' => 'Our key directions are Russia and the CIS, China, Europe, Turkey, Central, Southeast and South Asia, and North America — to and from Uzbekistan. Besides our head office in Tashkent we have offices in Turkey, Russia, Lithuania and Korea, and we build other routes on request.',
+                    'ru' => 'Наши ключевые направления — Россия и страны СНГ, Китай, Европа, Турция, Центральная, Юго-Восточная и Южная Азия, а также Северная Америка: грузы идут в Узбекистан и из Узбекистана. Кроме головного офиса в Ташкенте, у нас есть офисы в Турции, России, Литве и Корее, а другие маршруты строим по запросу.',
+                    'uz' => 'Asosiy yoʻnalishlarimiz — Rossiya va MDH davlatlari, Xitoy, Yevropa, Turkiya, Markaziy, Janubi-Sharqiy va Janubiy Osiyo hamda Shimoliy Amerika: yuklar Oʻzbekistonga va Oʻzbekistondan tashiladi. Toshkentdagi bosh ofisdan tashqari Turkiya, Rossiya, Litva va Koreyada ofislarimiz bor, boshqa yoʻnalishlarni esa soʻrov boʻyicha quramiz.',
+                ],
+                'sort_order' => 1,
+            ],
+            [
+                'question' => [
+                    'en' => 'How can I track the status of my cargo?',
+                    'ru' => 'Как отслеживать статус груза?',
+                    'uz' => 'Yukim holatini qanday kuzatish mumkin?',
+                ],
+                'answer' => [
+                    'en' => 'We track every shipment in real time in our own Zanjeer system, which combines data from several sources. Your manager tells you about every border crossing and before delivery, and you can ask for the cargo status at any time.',
+                    'ru' => 'Мы отслеживаем каждую перевозку в реальном времени в собственной системе Zanjeer, которая собирает данные из нескольких источников. Менеджер сообщает вам о каждом пересечении границы и перед доставкой, а статус груза можно уточнить у него в любой момент.',
+                    'uz' => 'Har bir tashishni bir nechta manbadan maʼlumot yigʻadigan oʻzimizning Zanjeer tizimida real vaqtda kuzatamiz. Menejer har bir chegaradan oʻtishda va yetkazishdan oldin sizga xabar beradi, yuk holatini esa undan istalgan vaqtda bilib olishingiz mumkin.',
+                ],
+                'sort_order' => 2,
+            ],
+            [
+                'question' => [
+                    'en' => 'What documents are needed for international shipping?',
+                    'ru' => 'Какие документы нужны для международной перевозки?',
+                    'uz' => 'Xalqaro tashish uchun qanday hujjatlar kerak?',
+                ],
+                'answer' => [
+                    'en' => 'Usually a commercial invoice, a packing list and a contract with the buyer; depending on the cargo, also certificates of origin or conformity. We prepare the CMR, TIR and customs declarations ourselves and tell you exactly what is missing.',
+                    'ru' => 'Обычно это инвойс, упаковочный лист и контракт с покупателем, а в зависимости от груза — сертификаты происхождения или соответствия. CMR, TIR и таможенные декларации мы готовим сами и точно скажем, чего не хватает.',
+                    'uz' => 'Odatda invoys, qadoqlash varaqasi va xaridor bilan shartnoma, yuk turiga qarab esa kelib chiqish yoki muvofiqlik sertifikatlari kerak boʻladi. CMR, TIR va bojxona deklaratsiyalarini oʻzimiz tayyorlaymiz va nima yetishmayotganini aniq aytamiz.',
+                ],
+                'sort_order' => 3,
+            ],
+            [
+                'question' => [
+                    'en' => 'Do you handle customs clearance?',
+                    'ru' => 'Вы занимаетесь таможенным оформлением?',
+                    'uz' => 'Bojxona rasmiylashtiruvini bajarasizmi?',
+                ],
+                'answer' => [
+                    'en' => 'Yes. Our licensed customs brokers clear cargo at export, transit and import, calculate duties in advance and keep you informed about every step.',
+                    'ru' => 'Да. Наши лицензированные таможенные брокеры оформляют грузы при экспорте, транзите и импорте, заранее рассчитывают пошлины и держат вас в курсе каждого шага.',
+                    'uz' => 'Ha. Litsenziyaga ega bojxona brokerlarimiz yuklarni eksport, tranzit va importda rasmiylashtiradi, bojlarni oldindan hisoblaydi va har bir qadamdan xabardor qiladi.',
+                ],
+                'sort_order' => 4,
+            ],
+            [
+                'question' => [
+                    'en' => 'Can my cargo be insured?',
+                    'ru' => 'Можно ли застраховать груз?',
+                    'uz' => 'Yukni sugʻurta qilish mumkinmi?',
+                ],
+                'answer' => [
+                    'en' => 'Yes. We arrange cargo insurance with partner insurers for the full value of the goods and the whole route, door to door. The cost is included in your quote on request.',
+                    'ru' => 'Да. Мы оформляем страхование груза у партнёров-страховщиков на полную стоимость товара и весь маршрут «от двери до двери». По запросу стоимость включается в расчёт.',
+                    'uz' => 'Ha. Hamkor sugʻurta kompaniyalari orqali yukni tovarning toʻliq qiymatiga va butun yoʻnalishga — eshikdan eshikkacha sugʻurta qilamiz. Soʻrov boʻyicha narxi hisob-kitobga kiritiladi.',
+                ],
+                'sort_order' => 5,
+            ],
+        ];
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    protected function departments(): array
+    {
+        return [
+            [
+                'name' => [
+                    'en' => 'Leadership',
+                    'ru' => 'Руководство',
+                    'uz' => 'Rahbariyat',
+                ],
+                'slug' => 'leadership',
+                'sort_order' => 0,
+            ],
+            [
+                'name' => [
+                    'en' => 'IT',
+                    'ru' => 'IT',
+                    'uz' => 'IT',
+                ],
+                'slug' => 'it',
+                'sort_order' => 1,
+            ],
+            [
+                'name' => [
+                    'en' => 'Finance',
+                    'ru' => 'Финансы',
+                    'uz' => 'Moliya',
+                ],
+                'slug' => 'finance',
+                'sort_order' => 2,
+            ],
+            [
+                'name' => [
+                    'en' => 'Sales',
+                    'ru' => 'Продажи',
+                    'uz' => 'Savdo',
+                ],
+                'slug' => 'sales',
+                'sort_order' => 3,
+            ],
+            [
+                'name' => [
+                    'en' => 'Logistics',
+                    'ru' => 'Логистика',
+                    'uz' => 'Logistika',
+                ],
+                'slug' => 'logistics',
+                'sort_order' => 4,
+            ],
+            [
+                'name' => [
+                    'en' => 'Operations',
+                    'ru' => 'Операции',
+                    'uz' => 'Operatsiyalar',
+                ],
+                'slug' => 'operations',
+                'sort_order' => 5,
+            ],
+        ];
+    }
+
+    /**
+     * The people of the team page; the leaders are also shown on the about page.
      *
-     * @return array<string, mixed>
+     * @return list<array<string, mixed>>
      */
-    protected function solutionPage(): array
+    protected function teamMembers(): array
     {
-        $point = fn (array $text): array => ['text' => $text];
+        $departments = Department::query()->pluck('id', 'slug');
 
         return [
-            'other_heading' => ['en' => "Explore more\nways to ship.", 'ru' => "Другие способы\nдоставки.", 'uz' => "Yetkazishning\nboshqa usullari."],
-            'quote_text' => [
-                'en' => 'Leave your route and cargo details — your manager will call back with a fixed price and the best option.',
-                'ru' => 'Оставьте маршрут и данные о грузе — менеджер перезвонит с фиксированной ценой и лучшим вариантом.',
-                'uz' => 'Yoʻnalish va yuk haqidagi maʼlumotlarni qoldiring — menejer qatʼiy narx va eng yaxshi variant bilan qayta qoʻngʻiroq qiladi.',
+            [
+                'department_id' => $departments['leadership'] ?? null,
+                'name' => 'Rasulkhon Shukurov',
+                'position' => [
+                    'en' => 'Chief Executive Officer',
+                    'ru' => 'Генеральный директор',
+                    'uz' => 'Bosh direktor',
+                ],
+                'photo' => $this->storeImage('leader-shukurov.jpg', 'team'),
+                'linkedin_url' => null,
+                'is_leader' => true,
+                'sort_order' => 0,
             ],
-            'quote_points' => [
-                $point(['en' => 'Fixed price, no hidden fees', 'ru' => 'Фиксированная цена без скрытых платежей', 'uz' => 'Yashirin toʻlovlarsiz qatʼiy narx']),
-                $point(['en' => 'Free consultation on documents', 'ru' => 'Бесплатная консультация по документам', 'uz' => 'Hujjatlar boʻyicha bepul maslahat']),
-                $point(['en' => 'Reply within 2 working hours', 'ru' => 'Ответ в течение 2 рабочих часов', 'uz' => '2 ish soati ichida javob']),
+            [
+                'department_id' => $departments['leadership'] ?? null,
+                'name' => 'Gofur Saparov',
+                'position' => [
+                    'en' => 'Chief Financial Officer',
+                    'ru' => 'Финансовый директор',
+                    'uz' => 'Moliya direktori',
+                ],
+                'photo' => $this->storeImage('leader-saparov.jpg', 'team'),
+                'linkedin_url' => null,
+                'is_leader' => true,
+                'sort_order' => 1,
             ],
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    protected function teamPage(): array
-    {
-        return [
-            'title' => ['en' => 'Our team', 'ru' => 'Наша команда', 'uz' => 'Jamoamiz'],
-            'intro' => [
-                'en' => 'The culture, people and departments behind every EGS shipment — 120+ specialists across nine offices.',
-                'ru' => 'Культура, люди и отделы, которые стоят за каждой перевозкой EGS, — 120+ специалистов в девяти офисах.',
-                'uz' => 'Har bir EGS yuki ortidagi madaniyat, insonlar va boʻlimlar — toʻqqizta ofisda 120 dan ortiq mutaxassis.',
+            [
+                'department_id' => $departments['leadership'] ?? null,
+                'name' => 'Narzullo Turdiev',
+                'position' => [
+                    'en' => 'Deputy Director',
+                    'ru' => 'Заместитель директора',
+                    'uz' => 'Direktor oʻrinbosari',
+                ],
+                'photo' => $this->storeImage('leader-turdiev.jpg', 'team'),
+                'linkedin_url' => null,
+                'is_leader' => true,
+                'sort_order' => 2,
             ],
-            'life_heading' => ['en' => 'Life at EGS.', 'ru' => 'Жизнь в EGS.', 'uz' => 'EGSdagi hayot.'],
-            'life_text' => [
-                'en' => 'Workshops, team trips, late nights before peak season — and a lot of shared wins along the way.',
-                'ru' => 'Воркшопы, командные поездки, поздние вечера перед высоким сезоном — и много общих побед.',
-                'uz' => 'Seminarlar, jamoaviy sayohatlar, mavsum oldidan kech tunlar — va koʻplab umumiy gʻalabalar.',
+            [
+                'department_id' => $departments['leadership'] ?? null,
+                'name' => 'Khabibulloh Malikov',
+                'position' => [
+                    'en' => 'Director of the Turkish office, Cargomost',
+                    'ru' => 'Директор турецкого офиса Cargomost',
+                    'uz' => 'Cargomost Turkiya ofisi direktori',
+                ],
+                'photo' => $this->storeImage('leader-malikov.jpg', 'team'),
+                'linkedin_url' => null,
+                'is_leader' => true,
+                'sort_order' => 3,
             ],
-            'life_photos' => [
-                $this->storeImage('about-team.jpg', 'team-life'),
-                $this->storeImage('advantage-partners.jpg', 'team-life'),
-                $this->storeImage('advantage-coordination.jpg', 'team-life'),
-                $this->storeImage('advantage-experience.jpg', 'team-life'),
-                $this->storeImage('testimonial-alex-morgan.jpg', 'team-life'),
-                $this->storeImage('quote-truck.jpg', 'team-life'),
+            [
+                'department_id' => $departments['leadership'] ?? null,
+                'name' => 'Alisher Zhurakulov',
+                'position' => [
+                    'en' => 'Head of the Transport Department',
+                    'ru' => 'Руководитель транспортного отдела',
+                    'uz' => 'Transport boʻlimi rahbari',
+                ],
+                'photo' => $this->storeImage('leader-zhurakulov.jpg', 'team'),
+                'linkedin_url' => null,
+                'is_leader' => true,
+                'sort_order' => 4,
             ],
-            'people_heading' => ['en' => "People who move\nyour cargo.", 'ru' => "Люди, которые\nвезут ваш груз.", 'uz' => "Yukingizni yetkazadigan\ninsonlar."],
-            'join_heading' => ['en' => "Want to join\nEGS Group?", 'ru' => "Хотите в команду\nEGS Group?", 'uz' => "EGS Group jamoasiga\nqoʻshilmoqchimisiz?"],
-            'join_text' => [
-                'en' => 'We are growing and always open to people who love logistics, clear processes and solving real problems for clients.',
-                'ru' => 'Мы растём и всегда рады людям, которые любят логистику, понятные процессы и решение реальных задач клиентов.',
-                'uz' => 'Biz oʻsib bormoqdamiz va logistikani, aniq jarayonlarni hamda mijozlarning real muammolarini hal qilishni yaxshi koʻradigan insonlarga doim ochiqmiz.',
-            ],
-            'join_image' => $this->storeImage('advantage-experience.jpg', 'site'),
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    protected function vacanciesPage(): array
-    {
-        $perk = fn (FeatureIcon $icon, array $title, array $text): array => ['icon' => $icon->value, 'title' => $title, 'text' => $text];
-
-        return [
-            'title' => ['en' => 'Vacancies', 'ru' => 'Вакансии', 'uz' => 'Boʻsh ish oʻrinlari'],
-            'intro' => [
-                'en' => 'Open positions at EGS Group. Applications go through hh.uz — the link opens in a new tab.',
-                'ru' => 'Открытые вакансии EGS Group. Отклики принимаем через hh.uz — ссылка откроется в новой вкладке.',
-                'uz' => 'EGS Groupdagi boʻsh ish oʻrinlari. Arizalar hh.uz orqali qabul qilinadi — havola yangi oynada ochiladi.',
-            ],
-            'perks_heading' => ['en' => "Grow with an\ninternational team.", 'ru' => "Растите вместе\nс международной командой.", 'uz' => "Xalqaro jamoa bilan\nbirga oʻsing."],
-            'perks_text' => [
-                'en' => 'We invest in people: clear roles, real responsibility and room to move between offices and departments.',
-                'ru' => 'Мы вкладываемся в людей: понятные роли, реальная ответственность и возможность переходить между офисами и отделами.',
-                'uz' => 'Biz insonlarga sarmoya kiritamiz: aniq vazifalar, haqiqiy masʼuliyat va ofislar hamda boʻlimlar oʻrtasida oʻtish imkoniyati.',
-            ],
-            'perks' => [
-                $perk(FeatureIcon::TrendingUp, ['en' => 'Career growth', 'ru' => 'Карьерный рост', 'uz' => 'Karyera oʻsishi'], [
-                    'en' => 'Mentoring, internal training and promotions based on results.',
-                    'ru' => 'Наставничество, внутреннее обучение и повышение по результатам.',
-                    'uz' => 'Murabbiylik, ichki oʻqitish va natijalarga koʻra lavozim oshishi.',
-                ]),
-                $perk(FeatureIcon::Globe, ['en' => 'International exposure', 'ru' => 'Международный опыт', 'uz' => 'Xalqaro tajriba'], [
-                    'en' => 'Work with partners in 40+ countries and offices in 9 cities.',
-                    'ru' => 'Работа с партнёрами в 40+ странах и офисами в 9 городах.',
-                    'uz' => '40 dan ortiq davlatdagi hamkorlar va 9 ta shahardagi ofislar bilan ishlash.',
-                ]),
-                $perk(FeatureIcon::ShieldCheck, ['en' => 'Official employment', 'ru' => 'Официальное трудоустройство', 'uz' => 'Rasmiy ishga joylashish'], [
-                    'en' => 'Full social package, stable salary and bonuses for results.',
-                    'ru' => 'Полный соцпакет, стабильная зарплата и бонусы за результат.',
-                    'uz' => 'Toʻliq ijtimoiy paket, barqaror maosh va natija uchun bonuslar.',
-                ]),
-                $perk(FeatureIcon::Users, ['en' => 'Strong team culture', 'ru' => 'Сильная командная культура', 'uz' => 'Kuchli jamoaviy madaniyat'], [
-                    'en' => 'Team trips, holidays together and a modern office in Tashkent.',
-                    'ru' => 'Командные поездки, общие праздники и современный офис в Ташкенте.',
-                    'uz' => 'Jamoaviy sayohatlar, birgalikdagi bayramlar va Toshkentdagi zamonaviy ofis.',
-                ]),
-            ],
-            'empty_heading' => ['en' => 'No open positions right now', 'ru' => 'Сейчас открытых вакансий нет', 'uz' => 'Hozircha boʻsh ish oʻrinlari yoʻq'],
-            'empty_text' => [
-                'en' => 'Send us your CV anyway — we will get in touch as soon as a suitable position opens up.',
-                'ru' => 'Всё равно пришлите резюме — мы свяжемся с вами, как только появится подходящая вакансия.',
-                'uz' => 'Baribir rezyumengizni yuboring — mos lavozim ochilishi bilan siz bilan bogʻlanamiz.',
-            ],
-            'cv_url' => 'https://hh.uz/',
         ];
     }
 
@@ -431,98 +991,254 @@ class SitePagesSeeder extends Seeder
     protected function vacancies(): array
     {
         $departments = Department::query()->pluck('id', 'slug');
-        $tashkent = ['en' => 'Tashkent', 'ru' => 'Ташкент', 'uz' => 'Toshkent'];
-        $fullTime = ['en' => 'Full-time', 'ru' => 'Полная занятость', 'uz' => 'Toʻliq stavka'];
-        $vacancy = fn (string $department, array $title, array $description, ?array $location = null): array => [
-            'department_id' => $departments[$department] ?? null,
-            'title' => $title,
-            'description' => $description,
-            'location' => $location ?? $tashkent,
-            'employment_type' => $fullTime,
-            'apply_url' => 'https://hh.uz/',
-        ];
 
         return [
-            $vacancy('sales', ['en' => 'Sales Manager', 'ru' => 'Менеджер по продажам', 'uz' => 'Savdo menejeri'], [
-                'en' => 'Find and grow B2B clients, prepare commercial offers and manage deals from first call to first shipment.',
-                'ru' => 'Находить и развивать B2B-клиентов, готовить коммерческие предложения и вести сделки от первого звонка до первой перевозки.',
-                'uz' => 'B2B mijozlarni topish va rivojlantirish, tijorat takliflarini tayyorlash hamda bitimlarni birinchi qoʻngʻiroqdan birinchi yukgacha olib borish.',
-            ]),
-            $vacancy('logistics', ['en' => 'International Logistics Specialist', 'ru' => 'Специалист по международной логистике', 'uz' => 'Xalqaro logistika mutaxassisi'], [
-                'en' => 'Plan multimodal routes, coordinate carriers and keep clients updated at every stage of delivery.',
-                'ru' => 'Планировать мультимодальные маршруты, координировать перевозчиков и держать клиентов в курсе на каждом этапе доставки.',
-                'uz' => 'Multimodal yoʻnalishlarni rejalashtirish, tashuvchilarni muvofiqlashtirish va mijozlarni yetkazishning har bir bosqichidan xabardor qilish.',
-            ]),
-            $vacancy('it', ['en' => 'Frontend Developer', 'ru' => 'Frontend-разработчик', 'uz' => 'Frontend dasturchi'], [
-                'en' => 'Build and improve our website and client portal with React and TypeScript, together with design and backend.',
-                'ru' => 'Разрабатывать и улучшать сайт и личный кабинет на React и TypeScript вместе с дизайнерами и бэкендом.',
-                'uz' => 'Dizayn va backend jamoasi bilan birga React va TypeScript’da saytimiz va shaxsiy kabinetni yaratish hamda yaxshilash.',
-            ], ['en' => 'Tashkent / Hybrid', 'ru' => 'Ташкент / гибрид', 'uz' => 'Toshkent / gibrid']),
-            $vacancy('operations', ['en' => 'Documentation Specialist', 'ru' => 'Специалист по документации', 'uz' => 'Hujjatlar boʻyicha mutaxassis'], [
-                'en' => 'Prepare CMR, TIR, invoices and customs documents and make sure every shipment crosses borders smoothly.',
-                'ru' => 'Готовить CMR, TIR, инвойсы и таможенные документы и следить, чтобы каждый груз проходил границы без задержек.',
-                'uz' => 'CMR, TIR, invoyslar va bojxona hujjatlarini tayyorlash hamda har bir yuk chegaradan muammosiz oʻtishini taʼminlash.',
-            ]),
-            $vacancy('finance', ['en' => 'Financial Analyst', 'ru' => 'Финансовый аналитик', 'uz' => 'Moliyaviy tahlilchi'], [
-                'en' => 'Build reports and forecasts, analyse route profitability and support budgeting across offices.',
-                'ru' => 'Готовить отчёты и прогнозы, анализировать доходность маршрутов и помогать с бюджетированием офисов.',
-                'uz' => 'Hisobot va prognozlar tuzish, yoʻnalishlar rentabelligini tahlil qilish va ofislar byudjetini rejalashtirishda yordam berish.',
-            ]),
+            [
+                'department_id' => $departments['sales'] ?? null,
+                'title' => [
+                    'en' => 'Sales Manager',
+                    'ru' => 'Менеджер по продажам',
+                    'uz' => 'Savdo menejeri',
+                ],
+                'description' => [
+                    'en' => 'Find and grow B2B clients, prepare commercial offers and manage deals from first call to first shipment.',
+                    'ru' => 'Находить и развивать B2B-клиентов, готовить коммерческие предложения и вести сделки от первого звонка до первой перевозки.',
+                    'uz' => 'B2B mijozlarni topish va rivojlantirish, tijorat takliflarini tayyorlash hamda bitimlarni birinchi qoʻngʻiroqdan birinchi yukgacha olib borish.',
+                ],
+                'location' => [
+                    'en' => 'Tashkent',
+                    'ru' => 'Ташкент',
+                    'uz' => 'Toshkent',
+                ],
+                'employment_type' => [
+                    'en' => 'Full-time',
+                    'ru' => 'Полная занятость',
+                    'uz' => 'Toʻliq stavka',
+                ],
+                'apply_url' => 'https://hh.uz/',
+                'sort_order' => 0,
+            ],
+            [
+                'department_id' => $departments['logistics'] ?? null,
+                'title' => [
+                    'en' => 'International Logistics Specialist',
+                    'ru' => 'Специалист по международной логистике',
+                    'uz' => 'Xalqaro logistika mutaxassisi',
+                ],
+                'description' => [
+                    'en' => 'Plan multimodal routes, coordinate carriers and keep clients updated at every stage of delivery.',
+                    'ru' => 'Планировать мультимодальные маршруты, координировать перевозчиков и держать клиентов в курсе на каждом этапе доставки.',
+                    'uz' => 'Multimodal yoʻnalishlarni rejalashtirish, tashuvchilarni muvofiqlashtirish va mijozlarni yetkazishning har bir bosqichidan xabardor qilish.',
+                ],
+                'location' => [
+                    'en' => 'Tashkent',
+                    'ru' => 'Ташкент',
+                    'uz' => 'Toshkent',
+                ],
+                'employment_type' => [
+                    'en' => 'Full-time',
+                    'ru' => 'Полная занятость',
+                    'uz' => 'Toʻliq stavka',
+                ],
+                'apply_url' => 'https://hh.uz/',
+                'sort_order' => 1,
+            ],
+            [
+                'department_id' => $departments['it'] ?? null,
+                'title' => [
+                    'en' => 'Frontend Developer',
+                    'ru' => 'Frontend-разработчик',
+                    'uz' => 'Frontend dasturchi',
+                ],
+                'description' => [
+                    'en' => 'Develop the company website and internal digital services together with the development team.',
+                    'ru' => 'Развивать сайт компании и внутренние цифровые сервисы вместе с командой разработки.',
+                    'uz' => 'Dasturchilar jamoasi bilan birga kompaniya sayti va ichki raqamli xizmatlarini rivojlantirish.',
+                ],
+                'location' => [
+                    'en' => 'Tashkent / Hybrid',
+                    'ru' => 'Ташкент / гибрид',
+                    'uz' => 'Toshkent / gibrid',
+                ],
+                'employment_type' => [
+                    'en' => 'Full-time',
+                    'ru' => 'Полная занятость',
+                    'uz' => 'Toʻliq stavka',
+                ],
+                'apply_url' => 'https://hh.uz/',
+                'sort_order' => 2,
+            ],
+            [
+                'department_id' => $departments['operations'] ?? null,
+                'title' => [
+                    'en' => 'Documentation Specialist',
+                    'ru' => 'Специалист по документации',
+                    'uz' => 'Hujjatlar boʻyicha mutaxassis',
+                ],
+                'description' => [
+                    'en' => 'Prepare CMR, TIR, invoices and customs documents and make sure every shipment crosses borders smoothly.',
+                    'ru' => 'Готовить CMR, TIR, инвойсы и таможенные документы и следить, чтобы каждый груз проходил границы без задержек.',
+                    'uz' => 'CMR, TIR, invoyslar va bojxona hujjatlarini tayyorlash hamda har bir yuk chegaradan muammosiz oʻtishini taʼminlash.',
+                ],
+                'location' => [
+                    'en' => 'Tashkent',
+                    'ru' => 'Ташкент',
+                    'uz' => 'Toshkent',
+                ],
+                'employment_type' => [
+                    'en' => 'Full-time',
+                    'ru' => 'Полная занятость',
+                    'uz' => 'Toʻliq stavka',
+                ],
+                'apply_url' => 'https://hh.uz/',
+                'sort_order' => 3,
+            ],
+            [
+                'department_id' => $departments['finance'] ?? null,
+                'title' => [
+                    'en' => 'Financial Analyst',
+                    'ru' => 'Финансовый аналитик',
+                    'uz' => 'Moliyaviy tahlilchi',
+                ],
+                'description' => [
+                    'en' => 'Build reports and forecasts, analyse route profitability and support budgeting across offices.',
+                    'ru' => 'Готовить отчёты и прогнозы, анализировать доходность маршрутов и помогать с бюджетированием офисов.',
+                    'uz' => 'Hisobot va prognozlar tuzish, yoʻnalishlar rentabelligini tahlil qilish va ofislar byudjetini rejalashtirishda yordam berish.',
+                ],
+                'location' => [
+                    'en' => 'Tashkent',
+                    'ru' => 'Ташкент',
+                    'uz' => 'Toshkent',
+                ],
+                'employment_type' => [
+                    'en' => 'Full-time',
+                    'ru' => 'Полная занятость',
+                    'uz' => 'Toʻliq stavka',
+                ],
+                'apply_url' => 'https://hh.uz/',
+                'sort_order' => 4,
+            ],
         ];
     }
 
     /**
-     * The certificates with placeholder scans drawn like in the design; the real scans are uploaded in the admin panel.
-     *
      * @return list<array<string, mixed>>
      */
     protected function certificates(): array
     {
-        $certificate = fn (string $image, array $title, array $description, string $issuer): array => [
-            'title' => $title,
-            'description' => $description,
-            'issuer' => $issuer,
-            'image' => $this->storeImage("certificate-{$image}.svg", 'certificates'),
-        ];
-        $qualityManagement = ['en' => 'Quality management system', 'ru' => 'Система менеджмента качества', 'uz' => 'Sifat menejmenti tizimi'];
-
         return [
-            $certificate('iso-9001', ['en' => 'ISO 9001:2015', 'ru' => 'ISO 9001:2015', 'uz' => 'ISO 9001:2015'], $qualityManagement, 'Bureau Veritas'),
-            $certificate('fiata', ['en' => 'FIATA Membership', 'ru' => 'Членство в FIATA', 'uz' => 'FIATA aʼzoligi'], [
-                'en' => 'International Federation of Freight Forwarders',
-                'ru' => 'Международная федерация экспедиторских ассоциаций',
-                'uz' => 'Xalqaro ekspeditorlik assotsiatsiyalari federatsiyasi',
-            ], 'FIATA'),
-            $certificate('iata-cargo-agent', ['en' => 'IATA Cargo Agent', 'ru' => 'Грузовой агент IATA', 'uz' => 'IATA yuk agenti'], [
-                'en' => 'Accredited air cargo agent',
-                'ru' => 'Аккредитованный агент по авиагрузам',
-                'uz' => 'Akkreditatsiyadan oʻtgan aviayuk agenti',
-            ], 'IATA'),
-            $certificate('customs-broker', ['en' => 'Customs Broker License', 'ru' => 'Лицензия таможенного брокера', 'uz' => 'Bojxona brokeri litsenziyasi'], [
-                'en' => 'Customs representation in Uzbekistan',
-                'ru' => 'Таможенное представительство в Узбекистане',
-                'uz' => 'Oʻzbekistonda bojxona vakilligi',
-            ], 'State Customs Committee'),
-            $certificate('tir-carnet', ['en' => 'TIR Carnet Holder', 'ru' => 'Держатель книжек МДП', 'uz' => 'TIR kitobchasi egasi'], [
-                'en' => 'International road transport under TIR',
-                'ru' => 'Международные автоперевозки по системе МДП',
-                'uz' => 'TIR tizimi boʻyicha xalqaro avtotashuvlar',
-            ], 'IRU'),
-            $certificate('aircuz', ['en' => 'AIRCUZ Member', 'ru' => 'Член АМАП Узбекистана', 'uz' => 'AIRCUZ aʼzosi'], [
-                'en' => 'Association of International Road Carriers',
-                'ru' => 'Ассоциация международных автоперевозчиков',
-                'uz' => 'Xalqaro avtotashuvchilar uyushmasi',
-            ], 'AIRCUZ'),
-            $certificate('iso-14001', ['en' => 'ISO 14001:2015', 'ru' => 'ISO 14001:2015', 'uz' => 'ISO 14001:2015'], [
-                'en' => 'Environmental management system',
-                'ru' => 'Система экологического менеджмента',
-                'uz' => 'Ekologik menejment tizimi',
-            ], 'Bureau Veritas'),
-            $certificate('dangerous-goods', ['en' => 'Dangerous Goods (DGR)', 'ru' => 'Опасные грузы (DGR)', 'uz' => 'Xavfli yuklar (DGR)'], [
-                'en' => 'Certified handling of hazardous cargo',
-                'ru' => 'Сертифицированная работа с опасными грузами',
-                'uz' => 'Xavfli yuklar bilan sertifikatlangan ishlash',
-            ], 'IATA'),
+            [
+                'title' => [
+                    'en' => 'Licence for international cargo transport',
+                    'ru' => 'Лицензия на международные перевозки грузов',
+                    'uz' => 'Xalqaro yuk tashish litsenziyasi',
+                ],
+                'description' => [
+                    'en' => 'Licence of the Ministry of Transport of Uzbekistan for international road haulage',
+                    'ru' => 'Лицензия Министерства транспорта Республики Узбекистан на международные автоперевозки грузов',
+                    'uz' => 'Oʻzbekiston Respublikasi Transport vazirligining xalqaro avtomobil yuk tashish litsenziyasi',
+                ],
+                'issuer' => 'Ministry of Transport of Uzbekistan',
+                'image' => $this->storeImage('licence-international-haulage.jpg', 'certificates'),
+                'file' => null,
+                'sort_order' => 0,
+            ],
+            [
+                'title' => [
+                    'en' => 'Certificate of conformity',
+                    'ru' => 'Сертификат соответствия',
+                    'uz' => 'Muvofiqlik sertifikati',
+                ],
+                'description' => [
+                    'en' => 'Our freight forwarding services meet national requirements',
+                    'ru' => 'Транспортно-экспедиторские услуги соответствуют национальным требованиям',
+                    'uz' => 'Transport-ekspeditorlik xizmatlarimiz milliy talablarga mos keladi',
+                ],
+                'issuer' => 'UzTest',
+                'image' => $this->storeImage('certificate-of-conformity.jpg', 'certificates'),
+                'file' => null,
+                'sort_order' => 1,
+            ],
+            [
+                'title' => [
+                    'en' => 'Certificate of state registration',
+                    'ru' => 'Свидетельство о государственной регистрации',
+                    'uz' => 'Davlat roʻyxatidan oʻtganlik guvohnomasi',
+                ],
+                'description' => [
+                    'en' => 'Eastline General Services Group LLC was registered on 25 December 2013',
+                    'ru' => 'ООО «Eastline General Services Group» зарегистрировано 25 декабря 2013 года',
+                    'uz' => '«Eastline General Services Group» MChJ 2013-yil 25-dekabrda roʻyxatdan oʻtgan',
+                ],
+                'issuer' => 'Tashkent Public Services Centre',
+                'image' => $this->storeImage('state-registration.jpg', 'certificates'),
+                'file' => null,
+                'sort_order' => 2,
+            ],
+            [
+                'title' => [
+                    'en' => 'IRU Academy CPC diploma',
+                    'ru' => 'Диплом IRU Academy (CPC)',
+                    'uz' => 'IRU Academy CPC diplomi',
+                ],
+                'description' => [
+                    'en' => 'Professional competence of a manager for national and international road haulage',
+                    'ru' => 'Профессиональная компетентность менеджера по национальным и международным автоперевозкам',
+                    'uz' => 'Milliy va xalqaro avtomobil tashishlari menejerining kasbiy malakasi',
+                ],
+                'issuer' => 'IRU Academy',
+                'image' => $this->storeImage('iru-academy-cpc-diploma.jpg', 'certificates'),
+                'file' => null,
+                'sort_order' => 3,
+            ],
+            [
+                'title' => [
+                    'en' => 'BILIMINTERTRANS certificate',
+                    'ru' => 'Сертификат BILIMINTERTRANS',
+                    'uz' => 'BILIMINTERTRANS sertifikati',
+                ],
+                'description' => [
+                    'en' => 'Training of managers for national and international road freight',
+                    'ru' => 'Обучение менеджеров по национальным и международным автоперевозкам грузов',
+                    'uz' => 'Milliy va xalqaro avtomobil yuk tashishlari menejerlarini oʻqitish',
+                ],
+                'issuer' => 'BILIMINTERTRANS',
+                'image' => $this->storeImage('bilimintertrans-certificate.jpg', 'certificates'),
+                'file' => null,
+                'sort_order' => 4,
+            ],
+            [
+                'title' => [
+                    'en' => 'BBU Academy certificate',
+                    'ru' => 'Сертификат BBU Academy',
+                    'uz' => 'BBU Academy sertifikati',
+                ],
+                'description' => [
+                    'en' => 'Customs clearance specialist training at the Association of Customs Brokers',
+                    'ru' => 'Подготовка специалистов по таможенному оформлению при Ассоциации таможенных брокеров',
+                    'uz' => 'Bojxona brokerlari uyushmasi qoshida bojxona rasmiylashtiruvi mutaxassislarini tayyorlash',
+                ],
+                'issuer' => 'BBU Academy',
+                'image' => $this->storeImage('bbu-academy-certificate.jpg', 'certificates'),
+                'file' => null,
+                'sort_order' => 5,
+            ],
+            [
+                'title' => [
+                    'en' => 'Rail freight certificate',
+                    'ru' => 'Сертификат по железнодорожным перевозкам',
+                    'uz' => 'Temir yoʻl tashishlari sertifikati',
+                ],
+                'description' => [
+                    'en' => 'Training programme “Rail freight transport”',
+                    'ru' => 'Программа «Грузоперевозки железнодорожным транспортом»',
+                    'uz' => '«Temir yoʻl transportida yuk tashish» dasturi',
+                ],
+                'issuer' => 'Export and Logistics Academy',
+                'image' => $this->storeImage('rail-freight-certificate.jpg', 'certificates'),
+                'file' => null,
+                'sort_order' => 6,
+            ],
         ];
     }
 
@@ -531,222 +1247,122 @@ class SitePagesSeeder extends Seeder
      */
     protected function offices(): array
     {
-        $weekdays = ['en' => 'Mon–Fri, 09:00–18:00', 'ru' => 'Пн–Пт, 09:00–18:00', 'uz' => 'Du–Ju, 09:00–18:00'];
-        $office = fn (array $city, array $address, string $phone, string $email, float $latitude, float $longitude, ?array $hours = null, bool $head = false): array => [
-            'city' => $city,
-            'address' => $address,
-            'phone' => $phone,
-            'email' => $email,
-            'working_hours' => $hours ?? $weekdays,
-            'latitude' => $latitude,
-            'longitude' => $longitude,
-            'is_head_office' => $head,
-        ];
-
         return [
-            $office(['en' => 'Tashkent', 'ru' => 'Ташкент', 'uz' => 'Toshkent'], [
-                'en' => 'Amir Temur Ave. 107B, office 12, Tashkent, Uzbekistan',
-                'ru' => 'пр. Амира Темура, 107Б, офис 12, Ташкент, Узбекистан',
-                'uz' => 'Amir Temur shoh koʻchasi, 107B, 12-ofis, Toshkent, Oʻzbekiston',
-            ], '+998 71 200 00 00', 'tashkent@egsgroup.uz', 41.3388, 69.2848, ['en' => 'Mon–Sat, 09:00–18:00', 'ru' => 'Пн–Сб, 09:00–18:00', 'uz' => 'Du–Sh, 09:00–18:00'], true),
-            $office(['en' => 'Dubai', 'ru' => 'Дубай', 'uz' => 'Dubay'], [
-                'en' => 'Office 1504, Bay Square 7, Business Bay, Dubai, UAE',
-                'ru' => 'Офис 1504, Bay Square 7, Business Bay, Дубай, ОАЭ',
-                'uz' => '1504-ofis, Bay Square 7, Business Bay, Dubay, BAA',
-            ], '+971 4 000 0000', 'dubai@egsgroup.uz', 25.1857, 55.2797),
-            $office(['en' => 'Istanbul', 'ru' => 'Стамбул', 'uz' => 'Istanbul'], [
-                'en' => 'Büyükdere Cad. 185, Levent, 34394 Istanbul, Türkiye',
-                'ru' => 'Büyükdere Cad. 185, Левент, 34394 Стамбул, Турция',
-                'uz' => 'Büyükdere Cad. 185, Levent, 34394 Istanbul, Turkiya',
-            ], '+90 212 000 00 00', 'istanbul@egsgroup.uz', 41.0797, 29.0115),
-            $office(['en' => 'Guangzhou', 'ru' => 'Гуанчжоу', 'uz' => 'Guanchjou'], [
-                'en' => 'Room 2108, Tianhe Rd. 208, Tianhe District, Guangzhou, China',
-                'ru' => 'Офис 2108, Tianhe Rd. 208, район Тяньхэ, Гуанчжоу, Китай',
-                'uz' => '2108-xona, Tianhe Rd. 208, Tyanxe tumani, Guanchjou, Xitoy',
-            ], '+86 20 0000 0000', 'guangzhou@egsgroup.uz', 23.1367, 113.3245),
-            $office(['en' => 'Almaty', 'ru' => 'Алматы', 'uz' => 'Olmaota'], [
-                'en' => 'Al-Farabi Ave. 77/7, Almaty, Kazakhstan',
-                'ru' => 'пр. Аль-Фараби, 77/7, Алматы, Казахстан',
-                'uz' => 'Al-Forobiy shoh koʻchasi, 77/7, Olmaota, Qozogʻiston',
-            ], '+7 727 000 00 00', 'almaty@egsgroup.uz', 43.2185, 76.9275),
-            $office(['en' => 'Moscow', 'ru' => 'Москва', 'uz' => 'Moskva'], [
-                'en' => 'Presnenskaya Emb. 12, Moscow, Russia',
-                'ru' => 'Пресненская наб., 12, Москва, Россия',
-                'uz' => 'Presnenskaya sohil koʻchasi, 12, Moskva, Rossiya',
-            ], '+7 495 000 00 00', 'moscow@egsgroup.uz', 55.7494, 37.5395),
-            $office(['en' => 'Shanghai', 'ru' => 'Шанхай', 'uz' => 'Shanxay'], [
-                'en' => 'Lujiazui Ring Rd. 1000, Pudong, Shanghai, China',
-                'ru' => 'Lujiazui Ring Rd. 1000, Пудун, Шанхай, Китай',
-                'uz' => 'Lujiazui Ring Rd. 1000, Pudun, Shanxay, Xitoy',
-            ], '+86 21 0000 0000', 'shanghai@egsgroup.uz', 31.2397, 121.4998),
-            $office(['en' => 'Baku', 'ru' => 'Баку', 'uz' => 'Boku'], [
-                'en' => 'Neftchilar Ave. 153, Baku, Azerbaijan',
-                'ru' => 'пр. Нефтчиляр, 153, Баку, Азербайджан',
-                'uz' => 'Neftchilar shoh koʻchasi, 153, Boku, Ozarbayjon',
-            ], '+994 12 000 00 00', 'baku@egsgroup.uz', 40.3725, 49.8533),
-            $office(['en' => 'Bishkek', 'ru' => 'Бишкек', 'uz' => 'Bishkek'], [
-                'en' => 'Chuy Ave. 155, Bishkek, Kyrgyzstan',
-                'ru' => 'пр. Чуй, 155, Бишкек, Кыргызстан',
-                'uz' => 'Chuy shoh koʻchasi, 155, Bishkek, Qirgʻiziston',
-            ], '+996 312 000 000', 'bishkek@egsgroup.uz', 42.8746, 74.6122),
-        ];
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    protected function shippingRoutes(): array
-    {
-        $uzbekistan = ['en' => 'Uzbekistan', 'ru' => 'Узбекистан', 'uz' => 'Oʻzbekiston'];
-
-        return [
-            ['origin' => ['en' => 'China', 'ru' => 'Китай', 'uz' => 'Xitoy'], 'destination' => $uzbekistan, 'transport_modes' => [TransportMode::Road, TransportMode::Rail, TransportMode::Air], 'transit_time' => ['en' => '7–14 days', 'ru' => '7–14 дней', 'uz' => '7–14 kun']],
-            ['origin' => ['en' => 'Turkey', 'ru' => 'Турция', 'uz' => 'Turkiya'], 'destination' => $uzbekistan, 'transport_modes' => [TransportMode::Road, TransportMode::Ocean], 'transit_time' => ['en' => '8–12 days', 'ru' => '8–12 дней', 'uz' => '8–12 kun']],
-            ['origin' => ['en' => 'Europe', 'ru' => 'Европа', 'uz' => 'Yevropa'], 'destination' => ['en' => 'Central Asia', 'ru' => 'Центральная Азия', 'uz' => 'Markaziy Osiyo'], 'transport_modes' => [TransportMode::Road, TransportMode::Rail], 'transit_time' => ['en' => '10–16 days', 'ru' => '10–16 дней', 'uz' => '10–16 kun']],
-            ['origin' => ['en' => 'UAE', 'ru' => 'ОАЭ', 'uz' => 'BAA'], 'destination' => $uzbekistan, 'transport_modes' => [TransportMode::Air, TransportMode::Ocean, TransportMode::Road], 'transit_time' => ['en' => '3–18 days', 'ru' => '3–18 дней', 'uz' => '3–18 kun']],
-        ];
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    protected function faqs(): array
-    {
-        $faqs = [
             [
-                ['en' => 'How do I calculate the cost of shipping?', 'ru' => 'Как рассчитать стоимость перевозки?', 'uz' => 'Tashish narxini qanday hisoblash mumkin?'],
-                [
-                    'en' => 'Send us the route, cargo type, weight and dimensions through the quote form or call your manager. We compare carriers and transport modes and come back with a detailed estimate — usually within a few hours on business days.',
-                    'ru' => 'Отправьте маршрут, тип груза, вес и габариты через форму расчёта или позвоните менеджеру. Мы сравним перевозчиков и виды транспорта и пришлём подробный расчёт — обычно в течение нескольких часов в рабочие дни.',
-                    'uz' => 'Yoʻnalish, yuk turi, ogʻirligi va oʻlchamlarini hisoblash formasi orqali yuboring yoki menejerga qoʻngʻiroq qiling. Biz tashuvchilar va transport turlarini solishtirib, batafsil hisob-kitobni yuboramiz — odatda ish kunlarida bir necha soat ichida.',
+                'city' => [
+                    'en' => 'Tashkent',
+                    'ru' => 'Ташкент',
+                    'uz' => 'Toshkent',
                 ],
+                'address' => [
+                    'en' => 'Nest One business centre, block E, 5th floor, Shaykhantakhur district, Tashkent, Uzbekistan',
+                    'ru' => 'Б/Ц Nest One, блок E, 5 этаж, Шайхантаурский район, Ташкент, Узбекистан',
+                    'uz' => 'Nest One biznes markazi, E blok, 5-qavat, Shayxontohur tumani, Toshkent, Oʻzbekiston',
+                ],
+                'phone' => '+998 71 200 08 06',
+                'email' => 'info@egsgroup.uz',
+                'working_hours' => [
+                    'en' => 'Mon–Sat, 09:00–18:00',
+                    'ru' => 'Пн–Сб, 09:00–18:00',
+                    'uz' => 'Du–Sh, 09:00–18:00',
+                ],
+                'latitude' => 41.316,
+                'longitude' => 69.2468,
+                'is_head_office' => true,
+                'sort_order' => 0,
             ],
             [
-                ['en' => 'Which countries and routes does EGS Group serve?', 'ru' => 'В какие страны и по каким маршрутам работает EGS Group?', 'uz' => 'EGS Group qaysi davlatlar va yoʻnalishlarda ishlaydi?'],
-                [
-                    'en' => 'We cover Central Asia, the CIS, China, Turkey, the Middle East and Europe, with our own offices in 9 cities and partners in 40+ countries. Regular lines run between China, Turkey, the UAE, Europe and Uzbekistan; other routes are planned on request.',
-                    'ru' => 'Мы работаем в Центральной Азии, СНГ, Китае, Турции, на Ближнем Востоке и в Европе: свои офисы в 9 городах и партнёры в 40+ странах. Регулярные линии связывают Китай, Турцию, ОАЭ и Европу с Узбекистаном, другие маршруты строим по запросу.',
-                    'uz' => 'Markaziy Osiyo, MDH, Xitoy, Turkiya, Yaqin Sharq va Yevropada ishlaymiz: 9 ta shaharda oʻz ofislarimiz va 40 dan ortiq davlatda hamkorlarimiz bor. Muntazam yoʻnalishlar Xitoy, Turkiya, BAA va Yevropani Oʻzbekiston bilan bogʻlaydi, boshqa yoʻnalishlarni soʻrov boʻyicha quramiz.',
+                'city' => [
+                    'en' => 'Istanbul',
+                    'ru' => 'Стамбул',
+                    'uz' => 'Istanbul',
                 ],
+                'address' => [
+                    'en' => 'Cevizli Mah., Zuhal Cad., Ritim İstanbul, block A6, No. 53, Maltepe, 34846 Istanbul, Turkey',
+                    'ru' => 'Cevizli Mah., Zuhal Cad., Ritim İstanbul, блок A6, № 53, Малтепе, 34846 Стамбул, Турция',
+                    'uz' => 'Cevizli Mah., Zuhal Cad., Ritim İstanbul, A6 blok, 53-uy, Maltepe, 34846 Istanbul, Turkiya',
+                ],
+                'phone' => '+90 551 206 77 77',
+                'email' => 'habibulloh@cargomost.com',
+                'working_hours' => [
+                    'en' => 'Mon–Fri, 09:00–18:00',
+                    'ru' => 'Пн–Пт, 09:00–18:00',
+                    'uz' => 'Du–Ju, 09:00–18:00',
+                ],
+                'latitude' => 40.9135,
+                'longitude' => 29.16,
+                'is_head_office' => false,
+                'sort_order' => 1,
             ],
             [
-                ['en' => 'How can I track the status of my cargo?', 'ru' => 'Как отслеживать статус груза?', 'uz' => 'Yukim holatini qanday kuzatish mumkin?'],
-                [
-                    'en' => 'Every shipment gets a page in the client portal with its GPS position, milestones and documents. Your manager also notifies you at each border crossing and before delivery.',
-                    'ru' => 'У каждой перевозки есть страница в личном кабинете с GPS-позицией, этапами и документами. Менеджер также сообщает вам о каждом пересечении границы и перед доставкой.',
-                    'uz' => 'Har bir yuk uchun shaxsiy kabinetda GPS joylashuvi, bosqichlar va hujjatlar koʻrsatilgan sahifa bor. Menejer ham har bir chegaradan oʻtishda va yetkazishdan oldin sizni xabardor qiladi.',
+                'city' => [
+                    'en' => 'Moscow',
+                    'ru' => 'Москва',
+                    'uz' => 'Moskva',
                 ],
+                'address' => [
+                    'en' => '47 Ulyanovskaya St., office 8, Mytishchi, Moscow Region, 141001, Russia',
+                    'ru' => 'ул. Ульяновская, 47, офис 8, Мытищи, Московская область, 141001, Россия',
+                    'uz' => 'Ulyanovskaya koʻchasi, 47, 8-ofis, Mitishchi, Moskva viloyati, 141001, Rossiya',
+                ],
+                'phone' => '+7 915 183-60-61',
+                'email' => 'info@logeel.ru',
+                'working_hours' => [
+                    'en' => 'Mon–Fri, 09:00–18:00',
+                    'ru' => 'Пн–Пт, 09:00–18:00',
+                    'uz' => 'Du–Ju, 09:00–18:00',
+                ],
+                'latitude' => 55.917,
+                'longitude' => 37.738,
+                'is_head_office' => false,
+                'sort_order' => 2,
             ],
             [
-                ['en' => 'What documents are needed for international shipping?', 'ru' => 'Какие документы нужны для международной перевозки?', 'uz' => 'Xalqaro tashish uchun qanday hujjatlar kerak?'],
-                [
-                    'en' => 'Usually a commercial invoice, a packing list and a contract with the buyer; depending on the cargo, also certificates of origin or conformity. We prepare the CMR, TIR and customs declarations ourselves and tell you exactly what is missing.',
-                    'ru' => 'Обычно это инвойс, упаковочный лист и контракт с покупателем, а в зависимости от груза — сертификаты происхождения или соответствия. CMR, TIR и таможенные декларации мы готовим сами и точно скажем, чего не хватает.',
-                    'uz' => 'Odatda invoys, qadoqlash varaqasi va xaridor bilan shartnoma, yuk turiga qarab esa kelib chiqish yoki muvofiqlik sertifikatlari kerak boʻladi. CMR, TIR va bojxona deklaratsiyalarini oʻzimiz tayyorlaymiz va nima yetishmayotganini aniq aytamiz.',
+                'city' => [
+                    'en' => 'Vilnius',
+                    'ru' => 'Вильнюс',
+                    'uz' => 'Vilnyus',
                 ],
+                'address' => [
+                    'en' => 'Ugniagesių g. 14, LT-02244 Vilnius, Lithuania',
+                    'ru' => 'ул. Угнягясю, 14, LT-02244 Вильнюс, Литва',
+                    'uz' => 'Ugniagesių koʻchasi, 14, LT-02244 Vilnyus, Litva',
+                ],
+                'phone' => '+370 637 89767',
+                'email' => 'info@westlinegs.com',
+                'working_hours' => [
+                    'en' => 'Mon–Fri, 09:00–18:00',
+                    'ru' => 'Пн–Пт, 09:00–18:00',
+                    'uz' => 'Du–Ju, 09:00–18:00',
+                ],
+                'latitude' => 54.647,
+                'longitude' => 25.219,
+                'is_head_office' => false,
+                'sort_order' => 3,
             ],
             [
-                ['en' => 'Do you handle customs clearance?', 'ru' => 'Вы занимаетесь таможенным оформлением?', 'uz' => 'Bojxona rasmiylashtiruvini bajarasizmi?'],
-                [
-                    'en' => 'Yes. Our licensed customs brokers clear cargo at export, transit and import, calculate duties in advance and keep you informed about every step.',
-                    'ru' => 'Да. Наши лицензированные таможенные брокеры оформляют грузы при экспорте, транзите и импорте, заранее рассчитывают пошлины и держат вас в курсе каждого шага.',
-                    'uz' => 'Ha. Litsenziyaga ega bojxona brokerlarimiz yuklarni eksport, tranzit va importda rasmiylashtiradi, bojlarni oldindan hisoblaydi va har bir qadamdan xabardor qiladi.',
+                'city' => [
+                    'en' => 'Seoul',
+                    'ru' => 'Сеул',
+                    'uz' => 'Seul',
                 ],
-            ],
-            [
-                ['en' => 'Can my cargo be insured?', 'ru' => 'Можно ли застраховать груз?', 'uz' => 'Yukni sugʻurta qilish mumkinmi?'],
-                [
-                    'en' => 'Yes. We arrange cargo insurance with partner insurers for the full value of the goods and the whole route, door to door. The cost is included in your quote on request.',
-                    'ru' => 'Да. Мы оформляем страхование груза у партнёров-страховщиков на полную стоимость товара и весь маршрут «от двери до двери». По запросу стоимость включается в расчёт.',
-                    'uz' => 'Ha. Hamkor sugʻurta kompaniyalari orqali yukni tovarning toʻliq qiymatiga va butun yoʻnalishga — eshikdan eshikkacha sugʻurta qilamiz. Soʻrov boʻyicha narxi hisob-kitobga kiritiladi.',
+                'address' => [
+                    'en' => '7 Sinchon-ro 33an-gil, 2nd floor, Seodaemun-gu, Seoul, Republic of Korea',
+                    'ru' => 'Синчхон-ро 33-ан-гиль, 7, 2 этаж, Содэмун-гу, Сеул, Республика Корея',
+                    'uz' => 'Sinchon-ro 33an-gil, 7, 2-qavat, Sodemun-gu, Seul, Koreya Respublikasi',
                 ],
+                'phone' => '+82 10-5723-8080',
+                'email' => 'info@koryeogs.com',
+                'working_hours' => [
+                    'en' => 'Mon–Fri, 09:00–18:00',
+                    'ru' => 'Пн–Пт, 09:00–18:00',
+                    'uz' => 'Du–Ju, 09:00–18:00',
+                ],
+                'latitude' => 37.559,
+                'longitude' => 126.942,
+                'is_head_office' => false,
+                'sort_order' => 4,
             ],
         ];
-
-        return array_values(array_map(fn (array $faq): array => ['question' => $faq[0], 'answer' => $faq[1]], $faqs));
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    protected function departments(): array
-    {
-        $departments = [
-            'leadership' => ['en' => 'Leadership', 'ru' => 'Руководство', 'uz' => 'Rahbariyat'],
-            'it' => ['en' => 'IT', 'ru' => 'IT', 'uz' => 'IT'],
-            'finance' => ['en' => 'Finance', 'ru' => 'Финансы', 'uz' => 'Moliya'],
-            'sales' => ['en' => 'Sales', 'ru' => 'Продажи', 'uz' => 'Savdo'],
-            'logistics' => ['en' => 'Logistics', 'ru' => 'Логистика', 'uz' => 'Logistika'],
-            'operations' => ['en' => 'Operations', 'ru' => 'Операции', 'uz' => 'Operatsiyalar'],
-        ];
-
-        return array_values(collect($departments)->map(fn (array $name, string $slug): array => ['slug' => $slug, 'name' => $name])->all());
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    protected function teamMembers(): array
-    {
-        $departments = Department::query()->pluck('id', 'slug');
-
-        $members = [
-            'leadership' => [
-                ['Rustam Karimov', ['en' => 'Founder & CEO', 'ru' => 'Основатель и генеральный директор', 'uz' => 'Asoschi va bosh direktor'], 'leader-rustam.jpg'],
-                ['Elena Sokolova', ['en' => 'Chief Operating Officer', 'ru' => 'Операционный директор', 'uz' => 'Operatsion direktor'], 'leader-elena.jpg'],
-                ['Timur Abdullaev', ['en' => 'Head of International Freight', 'ru' => 'Руководитель международных перевозок', 'uz' => 'Xalqaro tashuvlar boʻlimi rahbari'], 'leader-timur.jpg'],
-                ['Daniel Hughes', ['en' => 'Managing Director, Dubai', 'ru' => 'Управляющий директор, Дубай', 'uz' => 'Boshqaruvchi direktor, Dubay'], 'leader-daniel.jpg'],
-            ],
-            'it' => [
-                ['Aziz Rakhimov', ['en' => 'Head of IT', 'ru' => 'Руководитель IT', 'uz' => 'IT boʻlimi rahbari']],
-                ['Kamila Yusupova', ['en' => 'Frontend Developer', 'ru' => 'Frontend-разработчик', 'uz' => 'Frontend dasturchi']],
-                ['Sergey Lim', ['en' => 'Backend Developer', 'ru' => 'Backend-разработчик', 'uz' => 'Backend dasturchi']],
-                ['Nodira Tursunova', ['en' => 'QA Engineer', 'ru' => 'QA-инженер', 'uz' => 'QA muhandisi']],
-            ],
-            'finance' => [
-                ['Dilnoza Azimova', ['en' => 'Chief Financial Officer', 'ru' => 'Финансовый директор', 'uz' => 'Moliya direktori']],
-                ['Bekzod Nazarov', ['en' => 'Chief Accountant', 'ru' => 'Главный бухгалтер', 'uz' => 'Bosh buxgalter']],
-                ['Malika Ergasheva', ['en' => 'Financial Analyst', 'ru' => 'Финансовый аналитик', 'uz' => 'Moliyaviy tahlilchi']],
-                ['Oleg Kim', ['en' => 'Accountant', 'ru' => 'Бухгалтер', 'uz' => 'Buxgalter']],
-            ],
-            'sales' => [
-                ['Jasur Mirzaev', ['en' => 'Head of Sales', 'ru' => 'Руководитель отдела продаж', 'uz' => 'Savdo boʻlimi rahbari']],
-                ['Anna Petrova', ['en' => 'Key Account Manager', 'ru' => 'Менеджер по ключевым клиентам', 'uz' => 'Asosiy mijozlar menejeri']],
-                ['Sherzod Usmonov', ['en' => 'Sales Manager', 'ru' => 'Менеджер по продажам', 'uz' => 'Savdo menejeri']],
-                ['Laylo Karimova', ['en' => 'Sales Manager', 'ru' => 'Менеджер по продажам', 'uz' => 'Savdo menejeri']],
-            ],
-            'logistics' => [
-                ['Farrukh Aliev', ['en' => 'Head of Logistics', 'ru' => 'Руководитель логистики', 'uz' => 'Logistika boʻlimi rahbari']],
-                ['Ivan Morozov', ['en' => 'Road Freight Lead', 'ru' => 'Руководитель автоперевозок', 'uz' => 'Avtotashuvlar boʻyicha yetakchi']],
-                ['Gulnora Saidova', ['en' => 'Sea & Air Coordinator', 'ru' => 'Координатор морских и авиаперевозок', 'uz' => 'Dengiz va havo tashuvlari koordinatori']],
-                ['Akmal Hasanov', ['en' => 'Logistics Specialist', 'ru' => 'Специалист по логистике', 'uz' => 'Logistika mutaxassisi']],
-            ],
-            'operations' => [
-                ['Shahnoza Rasulova', ['en' => 'Operations Director', 'ru' => 'Директор по операциям', 'uz' => 'Operatsiyalar direktori']],
-                ['Bobur Kadirov', ['en' => 'Customs Broker', 'ru' => 'Таможенный брокер', 'uz' => 'Bojxona brokeri']],
-                ['Elvira Ten', ['en' => 'Documentation Specialist', 'ru' => 'Специалист по документации', 'uz' => 'Hujjatlar boʻyicha mutaxassis']],
-                ['Rustam Ismoilov', ['en' => 'Warehouse Coordinator', 'ru' => 'Координатор склада', 'uz' => 'Ombor koordinatori']],
-            ],
-        ];
-
-        $rows = [];
-
-        foreach ($members as $department => $people) {
-            foreach ($people as $index => $person) {
-                [$name, $position, $photo] = $person + [2 => null];
-
-                $rows[] = [
-                    'department_id' => $departments[$department] ?? null,
-                    'name' => $name,
-                    'position' => $position,
-                    'photo' => $photo ? $this->storeImage($photo, 'team') : null,
-                    'linkedin_url' => $department === 'leadership' ? 'https://www.linkedin.com/' : null,
-                    'is_leader' => $department === 'leadership',
-                    'sort_order' => $index,
-                ];
-            }
-        }
-
-        return $rows;
     }
 }

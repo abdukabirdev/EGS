@@ -27,15 +27,15 @@ test('can be run again without duplicating the content of the inner pages', func
 
     expect(Faq::query()->count())->toBe(6)
         ->and(Department::query()->count())->toBe(6)
-        ->and(TeamMember::query()->count())->toBe(24)
-        ->and(TeamMember::query()->where('is_leader', true)->count())->toBe(4)
+        ->and(TeamMember::query()->count())->toBe(5)
+        ->and(TeamMember::query()->where('is_leader', true)->count())->toBe(5)
         ->and(Vacancy::query()->count())->toBe(5)
-        ->and(Certificate::query()->count())->toBe(8)
-        ->and(Office::query()->count())->toBe(9)
+        ->and(Certificate::query()->count())->toBe(7)
+        ->and(Office::query()->count())->toBe(5)
         ->and(ShippingRoute::query()->count())->toBe(4)
         ->and(PostCategory::query()->count())->toBe(5)
         ->and(Post::query()->count())->toBe(10)
-        ->and(Post::query()->where('is_featured', true)->count())->toBe(1);
+        ->and(Post::query()->where('is_featured', true)->count())->toBe(2);
 });
 
 test('keeps the page texts and lists edited in the admin panel', function () {
@@ -47,14 +47,14 @@ test('keeps the page texts and lists edited in the admin panel', function () {
     $this->seed(SitePagesSeeder::class);
 
     expect(Setting::group('about_page'))
-        ->title->toMatchArray(['en' => 'Edited title', 'ru' => 'О компании EGS Group'])
+        ->title->toMatchArray(['en' => 'Edited title', 'ru' => 'О компании'])
         ->milestones->toHaveCount(1)
         ->story_heading->toHaveKey('en');
 });
 
 test('fills the fields added later on the demo records of an earlier seed', function () {
     Solution::factory()->create(['slug' => 'road-freight', 'title' => ['en' => 'Road Freight'], 'summary' => null, 'facts' => null]);
-    Statistic::factory()->create(['label' => ['en' => 'Clients Served'], 'value' => '700+', 'caption' => null]);
+    Statistic::factory()->create(['label' => ['en' => 'Employees'], 'value' => '700+', 'caption' => null]);
 
     $this->seed(HomePageSeeder::class);
 
