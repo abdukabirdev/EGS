@@ -21,7 +21,7 @@
 
     <div class="mt-6 flex flex-col gap-4 border-b border-line pb-8 md:mt-8 md:gap-6 md:pb-10 lg:mt-10 lg:flex-row lg:flex-wrap lg:items-end lg:justify-between lg:gap-x-16 lg:gap-y-6">
         <h1 @class([
-            'text-5xl leading-[1.05] font-medium tracking-[-0.04em] text-ink max-xs:text-[40px] max-xs:hyphens-auto md:text-7xl lg:grow lg:basis-[min-content]',
+            'text-5xl leading-[1.05] font-medium tracking-[-0.04em] text-ink max-xs:text-[40px] max-md:hyphens-auto max-sm:text-[42px] md:text-7xl lg:grow lg:basis-[min-content]',
             'lg:text-[96px]' => ! $compact,
             'lg:text-[80px]' => $compact,
         ])>{{ Headline::html($title) }}</h1>

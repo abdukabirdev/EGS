@@ -158,7 +158,7 @@ new class extends Component
 
             <ul class="grid grid-cols-2 gap-x-4 gap-y-8 [--reveal-step:150ms] lg:grid-cols-4 lg:gap-6 lg:[--reveal-step:250ms]">
                 @foreach ($this->otherSolutions as $other)
-                    <li wire:key="other-solution-{{ $other->id }}" x-data x-reveal style="--reveal-index: {{ $loop->index }}" class="group relative flex flex-col gap-5">
+                    <li wire:key="other-solution-{{ $other->id }}" x-data x-reveal style="--reveal-index: {{ $loop->index }}" class="group relative flex min-w-0 flex-col gap-5">
                         <div class="reveal-open aspect-[326/260] overflow-hidden bg-mist">
                             @if ($image = $other->fileUrl('image'))
                                 <div class="size-full transition duration-500 group-hover:scale-105">
@@ -167,13 +167,13 @@ new class extends Component
                             @endif
                         </div>
                         <div class="reveal-rise flex items-center justify-between gap-3">
-                            <div class="flex flex-col gap-1.5">
-                                <h3 class="text-lg leading-[1.2] tracking-[-0.03em] text-ink md:text-2xl">
+                            <div class="flex min-w-0 flex-col gap-1.5">
+                                <h3 class="text-lg leading-[1.2] tracking-[-0.03em] break-words hyphens-auto text-ink md:text-2xl">
                                     <a href="{{ localized_route('solutions.show', $other) }}" class="after:absolute after:inset-0">{{ $other->translate('title') }}</a>
                                 </h3>
                                 <span class="text-base leading-[1.4] text-brand">{{ __('Learn more') }}</span>
                             </div>
-                            <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-mist text-ink transition-colors group-hover:bg-brand group-hover:text-white max-xs:hidden" aria-hidden="true">
+                            <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-mist text-ink transition-colors group-hover:bg-brand group-hover:text-white max-sm:hidden" aria-hidden="true">
                                 <x-icons.arrow-up-right class="size-[18px]" />
                             </span>
                         </div>
