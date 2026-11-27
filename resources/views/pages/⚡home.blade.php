@@ -422,18 +422,18 @@ new class extends Component
                     @foreach ($this->testimonials as $testimonial)
                         <figure
                             wire:key="testimonial-{{ $testimonial->id }}"
-                            class="col-start-1 row-start-1 flex flex-col gap-8 transition-opacity duration-500 md:gap-16 lg:flex-row-reverse lg:gap-[165px]"
+                            class="col-start-1 row-start-1 flex min-w-0 flex-col gap-8 transition-opacity duration-500 md:gap-16 lg:flex-row-reverse lg:gap-[165px]"
                             x-bind:class="current === {{ $loop->index }} ? 'opacity-100' : 'opacity-0 pointer-events-none'"
                             x-bind:aria-hidden="current !== {{ $loop->index }}"
                         >
-                            <blockquote class="text-4xl leading-[1.3] font-medium tracking-[-0.04em] text-ink md:text-6xl md:leading-[1.12] lg:flex-1 lg:text-[64px] lg:leading-[1.2]">“{{ $testimonial->translate('quote') }}”</blockquote>
+                            <blockquote class="text-3xl leading-[1.3] font-medium tracking-[-0.04em] break-words hyphens-auto text-ink md:text-5xl md:leading-[1.15] lg:flex-1 lg:text-[56px] lg:leading-[1.2]">“{{ $testimonial->translate('quote') }}”</blockquote>
                             <figcaption class="flex flex-col gap-6 lg:w-[235px] lg:shrink-0">
                                 @if ($photo = $testimonial->fileUrl('photo'))
                                     <img src="{{ $photo }}" alt="{{ $testimonial->author_name }}" loading="lazy" class="h-[100px] w-[84px] object-cover md:h-[200px] md:w-[168px] lg:h-[280px] lg:w-[235px]">
                                 @endif
                                 <div class="flex flex-col gap-0.5 leading-[1.4] lg:leading-[1.3]">
                                     <p class="text-xl font-semibold tracking-[-0.04em] text-ink">{{ $testimonial->author_name }}</p>
-                                    <p class="text-lg tracking-[-0.04em] text-muted lg:whitespace-nowrap">{{ $testimonial->translate('author_position') }}</p>
+                                    <p class="text-lg tracking-[-0.04em] text-muted">{{ $testimonial->translate('author_position') }}</p>
                                 </div>
                             </figcaption>
                         </figure>
