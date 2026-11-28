@@ -26,6 +26,14 @@ class ManageVacanciesPage extends ManageSettingsPage
 
     protected static ?string $title = 'Страница «Вакансии»';
 
+    /**
+     * The vacancies are published on the external careers site, so the page is hidden from the admin panel.
+     */
+    public static function canAccess(): bool
+    {
+        return false;
+    }
+
     public static function groups(): array
     {
         return ['vacancies_page'];

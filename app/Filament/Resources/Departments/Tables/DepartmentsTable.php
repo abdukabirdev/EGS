@@ -25,9 +25,6 @@ class DepartmentsTable
                 TextColumn::make('team_members_count')
                     ->label('Сотрудников')
                     ->counts('teamMembers'),
-                TextColumn::make('vacancies_count')
-                    ->label('Вакансий')
-                    ->counts('vacancies'),
                 ToggleColumn::make('is_active')
                     ->label('На сайте'),
             ])

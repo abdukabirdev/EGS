@@ -23,7 +23,6 @@ test('renders the admin pages in Russian for staff', function (string $url) {
     'about page' => '/admin/manage-about-page',
     'solutions pages' => '/admin/manage-solutions-page',
     'team page' => '/admin/manage-team-page',
-    'vacancies page' => '/admin/manage-vacancies-page',
     'certificates page' => '/admin/manage-certificates-page',
     'news page' => '/admin/manage-news-page',
     'contacts page' => '/admin/manage-contacts-page',
@@ -42,9 +41,20 @@ test('renders the admin pages in Russian for staff', function (string $url) {
     'offices' => '/admin/offices',
     'departments' => '/admin/departments',
     'team members' => '/admin/team-members',
-    'vacancies' => '/admin/vacancies',
     'posts' => '/admin/posts',
     'post categories' => '/admin/post-categories',
+]);
+
+test('hides the vacancies, which are published on the careers site', function (string $url) {
+    $this->actingAs(User::factory()->create())
+        ->get('/admin')
+        ->assertOk()
+        ->assertDontSee($url, false);
+
+    $this->get($url)->assertForbidden();
+})->with([
+    'vacancies page' => '/admin/manage-vacancies-page',
+    'vacancies' => '/admin/vacancies',
 ]);
 
 test('does not offer a page for creating requests or messages manually', function (string $url) {

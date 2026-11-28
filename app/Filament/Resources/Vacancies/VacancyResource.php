@@ -29,6 +29,14 @@ class VacancyResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Вакансии';
 
+    /**
+     * The vacancies are published on the external careers site, so the section is hidden from the admin panel.
+     */
+    public static function canAccess(): bool
+    {
+        return false;
+    }
+
     public static function form(Schema $schema): Schema
     {
         return VacancyForm::configure($schema);
