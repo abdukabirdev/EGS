@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
+use App\Models\Setting;
 use App\Support\Localization;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
 
 Localization::routes(function (): void {
@@ -11,7 +13,7 @@ Localization::routes(function (): void {
     Route::livewire('/solutions', 'pages::solutions.index')->name('solutions.index');
     Route::livewire('/solutions/{solution}', 'pages::solutions.show')->name('solutions.show');
     Route::livewire('/team', 'pages::team')->name('team');
-    Route::livewire('/vacancies', 'pages::vacancies')->name('vacancies');
+    Route::get('/vacancies', fn (): RedirectResponse => redirect()->away(Setting::vacanciesUrl()))->name('vacancies');
     Route::livewire('/certificates', 'pages::certificates')->name('certificates');
     Route::livewire('/news', 'pages::news.index')->name('news.index');
     Route::livewire('/news/{post}', 'pages::news.show')->name('news.show');

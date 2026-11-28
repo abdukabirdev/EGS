@@ -19,7 +19,7 @@ class SitemapController extends Controller
      * @var list<string>
      */
     public const array PAGES = [
-        'home', 'about', 'solutions.index', 'team', 'vacancies', 'certificates', 'news.index', 'contacts', 'quote', 'privacy', 'terms',
+        'home', 'about', 'solutions.index', 'team', 'certificates', 'news.index', 'contacts', 'quote', 'privacy', 'terms',
     ];
 
     public function __invoke(): Response

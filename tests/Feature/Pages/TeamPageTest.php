@@ -28,7 +28,7 @@ test('leaves out departments without anyone to show', function () {
         ->assertDontSeeText('Empty department');
 });
 
-test('shows the company life photos and the link to the vacancies', function () {
+test('shows the company life photos and the link to the careers site', function () {
     Setting::factory()->create(['key' => 'team_page', 'value' => [
         'life_heading' => ['en' => 'Life at EGS.'],
         'life_photos' => ['team-life/office.jpg', 'team-life/trip.jpg'],
@@ -41,5 +41,5 @@ test('shows the company life photos and the link to the vacancies', function () 
         ->assertSee('team-life/office.jpg', false)
         ->assertSee('team-life/trip.jpg', false)
         ->assertSeeText('Want to join EGS Group?')
-        ->assertSee(route('vacancies'), false);
+        ->assertSee('href="https://candidate.websol.uz/" target="_blank" rel="noopener"', false);
 });

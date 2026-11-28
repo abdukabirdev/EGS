@@ -10,7 +10,8 @@ test('lists every page in every language with its translations', function () {
         ->assertSee('<loc>'.url('/about').'</loc>', false)
         ->assertSee('<loc>'.url('/ru/about').'</loc>', false)
         ->assertSee('<loc>'.url('/uz/privacy').'</loc>', false)
-        ->assertSee('<xhtml:link rel="alternate" hreflang="uz" href="'.url('/uz/about').'" />', false);
+        ->assertSee('<xhtml:link rel="alternate" hreflang="uz" href="'.url('/uz/about').'" />', false)
+        ->assertDontSee('/vacancies', false);
 });
 
 test('lists the visible services and published posts only', function () {

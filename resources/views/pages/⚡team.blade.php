@@ -153,7 +153,7 @@ new class extends Component
                 </div>
 
                 <div class="reveal-rise self-start lg:self-end">
-                    <x-site.button :href="localized_route('vacancies')" variant="white" icon="arrow-up-right">{{ __('Open vacancies') }}</x-site.button>
+                    <x-site.button :href="Setting::vacanciesUrl()" target="_blank" rel="noopener" variant="white" icon="arrow-up-right">{{ __('Open vacancies') }}</x-site.button>
                 </div>
             </div>
         </x-site.reveal>

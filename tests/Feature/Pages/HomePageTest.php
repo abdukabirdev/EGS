@@ -105,7 +105,7 @@ test('shows the logo in the home header only once the page covers the wordmark o
         ->assertOk()
         ->assertDontSee('justify-self-start text-heading', false)
         ->assertDontSee('wordmark-enter', false)
-        ->assertSee('x-show="heroLogoCovered"', false)
+        ->assertSee("x-bind:class=\"{ 'invisible opacity-0': ! heroLogoCovered }\"", false)
         ->assertSee('data-hero-logo', false)
         ->assertSee('data-hero-cover', false);
 
@@ -117,7 +117,7 @@ test('shows the logo in the home header only once the page covers the wordmark o
 test('lists the numbered pages with a short note in the menu', function () {
     $this->get(route('home'))
         ->assertOk()
-        ->assertSeeTextInOrder(['01', 'Home', 'Overview', '02', 'About', 'Company', '03', 'Solutions', 'Services', '04', 'Careers', 'Open roles', '05', 'Vacancies', 'candidate.websol.uz', '06', 'News', 'Journal', '07', 'Contacts', 'Get in touch']);
+        ->assertSeeTextInOrder(['01', 'Home', 'Overview', '02', 'About', 'Company', '03', 'Solutions', 'Services', '04', 'Vacancies', 'candidate.websol.uz', '05', 'News', 'Journal', '06', 'Contacts', 'Get in touch']);
 });
 
 test('links the careers site as vacancies in the menu and the footer', function () {

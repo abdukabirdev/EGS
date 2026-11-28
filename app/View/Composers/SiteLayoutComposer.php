@@ -19,12 +19,11 @@ class SiteLayoutComposer
             'home' => __('Home'),
             'about' => __('About'),
             'solutions.index' => __('Solutions'),
-            'vacancies' => __('Careers'),
             'news.index' => __('News'),
             'contacts' => __('Contacts'),
-        ]), [__('Overview'), __('Company'), __('Services'), __('Open roles'), __('Journal'), __('Get in touch')]);
+        ]), [__('Overview'), __('Company'), __('Services'), __('Journal'), __('Get in touch')]);
 
-        array_splice($menuNavigation, 4, 0, [[
+        array_splice($menuNavigation, 3, 0, [[
             'label' => __('Vacancies'),
             'url' => $vacanciesUrl,
             'current' => false,
