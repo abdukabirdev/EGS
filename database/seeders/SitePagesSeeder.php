@@ -597,9 +597,9 @@ class SitePagesSeeder extends Seeder
                     ],
                 ],
                 'talk_note' => [
-                    'en' => 'Mon–Sat, 09:00–18:00 · replies in Telegram within 15 min',
-                    'ru' => 'Пн–Сб, 09:00–18:00 · в Telegram отвечаем за 15 минут',
-                    'uz' => 'Du–Sh, 09:00–18:00 · Telegramda 15 daqiqada javob beramiz',
+                    'en' => 'Mon–Fri, 09:00–18:00 · replies in Telegram within 15 min',
+                    'ru' => 'Пн–Пт, 09:00–18:00 · в Telegram отвечаем за 15 минут',
+                    'uz' => 'Du–Ju, 09:00–18:00 · Telegramda 15 daqiqada javob beramiz',
                 ],
             ],
             'contacts_page' => [

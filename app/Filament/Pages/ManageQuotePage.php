@@ -50,7 +50,7 @@ class ManageQuotePage extends ManageSettingsPage
                         TranslatableTabs::make(fn (string $locale): array => [
                             TextInput::make("quote_page.talk_note.{$locale}")
                                 ->label('Подпись под телефоном')
-                                ->placeholder('Mon–Sat, 09:00–18:00 · replies in Telegram within 15 min'),
+                                ->placeholder('Mon–Fri, 09:00–18:00 · replies in Telegram within 15 min'),
                         ], 'talk'),
                         $this->itemsRepeater('quote_page.trust', 'Цифры под блоком', fn (): array => [
                             TextInput::make('value')
