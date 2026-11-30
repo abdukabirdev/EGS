@@ -2,6 +2,7 @@
 
 use App\Enums\ButtonStyle;
 use App\Models\Advantage;
+use App\Models\Brand;
 use App\Models\Post;
 use App\Models\Setting;
 use App\Models\Solution;
@@ -224,4 +225,12 @@ test('falls back to English when a translation is missing', function () {
     $this->get(localized_route('home', locale: 'uz'))
         ->assertOk()
         ->assertSeeText('Rail Freight');
+});
+
+test('scrolls the brands strip at the same pace however many logos there are', function () {
+    Brand::factory()->count(12)->create();
+
+    $this->get(route('en.home'))
+        ->assertOk()
+        ->assertSee('style="animation-duration: 36s"', false);
 });
