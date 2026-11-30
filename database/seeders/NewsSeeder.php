@@ -171,7 +171,8 @@ class NewsSeeder extends Seeder
                 ],
                 'slug' => 'egs-group-2025-in-review',
                 'post_category_id' => $categories['company-news'] ?? null,
-                'image' => $this->storeImage('egs-life-team.jpg', 'posts'),
+                'image' => $this->storeImage('egs-2025-in-review.jpg', 'posts'),
+                'video' => $this->storeImage('egs-2025-in-review.mp4', 'posts'),
                 'image_caption' => null,
                 'excerpt' => [
                     'en' => 'Over the year EGS Group handled more than 13,000 shipments, the team grew to 150+ people and the network to 4 international and 12 regional offices.',
