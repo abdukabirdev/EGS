@@ -1421,96 +1421,56 @@ class HomePageSeeder extends Seeder
     }
 
     /**
+     * The client logos of the "Trusted brands" strip, key clients first: name => [logo file slug, website].
+     *
      * @return list<array<string, mixed>>
      */
     protected function brands(): array
     {
-        return [
-            [
-                'name' => 'Pepsi ',
-                'logo' => $this->storeImage('brand-pepsi.png', 'brands'),
-                'url' => 'https://www.pepsi.com/',
-                'sort_order' => 1,
-            ],
-            [
-                'name' => 'korzinka',
-                'logo' => $this->storeImage('brand-korzinka.png', 'brands'),
-                'url' => 'https://korzinka.uz/',
-                'sort_order' => 2,
-            ],
-            [
-                'name' => 'Lays',
-                'logo' => $this->storeImage('brand-lays.png', 'brands'),
-                'url' => 'https://www.lays.com/',
-                'sort_order' => 4,
-            ],
-            [
-                'name' => 'Cheers',
-                'logo' => $this->storeImage('brand-cheers.png', 'brands'),
-                'url' => null,
-                'sort_order' => 5,
-            ],
-            [
-                'name' => 'Samsung',
-                'logo' => $this->storeImage('brand-samsung.png', 'brands'),
-                'url' => 'https://www.samsung.com',
-                'sort_order' => 5,
-            ],
-            [
-                'name' => 'Huawei',
-                'logo' => $this->storeImage('brand-huawei.png', 'brands'),
-                'url' => 'https://www.huawei.com',
-                'sort_order' => 6,
-            ],
-            [
-                'name' => 'LG',
-                'logo' => $this->storeImage('brand-lg.png', 'brands'),
-                'url' => 'https://www.lg.com',
-                'sort_order' => 7,
-            ],
-            [
-                'name' => 'Boeing',
-                'logo' => $this->storeImage('brand-boeing.png', 'brands'),
-                'url' => 'https://www.boeing.com',
-                'sort_order' => 8,
-            ],
-            [
-                'name' => 'Nestlé',
-                'logo' => $this->storeImage('brand-nestle.png', 'brands'),
-                'url' => 'https://www.nestle.com',
-                'sort_order' => 9,
-            ],
-            [
-                'name' => 'Procter & Gamble',
-                'logo' => $this->storeImage('brand-procter-gamble.png', 'brands'),
-                'url' => 'https://www.pg.com',
-                'sort_order' => 10,
-            ],
-            [
-                'name' => 'ExxonMobil',
-                'logo' => $this->storeImage('brand-exxonmobil.png', 'brands'),
-                'url' => 'https://corporate.exxonmobil.com',
-                'sort_order' => 11,
-            ],
-            [
-                'name' => 'Hyundai Engineering',
-                'logo' => $this->storeImage('brand-hyundai-engineering.png', 'brands'),
-                'url' => 'https://www.hec.co.kr',
-                'sort_order' => 12,
-            ],
-            [
-                'name' => 'Mitsubishi Corporation',
-                'logo' => $this->storeImage('brand-mitsubishi-corporation.png', 'brands'),
-                'url' => 'https://www.mitsubishicorp.com',
-                'sort_order' => 13,
-            ],
-            [
-                'name' => 'Korean Air',
-                'logo' => $this->storeImage('brand-korean-air.png', 'brands'),
-                'url' => 'https://www.koreanair.com',
-                'sort_order' => 14,
-            ],
+        $brands = [
+            'Dafna' => ['dafna', 'https://dafna.uz'],
+            'Pepsi' => ['pepsi', 'https://www.pepsi.com'],
+            'Nestlé' => ['nestle', 'https://www.nestle.com'],
+            'Natakhtari' => ['natakhtari', 'https://natakhtari.ge'],
+            'Korzinka' => ['korzinka', 'https://korzinka.uz'],
+            'Nutrilak' => ['nutrilak', 'https://nutrilak.ru'],
+            'Starbucks' => ['starbucks', 'https://www.starbucks.com'],
+            'MacCoffee' => ['maccoffee', 'https://maccoffee.com'],
+            'Roshen' => ['roshen', 'https://roshen.com'],
+            'M Cosmetic' => ['m-cosmetic', 'https://www.mcosmetic.uz'],
+            'Bloom' => ['bloom', 'https://bloombeauty.uz'],
+            'General Motors' => ['general-motors', 'https://www.gm.com'],
+            'Agromir' => ['agromir', 'http://agromir.uz'],
+            'Wilo' => ['wilo', 'https://wilo.com'],
+            'L’Oréal' => ['loreal', 'https://www.loreal.com'],
+            'OSQ Group' => ['osq-group', 'https://www.osqgroup.uz'],
+            'TSL Chemicals' => ['tsl-chemicals', 'https://tsl.uz'],
+            'Eligita' => ['eligita', 'https://eligita.com'],
+            'Gloria Jean’s Coffees' => ['gloria-jeans', 'https://www.gloriajeanscoffees.com'],
+            'Basalt Uzbekistan' => ['basalt-uzbekistan', 'https://basaltuzbekistan.com'],
+            'Nobel Trade' => ['nobel-trade', 'https://nobeltrade.uz'],
+            'Coca-Cola' => ['coca-cola', 'https://www.coca-cola.com'],
+            'SamAuto' => ['samauto', 'https://samauto.uz'],
+            'Chortoq' => ['chortoq', 'https://chortoq.com'],
+            'Baraka Market' => ['baraka-market', 'https://barakamarket.uz'],
+            'Bellissimo Pizza' => ['bellissimo-pizza', 'https://bellissimo.uz'],
+            'Bella' => ['bella', 'https://bella.pl'],
+            'Lay’s' => ['lays', 'https://www.lays.com'],
+            'Nokia' => ['nokia', 'https://www.nokia.com'],
+            'Amirsoy' => ['amirsoy', 'https://www.amirsoy.com'],
+            'Colgate' => ['colgate', 'https://www.colgate.com'],
+            'Balton Trading' => ['balton', 'https://www.baltontrading.com'],
+            'Artel' => ['artel', 'https://artelelectronics.com'],
+            'Qizilqumsement' => ['qizilqumsement', 'https://www.qizilqumsement.uz'],
+            'SAG' => ['sag', 'https://www.sag.uz'],
+            'Lalaku' => ['lalaku', 'https://lalakuproduction.com'],
         ];
+
+        return $this->ordered(array_map(fn (string $name, array $brand): array => [
+            'name' => $name,
+            'logo' => $this->storeImage("brand-{$brand[0]}.png", 'brands'),
+            'url' => $brand[1],
+        ], array_keys($brands), $brands));
     }
 
     /**

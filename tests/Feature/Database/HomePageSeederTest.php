@@ -19,7 +19,7 @@ test('can be run again without duplicating the home page content', function () {
 
     expect(Statistic::query()->count())->toBe(4)
         ->and(Solution::query()->count())->toBe(6)
-        ->and(Brand::query()->count())->toBe(14)
+        ->and(Brand::query()->count())->toBe(36)
         ->and(Advantage::query()->count())->toBe(3)
         ->and(Testimonial::query()->count())->toBe(3);
 });
@@ -49,7 +49,7 @@ test('does not bring back demo records deleted in the admin panel', function () 
 
     $this->seed(HomePageSeeder::class);
 
-    expect(Brand::query()->count())->toBe(13);
+    expect(Brand::query()->count())->toBe(35);
 });
 
 test('keeps the texts and images an admin cleared after the first seed', function () {
