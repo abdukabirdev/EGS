@@ -230,6 +230,7 @@ new class extends Component
                         :lit="$about['heading'] ?? ''"
                         :muted="$about['heading_muted'] ?? ''"
                         lit-class="text-heading"
+                        muted-class="mt-4 block text-2xl leading-[1.3] tracking-[-0.03em] md:mt-6 md:text-4xl lg:text-[40px]"
                         class="text-4xl leading-[1.12] font-medium tracking-[-0.04em] text-heading/20 motion-reduce:text-muted md:text-6xl lg:text-[64px] lg:leading-[1.2]"
                     />
                 </div>

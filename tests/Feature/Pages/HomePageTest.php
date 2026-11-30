@@ -55,10 +55,21 @@ test('splits the about heading into words that fill with colour on scroll', func
         ->assertSee('<span x-bind:class="{ \'text-heading\': 3 < lit }" class="transition-colors duration-300">We</span>', false);
 });
 
-test('renders the request a quote buttons as tactical buttons with corner brackets by default', function () {
-    $this->get(route('home'))
+test('sets the muted part of the about heading on its own smaller line', function () {
+    Setting::factory()->create(['key' => 'about', 'value' => [
+        'heading' => ['en' => 'EGS connects businesses.'],
+        'heading_muted' => ['en' => 'We make logistics simple.'],
+    ]]);
+
+    $this->get(route('en.home'))
         ->assertOk()
-        ->assertSee('href="'.route('quote').'"', false)
+        ->assertSeeInOrder(['duration-300 text-heading">businesses.</span>', '<span class="mt-4 block text-2xl', '>We</span>', '>simple.</span>', '</span>', '</h2>'], false);
+});
+
+test('renders the request a quote buttons as tactical buttons with corner brackets by default', function () {
+    $this->get(route('en.home'))
+        ->assertOk()
+        ->assertSee('href="'.route('en.quote').'"', false)
         ->assertSee('x-data="tacticalButton"', false)
         ->assertSee(' tactical-button ', false)
         ->assertSee('data-tactical-corner="top-left"', false)
