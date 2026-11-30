@@ -22,6 +22,7 @@ use Illuminate\Support\Str;
  * @property string $slug
  * @property int|null $post_category_id
  * @property string|null $image
+ * @property string|null $video
  * @property array<string, string|null>|null $image_caption
  * @property array<string, string|null>|null $excerpt
  * @property array<string, string|null>|null $content
@@ -32,7 +33,7 @@ use Illuminate\Support\Str;
  * @property Carbon|null $updated_at
  * @property-read PostCategory|null $category
  */
-#[Fillable(['title', 'slug', 'post_category_id', 'image', 'image_caption', 'excerpt', 'content', 'is_published', 'is_featured', 'published_at'])]
+#[Fillable(['title', 'slug', 'post_category_id', 'image', 'video', 'image_caption', 'excerpt', 'content', 'seo_title', 'seo_description', 'is_published', 'is_featured', 'published_at'])]
 class Post extends Model
 {
     /** @use HasFactory<PostFactory> */
@@ -78,7 +79,7 @@ class Post extends Model
      */
     public function publicFileAttributes(): array
     {
-        return ['image'];
+        return ['image', 'video'];
     }
 
     public function getRouteKeyName(): string

@@ -97,10 +97,18 @@ new class extends Component
 
     <div class="container-page flex flex-col gap-16 pt-10 pb-16 md:pt-12 md:pb-20 lg:flex-row lg:items-start lg:justify-between lg:gap-16 lg:pt-14 lg:pb-32">
         <article class="min-w-0 lg:w-[900px]">
-            @if ($image = $post->fileUrl('image'))
+            @php($image = $post->fileUrl('image'))
+            @php($video = $post->fileUrl('video'))
+
+            @if ($video || $image)
                 <figure x-data x-reveal class="flex flex-col gap-4">
-                    <div class="reveal-open overflow-hidden">
-                        <img src="{{ $image }}" alt="" class="reveal-zoom aspect-[900/540] w-full object-cover">
+                    <div @class(['reveal-open overflow-hidden', 'bg-black' => $video])>
+                        @if ($video)
+                            {{-- The video plays in place of the cover, which stays its poster; it is only loaded once it is played. --}}
+                            <video src="{{ $video }}" @if ($image) poster="{{ $image }}" @endif controls playsinline preload="none" class="aspect-[900/540] w-full object-contain"></video>
+                        @else
+                            <img src="{{ $image }}" alt="{{ $title }}" class="reveal-zoom aspect-[900/540] w-full object-cover">
+                        @endif
                     </div>
                     @if (filled($caption = $post->translate('image_caption')))
                         <figcaption class="text-sm leading-[1.4] tracking-[-0.02em] text-muted">{{ $caption }}</figcaption>

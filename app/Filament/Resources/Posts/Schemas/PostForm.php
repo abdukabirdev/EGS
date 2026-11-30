@@ -8,6 +8,7 @@ use App\Filament\Support\TranslatableTabs;
 use App\Models\Post;
 use App\Models\PostCategory;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -70,6 +71,14 @@ class PostForm
                         ImageUpload::make('image', 'posts')
                             ->label('Обложка')
                             ->maxSize(5120)
+                            ->columnSpanFull(),
+                        FileUpload::make('video')
+                            ->label('Видео')
+                            ->helperText('MP4 или WebM до 100 МБ. Показывается на странице новости вместо обложки, а обложка служит его заставкой и превью в списке новостей.')
+                            ->acceptedFileTypes(['video/mp4', 'video/webm'])
+                            ->disk('public')
+                            ->directory('posts')
+                            ->maxSize(102400)
                             ->columnSpanFull(),
                         Toggle::make('is_published')
                             ->label('Опубликовано')
