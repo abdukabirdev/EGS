@@ -66,16 +66,16 @@ class HomePageSeeder extends Seeder
                     'ru' => "Мы организуем автомобильные, железнодорожные, авиационные,\nконтейнерные и мультимодальные перевозки.\nРаботаем по направлениям СНГ, Европа, Китай, Юго-Восточная\nАзия, Турция и другие регионы мира.\nОрганизуем консолидацию грузов, перевозку оборудования,\nтемпературных, режимных и специальных грузов.",
                     'uz' => 'Avtomobil, temir yoʻl, havo, konteyner va multimodal tashishlarni tashkil qilamiz. MDH, Yevropa, Xitoy, Janubi-Sharqiy Osiyo, Turkiya va dunyoning boshqa mintaqalari yoʻnalishlarida ishlaymiz. Yuklarni konsolidatsiya qilamiz, uskunalar, harorat rejimidagi, maxsus rejimli va maxsus yuklarni tashiymiz.',
                 ],
-                'image' => $this->storeImage('egs-about-office.jpg', 'site'),
+                'image' => $this->storeImage('egs-anniversary.jpg', 'site'),
                 'heading' => [
-                    'en' => 'EGS connects Uzbekistan with China, Europe, Turkey and the CIS.',
-                    'ru' => 'EGS соединяет Узбекистан с Китаем, Европой, Турцией и странами СНГ.',
-                    'uz' => 'EGS Oʻzbekistonni Xitoy, Yevropa, Turkiya va MDH davlatlari bilan bogʻlaydi.',
+                    'en' => 'EGS Group connects Uzbekistan with the world',
+                    'ru' => 'EGS Group соединяет Узбекистан с миром',
+                    'uz' => 'EGS Group Oʻzbekistonni dunyo bilan bogʻlaydi',
                 ],
                 'heading_muted' => [
-                    'en' => 'EGS Group is an international logistics company that helps businesses build reliable supply chains.',
-                    'ru' => "EGS Group — международная логистическая компания, которая\nпомогает бизнесу выстраивать надёжные цепочки поставок.",
-                    'uz' => 'EGS Group — bizneslarga ishonchli taʼminot zanjirlarini qurishga yordam beradigan xalqaro logistika kompaniyasi.',
+                    'en' => 'We help businesses build reliable supply chains by managing shipments between Uzbekistan and destinations worldwide.',
+                    'ru' => 'Мы помогаем бизнесу выстраивать надёжные цепочки поставок, управляя перевозками между Узбекистаном и направлениями по всему миру.',
+                    'uz' => 'Oʻzbekiston va dunyoning turli manzillari oʻrtasidagi yuk tashishlarni boshqarib, bizneslarga ishonchli taʼminot zanjirlarini qurishga yordam beramiz.',
                 ],
             ],
             'services' => [
