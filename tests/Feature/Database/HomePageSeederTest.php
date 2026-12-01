@@ -31,7 +31,7 @@ test('keeps the texts edited in the admin panel and only adds missing keys', fun
     $this->seed(HomePageSeeder::class);
 
     expect(Setting::group('hero')['title'])->toMatchArray(['en' => 'Edited title', 'ru' => 'EASTLINE GENERAL SERVICES GROUP'])
-        ->and(Setting::group('contacts'))->toMatchArray(['email' => 'office@egsgroup.com', 'phone' => '+998 94 660 20 66']);
+        ->and(Setting::group('contacts'))->toMatchArray(['email' => 'office@egsgroup.com', 'phone' => '+998 94 660 26 96']);
 });
 
 test('does not add demo records next to content created in the admin panel', function () {
