@@ -11,7 +11,7 @@ test('shows the two-step form next to the next steps and the phone', function ()
     ]]);
     Setting::factory()->create(['key' => 'contacts', 'value' => ['office_phone' => '+998 71 200 00 00']]);
 
-    $this->get(route('quote'))
+    $this->get(route('en.quote'))
         ->assertOk()
         ->assertSeeText('Get a shipping quote')
         ->assertSeeLivewire('quote-request-form')
@@ -24,7 +24,7 @@ test('shows the two-step form next to the next steps and the phone', function ()
 test('passes the route and the service of the link on to the form', function () {
     $solution = Solution::factory()->create(['slug' => 'road-freight']);
 
-    $this->get(route('quote', ['from' => 'Turkey', 'to' => 'Uzbekistan', 'service' => 'road-freight']))
+    $this->get(route('en.quote', ['from' => 'Turkey', 'to' => 'Uzbekistan', 'service' => 'road-freight']))
         ->assertOk()
         ->assertSee('&quot;originCountry&quot;:&quot;TR&quot;', false)
         ->assertSee('&quot;destinationCountry&quot;:&quot;UZ&quot;', false)
@@ -32,9 +32,9 @@ test('passes the route and the service of the link on to the form', function () 
 });
 
 test('is linked from the request buttons of the site', function () {
-    $this->get(route('home'))
+    $this->get(route('en.home'))
         ->assertOk()
-        ->assertSee('href="'.route('quote').'"', false);
+        ->assertSee('href="'.route('en.quote').'"', false);
 });
 
 test('ignores route parameters of the link that are not plain text', function () {

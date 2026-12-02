@@ -28,7 +28,7 @@ test('saves the site texts and shows them on the home page', function () {
     expect(Setting::group('hero')['title'])->toMatchArray(['en' => 'Cargo without borders', 'ru' => 'Грузы без границ'])
         ->and(Setting::group('contacts')['email'])->toBe('sales@egsgroup.com');
 
-    $this->get(route('home'))
+    $this->get(route('en.home'))
         ->assertSeeText('Cargo without borders')
         ->assertSeeText('sales@egsgroup.com');
 });
@@ -113,7 +113,7 @@ test('switches every button of the site to the style chosen in the admin panel',
 
     expect(ButtonStyle::current())->toBe(ButtonStyle::FluidGlass);
 
-    $this->get(route('home'))
+    $this->get(route('en.home'))
         ->assertSee('x-data="fluidGlass"', false)
         ->assertDontSee('x-data="tacticalButton"', false);
 });

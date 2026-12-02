@@ -14,7 +14,7 @@ test('shows the head office contacts and the form', function () {
         'working_hours' => ['en' => 'Mon–Sat, 09:00–18:00'],
     ]]);
 
-    $this->get(route('contacts'))
+    $this->get(route('en.contacts'))
         ->assertOk()
         ->assertSee('href="tel:+998712000000"', false)
         ->assertSee('href="mailto:info@egsgroup.uz"', false)
@@ -29,7 +29,7 @@ test('lists the active offices with the head office first and their maps', funct
     Office::factory()->headOffice()->create(['city' => ['en' => 'Tashkent'], 'sort_order' => 5]);
     Office::factory()->inactive()->create(['city' => ['en' => 'Closed office']]);
 
-    $this->get(route('contacts'))
+    $this->get(route('en.contacts'))
         ->assertOk()
         ->assertSeeTextInOrder(['Tashkent', 'Dubai'])
         ->assertSeeText('Head office')

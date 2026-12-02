@@ -17,7 +17,7 @@ test('renders the content managed in the admin panel', function () {
     Testimonial::factory()->create(['author_name' => 'Alex Morgan']);
     Post::factory()->create(['title' => ['en' => 'Why Central Asia is becoming a key logistics corridor']]);
 
-    $this->get(route('home'))
+    $this->get(route('en.home'))
         ->assertOk()
         ->assertSeeText('Global cargo transportation')
         ->assertSeeText('Clients Served')
@@ -29,11 +29,11 @@ test('renders the content managed in the admin panel', function () {
 });
 
 test('plays the hero background video uploaded in the admin panel', function () {
-    $this->get(route('home'))->assertDontSee('toggleSound()', false);
+    $this->get(route('en.home'))->assertDontSee('toggleSound()', false);
 
     Setting::factory()->create(['key' => 'hero', 'value' => ['title' => ['en' => 'Hero'], 'video' => 'site/hero.mp4']]);
 
-    $this->get(route('home'))
+    $this->get(route('en.home'))
         ->assertOk()
         ->assertSee('<video', false)
         ->assertSee('site/hero.mp4', false)
@@ -47,7 +47,7 @@ test('splits the about heading into words that fill with colour on scroll', func
         'heading_muted' => ['en' => 'We make logistics simple.'],
     ]]);
 
-    $this->get(route('home'))
+    $this->get(route('en.home'))
         ->assertOk()
         ->assertSeeText('EGS connects businesses. We make logistics simple.')
         ->assertSee('lit: 3,', false)
@@ -82,9 +82,9 @@ test('renders the request a quote buttons as tactical buttons with corner bracke
 test('renders the buttons as fluid glass when that style is chosen in the admin panel', function () {
     Setting::factory()->create(['key' => 'appearance', 'value' => ['button_style' => ButtonStyle::FluidGlass->value]]);
 
-    $this->get(route('home'))
+    $this->get(route('en.home'))
         ->assertOk()
-        ->assertSee('href="'.route('quote').'"', false)
+        ->assertSee('href="'.route('en.quote').'"', false)
         ->assertSee('x-data="fluidGlass"', false)
         ->assertSee('x-ref="fluidGlass"', false)
         ->assertSee(' fluid-glass ', false)
@@ -95,9 +95,9 @@ test('renders the buttons as fluid glass when that style is chosen in the admin 
 test('renders plain rounded buttons when the classic style is chosen in the admin panel', function () {
     Setting::factory()->create(['key' => 'appearance', 'value' => ['button_style' => ButtonStyle::Classic->value]]);
 
-    $this->get(route('home'))
+    $this->get(route('en.home'))
         ->assertOk()
-        ->assertSee('href="'.route('quote').'"', false)
+        ->assertSee('href="'.route('en.quote').'"', false)
         ->assertSee('font-medium transition rounded-xl px-6 py-4', false)
         ->assertDontSee('x-data="tacticalButton"', false)
         ->assertDontSee('x-data="fluidGlass"', false)
@@ -105,7 +105,7 @@ test('renders plain rounded buttons when the classic style is chosen in the admi
 });
 
 test('keeps the hero in place while the rest of the page scrolls over it', function () {
-    $this->get(route('home'))
+    $this->get(route('en.home'))
         ->assertOk()
         ->assertSee('sticky top-[min(0px,calc(100svh_-_var(--hero-height)))]', false)
         ->assertSee('relative z-10 bg-white', false)
@@ -113,7 +113,7 @@ test('keeps the hero in place while the rest of the page scrolls over it', funct
 });
 
 test('shows the logo in the home header only once the page covers the wordmark of the hero', function () {
-    $this->get(route('home'))
+    $this->get(route('en.home'))
         ->assertOk()
         ->assertDontSee('justify-self-start text-heading', false)
         ->assertDontSee('wordmark-enter', false)
@@ -121,32 +121,32 @@ test('shows the logo in the home header only once the page covers the wordmark o
         ->assertSee('data-hero-logo', false)
         ->assertSee('data-hero-cover', false);
 
-    $this->get(route('about'))
+    $this->get(route('en.about'))
         ->assertOk()
         ->assertSee('justify-self-start text-heading', false);
 });
 
 test('lists the numbered pages with a short note in the menu', function () {
-    $this->get(route('home'))
+    $this->get(route('en.home'))
         ->assertOk()
         ->assertSeeTextInOrder(['01', 'Home', 'Overview', '02', 'About', 'Company', '03', 'Solutions', 'Services', '04', 'Vacancies', 'candidate.websol.uz', '05', 'News', 'Journal', '06', 'Contacts', 'Get in touch']);
 });
 
 test('links the careers site as vacancies in the menu and the footer', function () {
-    $this->get(route('home'))
+    $this->get(route('en.home'))
         ->assertOk()
         ->assertSee('href="https://candidate.websol.uz/" target="_blank" rel="noopener"', false);
 
     Setting::factory()->create(['key' => 'contacts', 'value' => ['vacancies_url' => 'https://jobs.example.com/']]);
 
-    $this->get(route('home'))
+    $this->get(route('en.home'))
         ->assertOk()
         ->assertSee('href="https://jobs.example.com/"', false)
         ->assertDontSee('candidate.websol.uz', false);
 });
 
 test('plays the earth video behind the footer only while it is on screen', function () {
-    $this->get(route('home'))
+    $this->get(route('en.home'))
         ->assertOk()
         ->assertSee('videos/footer-earth.mp4', false)
         ->assertSee('x-intersect:leave="$refs.video.pause()"', false)
@@ -163,7 +163,7 @@ test('shows the company details in the footer', function () {
         'careers_email' => 'hr@egsgroup.com',
     ]]);
 
-    $this->get(route('home'))
+    $this->get(route('en.home'))
         ->assertOk()
         ->assertSeeText('International logistics & freight forwarding')
         ->assertSeeText('Head office — Uzbekistan, Tashkent')
@@ -172,7 +172,7 @@ test('shows the company details in the footer', function () {
 });
 
 test('translates the notes of the menu', function () {
-    $this->get('/ru')
+    $this->get('/')
         ->assertOk()
         ->assertSeeTextInOrder(['Обзор', 'Услуги', 'Вакансии', 'Журнал']);
 });
@@ -183,7 +183,7 @@ test('does not render content hidden in the admin panel', function () {
     Advantage::factory()->inactive()->create(['title' => ['en' => 'Hidden advantage']]);
     Testimonial::factory()->inactive()->create(['author_name' => 'Hidden Author']);
 
-    $this->get(route('home'))
+    $this->get(route('en.home'))
         ->assertOk()
         ->assertDontSeeText('Hidden statistic')
         ->assertDontSeeText('Hidden solution')
@@ -201,7 +201,7 @@ test('shows only the three latest published posts', function () {
         ['title' => ['en' => 'Recent post three'], 'published_at' => now()->subDay()],
     )->create();
 
-    $this->get(route('home'))
+    $this->get(route('en.home'))
         ->assertOk()
         ->assertSeeTextInOrder(['Recent post three', 'Recent post two', 'Recent post one'])
         ->assertDontSeeText('Oldest post')

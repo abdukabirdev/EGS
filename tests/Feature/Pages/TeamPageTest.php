@@ -12,7 +12,7 @@ test('groups the active employees by department with their counts', function () 
     TeamMember::factory()->for($finance)->create(['name' => 'Oleg Kim']);
     TeamMember::factory()->for($finance)->inactive()->create(['name' => 'Former Accountant']);
 
-    $this->get(route('team'))
+    $this->get(route('en.team'))
         ->assertOk()
         ->assertSeeTextInOrder(['Finance', 'Oleg Kim', 'Logistics', 'Farrukh Aliev', 'Head of Logistics', 'Ivan Morozov'])
         ->assertSeeText('02 people')
@@ -23,7 +23,7 @@ test('groups the active employees by department with their counts', function () 
 test('leaves out departments without anyone to show', function () {
     Department::factory()->create(['name' => ['en' => 'Empty department']]);
 
-    $this->get(route('team'))
+    $this->get(route('en.team'))
         ->assertOk()
         ->assertDontSeeText('Empty department');
 });
@@ -35,7 +35,7 @@ test('shows the company life photos and the link to the careers site', function 
         'join_heading' => ['en' => 'Want to join EGS Group?'],
     ]]);
 
-    $this->get(route('team'))
+    $this->get(route('en.team'))
         ->assertOk()
         ->assertSeeText('Life at EGS.')
         ->assertSee('team-life/office.jpg', false)

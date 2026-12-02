@@ -10,11 +10,11 @@ test('lists the services of the catalog with links to their pages', function () 
     Solution::factory()->homeOnly()->create(['title' => ['en' => 'Multimodal Logistics']]);
     Solution::factory()->inactive()->create(['title' => ['en' => 'Hidden Freight']]);
 
-    $this->get(route('solutions.index'))
+    $this->get(route('en.solutions.index'))
         ->assertOk()
         ->assertSeeText('Road Freight')
         ->assertSeeText('5–14 days')
-        ->assertSee(route('solutions.show', $solution), false)
+        ->assertSee(route('en.solutions.show', $solution), false)
         ->assertSeeText('1 service')
         ->assertDontSeeText('Multimodal Logistics')
         ->assertDontSeeText('Hidden Freight');
@@ -31,11 +31,11 @@ test('shows the steps and the regular routes with a link to a pre-filled quote',
     ]);
     ShippingRoute::factory()->inactive()->create(['origin' => ['en' => 'Hidden origin']]);
 
-    $this->get(route('solutions.index'))
+    $this->get(route('en.solutions.index'))
         ->assertOk()
         ->assertSeeText('Send a request')
         ->assertSeeTextInOrder(['China', 'Uzbekistan', 'Road', 'Rail'])
-        ->assertSee(e(route('quote', ['from' => 'China', 'to' => 'Uzbekistan'])), false)
+        ->assertSee(e(route('en.quote', ['from' => 'China', 'to' => 'Uzbekistan'])), false)
         ->assertDontSeeText('Hidden origin');
 });
 
@@ -49,7 +49,7 @@ test('shows a service page with its facts, advantages and the quick quote form',
     ]);
     Solution::factory()->create(['title' => ['en' => 'Air Freight']]);
 
-    $this->get(route('solutions.show', $solution))
+    $this->get(route('en.solutions.show', $solution))
         ->assertOk()
         ->assertSeeText('Road Freight')
         ->assertSee('<p>First paragraph.</p>', false)

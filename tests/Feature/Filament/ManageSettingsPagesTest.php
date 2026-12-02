@@ -26,7 +26,7 @@ test('saves the texts and lists of the about page and shows them on the site', f
         ->title->toMatchArray(['en' => 'About EGS Group', 'ru' => 'О компании'])
         ->and(array_values(Setting::group('about_page')['milestones'])[0])->toMatchArray(['year' => '2014']);
 
-    $this->get(route('about'))
+    $this->get(route('en.about'))
         ->assertSeeText('About EGS Group')
         ->assertSeeText('Cargo across three continents')
         ->assertSeeTextInOrder(['2014', 'Company founded']);

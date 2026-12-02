@@ -11,12 +11,12 @@ test('shows the privacy policy and the terms of use edited in the admin panel', 
         'terms_content' => ['en' => '<p>These terms apply.</p>'],
     ]]);
 
-    $this->get('/privacy')
+    $this->get('/en/privacy')
         ->assertOk()
         ->assertSee('<h2>What data we collect</h2>', false)
         ->assertSeeText('28 October 2026');
 
-    $this->get('/ru/privacy')
+    $this->get('/privacy')
         ->assertOk()
         ->assertSeeText('Политика конфиденциальности')
         ->assertSee('<h2>Какие данные мы собираем</h2>', false);
@@ -37,12 +37,12 @@ test('removes scripts from the legal texts', function () {
 });
 
 test('falls back to the default title before the texts are filled in', function () {
-    $this->get('/terms')->assertOk()->assertSeeText('Terms of use');
+    $this->get('/en/terms')->assertOk()->assertSeeText('Terms of use');
 });
 
 test('is linked from the footer and the consent of the forms', function () {
-    $this->get('/ru/contacts')
+    $this->get('/contacts')
         ->assertOk()
-        ->assertSee('href="'.url('/ru/privacy').'"', false)
-        ->assertSee('href="'.url('/ru/terms').'"', false);
+        ->assertSee('href="'.url('/privacy').'"', false)
+        ->assertSee('href="'.url('/terms').'"', false);
 });

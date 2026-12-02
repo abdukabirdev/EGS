@@ -25,11 +25,11 @@ test('marks the texts edited in the admin panel as changed and the original ones
 test('shows the comparison to signed-in admins who switch it on until they switch it off', function () {
     $this->actingAs(User::factory()->create());
 
-    $this->get(route('home', ['compare' => 1]))->assertOk()->assertSee('id="content-comparison"', escape: false);
-    $this->get(route('about'))->assertOk()->assertSee('id="content-comparison"', escape: false);
-    $this->get(route('about', ['compare' => 0]))->assertOk()->assertDontSee('id="content-comparison"', escape: false);
+    $this->get(route('en.home', ['compare' => 1]))->assertOk()->assertSee('id="content-comparison"', escape: false);
+    $this->get(route('en.about'))->assertOk()->assertSee('id="content-comparison"', escape: false);
+    $this->get(route('en.about', ['compare' => 0]))->assertOk()->assertDontSee('id="content-comparison"', escape: false);
 });
 
 test('never shows the comparison to visitors', function () {
-    $this->get(route('home', ['compare' => 1]))->assertOk()->assertDontSee('id="content-comparison"', escape: false);
+    $this->get(route('en.home', ['compare' => 1]))->assertOk()->assertDontSee('id="content-comparison"', escape: false);
 });

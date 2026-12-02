@@ -20,7 +20,7 @@ test('renders the texts, lists and figures managed in the admin panel', function
     Statistic::factory()->create(['label' => ['en' => 'Shipments delivered'], 'value' => '10K+', 'caption' => ['en' => 'By road, air, sea and rail']]);
     Faq::factory()->create(['question' => ['en' => 'Can my cargo be insured?']]);
 
-    $this->get(route('about'))
+    $this->get(route('en.about'))
         ->assertOk()
         ->assertSeeText('About EGS Group')
         ->assertSeeText('Cargo across three continents')
@@ -38,7 +38,7 @@ test('shows only the active leaders in the leadership block', function () {
     TeamMember::factory()->leader()->inactive()->create(['name' => 'Former Director']);
     TeamMember::factory()->create(['name' => 'Kamila Yusupova']);
 
-    $this->get(route('about'))
+    $this->get(route('en.about'))
         ->assertOk()
         ->assertSeeText('Rustam Karimov')
         ->assertDontSeeText('Former Director')
@@ -49,7 +49,7 @@ test('hides figures meant only for the home page and hidden questions', function
     Statistic::factory()->create(['label' => ['en' => 'Home only figure'], 'show_on_about' => false]);
     Faq::factory()->inactive()->create(['question' => ['en' => 'Hidden question?']]);
 
-    $this->get(route('about'))
+    $this->get(route('en.about'))
         ->assertOk()
         ->assertDontSeeText('Home only figure')
         ->assertDontSeeText('Hidden question?');
@@ -58,7 +58,7 @@ test('hides figures meant only for the home page and hidden questions', function
 test('loads the YouTube player only from a YouTube link', function (?string $url, bool $hasPlayer) {
     Setting::factory()->create(['key' => 'about_page', 'value' => ['video_url' => $url, 'video_poster' => 'site/poster.jpg']]);
 
-    $response = $this->get(route('about'))->assertOk();
+    $response = $this->get(route('en.about'))->assertOk();
 
     $hasPlayer
         ? $response->assertSee('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1', false)
@@ -76,7 +76,7 @@ test('keeps the line breaks of a heading for desktop and escapes its text', func
     ]]);
     Statistic::factory()->create();
 
-    $this->get(route('about'))
+    $this->get(route('en.about'))
         ->assertOk()
         ->assertSee('Scale you can<br class="max-lg:hidden"> rely on &lt;b&gt;always&lt;/b&gt;.', false);
 });
@@ -87,7 +87,7 @@ test('fills the grey words of the mission with white on scroll', function () {
         'mission_quote_muted' => ['en' => 'so clients can grow.'],
     ]]);
 
-    $this->get(route('about'))
+    $this->get(route('en.about'))
         ->assertOk()
         ->assertSeeText('“To make logistics simple — so clients can grow.”')
         ->assertSee('lit: 5,', false)

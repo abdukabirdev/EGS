@@ -10,7 +10,7 @@ test('shows the featured post above the list of the other published posts', func
     Post::factory()->draft()->create(['title' => ['en' => 'Draft story']]);
     Post::factory()->scheduled()->create(['title' => ['en' => 'Scheduled story']]);
 
-    $this->get(route('news.index'))
+    $this->get(route('en.news.index'))
         ->assertOk()
         ->assertSeeTextInOrder(['Featured', 'Featured story', 'Read article', 'Latest story'])
         ->assertDontSeeText('Draft story')
@@ -28,7 +28,7 @@ test('filters the posts by rubric', function () {
         ->assertSeeText('How to pack cargo')
         ->assertDontSeeText('Company story');
 
-    $this->get(route('news.index', ['category' => 'guides']))
+    $this->get(route('en.news.index', ['category' => 'guides']))
         ->assertOk()
         ->assertSeeText('How to pack cargo')
         ->assertDontSeeText('Company story');
@@ -57,27 +57,27 @@ test('shows an article with its rubric, reading time and other news', function (
     ]);
     Post::factory()->create(['title' => ['en' => 'Another story']]);
 
-    $this->get(route('news.show', $post))
+    $this->get(route('en.news.show', $post))
         ->assertOk()
         ->assertSeeText('How trade routes change')
         ->assertSeeText('3 min read')
         ->assertSee('<blockquote><p>A quote.</p><p>Timur Abdullaev</p></blockquote>', false)
-        ->assertSee(e(route('news.index', ['category' => 'trade-routes'])), false)
+        ->assertSee(e(route('en.news.index', ['category' => 'trade-routes'])), false)
         ->assertSeeText('Another story');
 });
 
 test('removes scripts from the article text', function () {
     $post = Post::factory()->create(['content' => ['en' => '<p>Safe text</p><script>alert(1)</script>']]);
 
-    $this->get(route('news.show', $post))
+    $this->get(route('en.news.show', $post))
         ->assertOk()
         ->assertSee('<p>Safe text</p>', false)
         ->assertDontSee('<script>alert(1)</script>', false);
 });
 
 test('returns not found for a post that is not published yet', function () {
-    $this->get(route('news.show', Post::factory()->draft()->create()))->assertNotFound();
-    $this->get(route('news.show', Post::factory()->scheduled()->create()))->assertNotFound();
+    $this->get(route('en.news.show', Post::factory()->draft()->create()))->assertNotFound();
+    $this->get(route('en.news.show', Post::factory()->scheduled()->create()))->assertNotFound();
 });
 
 test('links the pages of the list so search engines can follow them', function () {

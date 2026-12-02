@@ -161,7 +161,7 @@ test('saves the privacy policy and the terms of use shown on the site', function
 
     expect(Setting::group('legal_page'))->privacy_title->toMatchArray(['en' => 'Privacy policy']);
 
-    $this->get('/privacy')->assertOk()->assertSeeText('We keep your data safe.');
+    $this->get('/en/privacy')->assertOk()->assertSeeText('We keep your data safe.');
 });
 
 test('lets the admin change the password on the profile page', function () {

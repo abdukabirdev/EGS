@@ -8,12 +8,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /**
- * Language-prefixed website URLs: English pages live at `/about`, the other languages at `/ru/about`, `/uz/about`.
+ * Language-prefixed website URLs: Russian pages live at `/about`, the other languages at `/en/about`, `/uz/about`.
  */
 class Localization
 {
     /**
-     * Get the codes of the website languages, the default one first.
+     * Get the codes of the website languages, in the order of the language switcher.
      *
      * @return list<string>
      */
@@ -27,7 +27,7 @@ class Localization
      */
     public static function defaultLocale(): string
     {
-        return config()->string('app.fallback_locale');
+        return config()->string('app.site_default_locale');
     }
 
     public static function isSupported(mixed $locale): bool

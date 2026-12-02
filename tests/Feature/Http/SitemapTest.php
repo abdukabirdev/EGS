@@ -7,8 +7,8 @@ test('lists every page in every language with its translations', function () {
     $this->get('/sitemap.xml')
         ->assertOk()
         ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
+        ->assertSee('<loc>'.url('/en/about').'</loc>', false)
         ->assertSee('<loc>'.url('/about').'</loc>', false)
-        ->assertSee('<loc>'.url('/ru/about').'</loc>', false)
         ->assertSee('<loc>'.url('/uz/privacy').'</loc>', false)
         ->assertSee('<xhtml:link rel="alternate" hreflang="uz" href="'.url('/uz/about').'" />', false)
         ->assertDontSee('/vacancies', false);
@@ -22,8 +22,8 @@ test('lists the visible services and published posts only', function () {
 
     $this->get('/sitemap.xml')
         ->assertOk()
-        ->assertSee(url('/ru/solutions/road-freight'), false)
-        ->assertSee(url('/news/published-story'), false)
+        ->assertSee(url('/solutions/road-freight'), false)
+        ->assertSee(url('/en/news/published-story'), false)
         ->assertDontSee('hidden-service', false)
         ->assertDontSee('draft-story', false);
 });

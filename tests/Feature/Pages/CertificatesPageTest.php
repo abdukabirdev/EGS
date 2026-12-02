@@ -12,7 +12,7 @@ test('shows the active certificates and prepares them for the enlarged view', fu
     ]);
     Certificate::factory()->inactive()->create(['title' => ['en' => 'Expired licence']]);
 
-    $this->get(route('certificates'))
+    $this->get(route('en.certificates'))
         ->assertOk()
         ->assertSeeText('ISO 9001:2015')
         ->assertSeeText('1 document')
