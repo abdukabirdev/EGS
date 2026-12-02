@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Direction;
 use App\Models\Setting;
 use App\Models\ShippingRoute;
 use App\Models\Solution;
@@ -30,6 +31,15 @@ new class extends Component
     public function solutions(): Collection
     {
         return Solution::query()->visible()->get();
+    }
+
+    /**
+     * @return Collection<int, Direction>
+     */
+    #[Computed]
+    public function directions(): Collection
+    {
+        return Direction::query()->visible()->get();
     }
 
     /**
@@ -126,6 +136,13 @@ new class extends Component
             </ul>
         </section>
     @endif
+
+    {{-- Shipping directions: a page for every country --}}
+    <x-site.direction-list
+        :directions="$this->directions"
+        :heading="Setting::localizedGroup('directions_page')['list_heading'] ?? __('Shipping directions')"
+        class="pb-16 md:pb-20 lg:pb-32"
+    />
 
     {{-- How it works --}}
     @if (filled($content['steps'] ?? null))

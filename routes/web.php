@@ -14,6 +14,8 @@ Localization::routes(function (): void {
     Route::livewire('/about', 'pages::about')->name('about');
     Route::livewire('/solutions', 'pages::solutions.index')->name('solutions.index');
     Route::livewire('/solutions/{solution}', 'pages::solutions.show')->name('solutions.show');
+    Route::livewire('/directions', 'pages::directions.index')->name('directions.index');
+    Route::livewire('/directions/{direction}', 'pages::directions.show')->name('directions.show');
     Route::livewire('/team', 'pages::team')->name('team');
     Route::get('/vacancies', fn (): RedirectResponse => redirect()->away(Setting::vacanciesUrl()))->name('vacancies');
     Route::livewire('/certificates', 'pages::certificates')->name('certificates');

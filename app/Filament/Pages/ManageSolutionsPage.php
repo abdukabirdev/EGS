@@ -11,7 +11,8 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 
 /**
- * Edits the texts of the solutions catalog and the texts shared by the pages of the services.
+ * Edits the texts of the solutions catalog, the texts shared by the pages of the services and the header of the
+ * shipping directions page.
  */
 class ManageSolutionsPage extends ManageSettingsPage
 {
@@ -25,7 +26,7 @@ class ManageSolutionsPage extends ManageSettingsPage
 
     public static function groups(): array
     {
-        return ['solutions_page', 'solution_page'];
+        return ['solutions_page', 'solution_page', 'directions_page'];
     }
 
     public function form(Schema $schema): Schema
@@ -35,7 +36,7 @@ class ManageSolutionsPage extends ManageSettingsPage
             ->components([
                 Tabs::make('sections')
                     ->persistTabInQueryString()
-                    ->tabs([
+                    ->tabs($this->reviewTabs([
                         Tab::make('Заголовок')
                             ->schema($this->pageHeaderFields('solutions_page')),
                         Tab::make('Как мы работаем')
@@ -89,7 +90,17 @@ class ManageSolutionsPage extends ManageSettingsPage
                                         ->maxLength(80)),
                                 ], 'text'),
                             ]),
-                    ]),
+                        Tab::make('Направления')
+                            ->schema([
+                                ...$this->pageHeaderFields('directions_page'),
+                                TranslatableTabs::make(fn (string $locale): array => [
+                                    Textarea::make("directions_page.list_heading.{$locale}")
+                                        ->label('Заголовок блока направлений на странице услуг')
+                                        ->helperText('Сами направления — в разделе «Услуги → Направления».')
+                                        ->rows(2),
+                                ], 'directions'),
+                            ]),
+                    ])),
             ]);
     }
 }

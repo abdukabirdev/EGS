@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Direction;
 use App\Models\Post;
 use App\Models\Solution;
 use App\Support\Localization;
@@ -29,10 +30,13 @@ class SitemapController extends Controller
         $solutions = Solution::query()->visible()->get(['id', 'slug', 'updated_at'])
             ->map(fn (Solution $solution): array => ['route' => 'solutions.show', 'parameters' => [$solution], 'updated_at' => $solution->updated_at]);
 
+        $directions = Direction::query()->visible()->get(['id', 'slug', 'updated_at'])
+            ->map(fn (Direction $direction): array => ['route' => 'directions.show', 'parameters' => [$direction], 'updated_at' => $direction->updated_at]);
+
         $posts = Post::query()->published()->get(['id', 'slug', 'updated_at'])
             ->map(fn (Post $post): array => ['route' => 'news.show', 'parameters' => [$post], 'updated_at' => $post->updated_at]);
 
-        $entries = $pages->concat($solutions)->concat($posts)
+        $entries = $pages->concat($solutions)->concat($directions)->concat($posts)
             ->map(fn (array $page): array => [
                 'urls' => collect(Localization::locales())
                     ->mapWithKeys(fn (string $locale): array => [$locale => Localization::route($page['route'], $page['parameters'], $locale)])
