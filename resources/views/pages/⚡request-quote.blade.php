@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Setting;
+use App\Support\Seo;
+use App\Support\StructuredData;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -31,8 +33,13 @@ new class extends Component
     public function render(): View
     {
         return $this->view()
-            ->title(($this->content['title'] ?? __('Get a shipping quote')).' — EGS Group')
-            ->layoutData(['description' => $this->content['intro'] ?? null]);
+            ->title(Seo::title($this->content, __('Get a shipping quote')))
+            ->layoutData([
+                'description' => Seo::description($this->content),
+                'structuredData' => [
+                    StructuredData::breadcrumbs([localized_route('quote') => Seo::name($this->content, __('Get a shipping quote'))]),
+                ],
+            ]);
     }
 };
 ?>

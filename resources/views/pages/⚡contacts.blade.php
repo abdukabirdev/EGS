@@ -2,6 +2,8 @@
 
 use App\Models\Office;
 use App\Models\Setting;
+use App\Support\Seo;
+use App\Support\StructuredData;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
@@ -34,8 +36,13 @@ new class extends Component
     public function render(): View
     {
         return $this->view()
-            ->title(($this->content['title'] ?? __('Contacts')).' — EGS Group')
-            ->layoutData(['description' => $this->content['intro'] ?? null]);
+            ->title(Seo::title($this->content, __('Contacts')))
+            ->layoutData([
+                'description' => Seo::description($this->content),
+                'structuredData' => [
+                    StructuredData::breadcrumbs([localized_route('contacts') => Seo::name($this->content, __('Contacts'))]),
+                ],
+            ]);
     }
 };
 ?>

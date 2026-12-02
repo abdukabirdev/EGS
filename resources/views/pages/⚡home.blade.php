@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Models\Solution;
 use App\Models\Statistic;
 use App\Models\Testimonial;
+use App\Support\Seo;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -94,9 +95,14 @@ new class extends Component
 
     public function render(): View
     {
+        $hero = $this->content['hero'];
+
         return $this->view()
-            ->title(__('EGS Group — Global cargo transportation'))
-            ->layoutData(['darkHeader' => true]);
+            ->title(Seo::oneLine($hero['seo_title'] ?? null) ?: __('EGS Group — Global cargo transportation'))
+            ->layoutData([
+                'description' => Seo::oneLine($hero['seo_description'] ?? null) ?: null,
+                'darkHeader' => true,
+            ]);
     }
 };
 ?>

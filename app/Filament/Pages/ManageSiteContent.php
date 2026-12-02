@@ -3,8 +3,10 @@
 namespace App\Filament\Pages;
 
 use App\Enums\ButtonStyle;
+use App\Filament\Support\SeoFields;
 use App\Filament\Support\TranslatableTabs;
 use App\Models\Setting;
+use App\Support\StructuredData;
 use BackedEnum;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Radio;
@@ -62,6 +64,8 @@ class ManageSiteContent extends ManageSettingsPage
                                     ->disk('public')
                                     ->directory('site')
                                     ->maxSize(20480),
+                                SeoFields::section('hero.', 'hero-seo')
+                                    ->heading('SEO главной страницы: заголовок и описание в Google, Яндексе и ответах ИИ'),
                             ]),
                         Tab::make('О компании')
                             ->schema([

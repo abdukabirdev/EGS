@@ -3,6 +3,8 @@
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\Setting;
+use App\Support\Seo;
+use App\Support\StructuredData;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -97,8 +99,14 @@ new class extends Component
     public function render(): View
     {
         return $this->view()
-            ->title(($this->content['title'] ?? __('News & insights')).' — EGS Group')
-            ->layoutData(['description' => $this->content['intro'] ?? null]);
+            ->title(Seo::title($this->content, __('News & insights')))
+            ->layoutData([
+                'description' => Seo::description($this->content),
+                'canonical' => localized_route('news.index', $this->getPage() > 1 ? ['page' => $this->getPage()] : []),
+                'structuredData' => [
+                    StructuredData::breadcrumbs([localized_route('news.index') => Seo::name($this->content, __('News & insights'))]),
+                ],
+            ]);
     }
 };
 ?>

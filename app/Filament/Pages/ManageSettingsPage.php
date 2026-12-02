@@ -196,6 +196,7 @@ abstract class ManageSettingsPage extends Page
                     ->rows(3)
                     ->maxLength(300),
             ], "{$group}-header"),
+            SeoFields::section("{$group}.", "{$group}-seo"),
         ];
     }
 

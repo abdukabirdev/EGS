@@ -83,9 +83,14 @@ test('returns not found for a post that is not published yet', function () {
 test('links the pages of the list so search engines can follow them', function () {
     Post::factory()->count(10)->create();
 
-    $this->get('/ru/news')
+    $this->get('/news')
         ->assertOk()
-        ->assertSee('href="'.url('/ru/news?page=2').'"', false);
+        ->assertSee('href="'.url('/news?page=2').'"', false)
+        ->assertSee('<link rel="canonical" href="'.url('/news').'">', false);
+
+    $this->get('/news?page=2')
+        ->assertOk()
+        ->assertSee('<link rel="canonical" href="'.url('/news?page=2').'">', false);
 });
 
 test('offers the first page when the link points past the last one', function () {

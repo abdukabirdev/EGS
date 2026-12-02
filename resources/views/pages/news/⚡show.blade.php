@@ -2,6 +2,8 @@
 
 use App\Models\Post;
 use App\Models\Setting;
+use App\Support\Seo;
+use App\Support\StructuredData;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
@@ -42,12 +44,23 @@ new class extends Component
 
     public function render(): View
     {
+        $post = $this->post;
+        $url = localized_route('news.show', $post);
+        $content = ['title' => $post->translate('title'), 'seo_title' => $post->translate('seo_title'), 'seo_description' => $post->translate('seo_description')];
+
         return $this->view()
-            ->title($this->post->translate('title').' — EGS Group')
+            ->title(Seo::title($content, $content['title']))
             ->layoutData([
-                'description' => $this->post->translate('excerpt'),
-                'image' => $this->post->fileUrl('image'),
+                'description' => Seo::description($content) ?? $post->translate('excerpt'),
+                'image' => $post->fileUrl('image'),
                 'ogType' => 'article',
+                'structuredData' => [
+                    StructuredData::breadcrumbs([
+                        localized_route('news.index') => Seo::name(Setting::localizedGroup('news_page'), __('News & insights')),
+                        $url => $content['title'],
+                    ]),
+                    StructuredData::article($post, $url),
+                ],
             ]);
     }
 };

@@ -3,6 +3,8 @@
 use App\Models\Setting;
 use App\Models\ShippingRoute;
 use App\Models\Solution;
+use App\Support\Seo;
+use App\Support\StructuredData;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
@@ -42,8 +44,13 @@ new class extends Component
     public function render(): View
     {
         return $this->view()
-            ->title(($this->content['title'] ?? __('Solutions')).' — EGS Group')
-            ->layoutData(['description' => $this->content['intro'] ?? null]);
+            ->title(Seo::title($this->content, __('Solutions')))
+            ->layoutData([
+                'description' => Seo::description($this->content),
+                'structuredData' => [
+                    StructuredData::breadcrumbs([localized_route('solutions.index') => Seo::name($this->content, __('Solutions'))]),
+                ],
+            ]);
     }
 };
 ?>

@@ -4,6 +4,8 @@ use App\Models\Department;
 use App\Models\Setting;
 use App\Models\TeamMember;
 use App\Support\Headline;
+use App\Support\Seo;
+use App\Support\StructuredData;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Storage;
@@ -42,8 +44,13 @@ new class extends Component
     public function render(): View
     {
         return $this->view()
-            ->title(($this->content['title'] ?? __('Our team')).' — EGS Group')
-            ->layoutData(['description' => $this->content['intro'] ?? null]);
+            ->title(Seo::title($this->content, __('Our team')))
+            ->layoutData([
+                'description' => Seo::description($this->content),
+                'structuredData' => [
+                    StructuredData::breadcrumbs([localized_route('team') => Seo::name($this->content, __('Our team'))]),
+                ],
+            ]);
     }
 };
 ?>

@@ -1,12 +1,13 @@
 @use('App\Support\ContentComparison')
 @use('App\Support\Localization')
+@use('App\Support\StructuredData')
 
 @php
-    $pageTitle = $title ?? config('app.name');
+    $pageTitle = \Illuminate\Support\Str::squish($title ?? config('app.name'));
     $pageDescription = filled($description ?? null)
         ? \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', strip_tags($description))), 300)
         : __('EGS Group — international cargo transportation by road, air, sea and rail across Asia, Europe and the Middle East.');
-    $canonicalUrl = Localization::switchUrl(app()->getLocale(), withQuery: false);
+    $canonicalUrl = $canonical ?? Localization::switchUrl(app()->getLocale(), withQuery: false);
 @endphp
 
 <!DOCTYPE html>
@@ -17,6 +18,9 @@
 
         <title>{{ $pageTitle }}</title>
         <meta name="description" content="{{ $pageDescription }}">
+        @if ($noindex ?? false)
+            <meta name="robots" content="noindex, follow">
+        @endif
 
         <link rel="canonical" href="{{ $canonicalUrl }}">
         @foreach (Localization::locales() as $locale)

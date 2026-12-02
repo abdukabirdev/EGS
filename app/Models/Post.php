@@ -27,6 +27,8 @@ use Illuminate\Support\Str;
  * @property array<string, string|null>|null $image_caption
  * @property array<string, string|null>|null $excerpt
  * @property array<string, string|null>|null $content
+ * @property array<string, string|null>|null $seo_title
+ * @property array<string, string|null>|null $seo_description
  * @property bool $is_published
  * @property bool $is_featured
  * @property Carbon|null $published_at
@@ -57,6 +59,8 @@ class Post extends Model
             'image_caption' => 'array',
             'excerpt' => 'array',
             'content' => 'array',
+            'seo_title' => 'array',
+            'seo_description' => 'array',
             'is_published' => 'boolean',
             'is_featured' => 'boolean',
             'published_at' => 'datetime',

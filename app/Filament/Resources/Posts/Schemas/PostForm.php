@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Posts\Schemas;
 
 use App\Filament\Support\ArticleEditor;
 use App\Filament\Support\ImageUpload;
+use App\Filament\Support\SeoFields;
 use App\Filament\Support\TranslatableTabs;
 use App\Models\Post;
 use App\Models\PostCategory;
@@ -46,6 +47,7 @@ class PostForm
                         ->label('Подпись к обложке')
                         ->maxLength(200),
                 ]),
+                SeoFields::section(),
                 Section::make()
                     ->columns(2)
                     ->columnSpanFull()
