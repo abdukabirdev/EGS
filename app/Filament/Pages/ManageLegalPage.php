@@ -7,6 +7,7 @@ use App\Filament\Support\TranslatableTabs;
 use BackedEnum;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -42,6 +43,10 @@ class ManageLegalPage extends ManageSettingsPage
                         DatePicker::make('legal_page.updated_at')
                             ->label('Дата последнего обновления')
                             ->helperText('Показывается на обеих страницах.'),
+                        Toggle::make('legal_page.noindex')
+                            ->label('Скрыть обе страницы от поисковиков')
+                            ->helperText('Включено, пока текст временный. Выключите, когда юристы дадут настоящий текст.')
+                            ->formatStateUsing(fn (?bool $state): bool => $state ?? true),
                     ]),
                 Tabs::make('sections')
                     ->persistTabInQueryString()

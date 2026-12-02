@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Setting;
+use App\Support\Seo;
+use App\Support\StructuredData;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
@@ -62,8 +64,14 @@ new class extends Component
     public function render(): View
     {
         return $this->view()
-            ->title($this->title.' — EGS Group')
-            ->layoutData(['description' => $this->content["{$this->document}_content"] ?? null]);
+            ->title($this->title.Seo::TITLE_SUFFIX)
+            ->layoutData([
+                'description' => $this->content["{$this->document}_content"] ?? null,
+                'noindex' => (bool) ($this->content['noindex'] ?? true),
+                'structuredData' => [
+                    StructuredData::breadcrumbs([localized_route($this->document) => $this->title]),
+                ],
+            ]);
     }
 };
 ?>
