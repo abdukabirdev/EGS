@@ -9,7 +9,7 @@
     <div class="reveal-open aspect-[443/400] overflow-hidden bg-mist">
         @if ($image = $post->fileUrl('image'))
             <div class="size-full transition duration-500 group-hover:scale-105">
-                <img src="{{ $image }}" alt="" loading="lazy" class="reveal-zoom size-full object-cover">
+                <img src="{{ $image }}" alt="{{ $post->translate('title') }}" loading="lazy" class="reveal-zoom size-full object-cover">
             </div>
         @endif
     </div>

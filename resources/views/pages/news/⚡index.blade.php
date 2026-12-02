@@ -151,7 +151,7 @@ new class extends Component
                     <div class="reveal-open aspect-[820/500] overflow-hidden bg-mist lg:w-[59.6%] lg:shrink-0">
                         @if ($image = $featured->fileUrl('image'))
                             <div class="size-full transition duration-500 group-hover:scale-105">
-                                <img src="{{ $image }}" alt="" class="reveal-zoom size-full object-cover">
+                                <img src="{{ $image }}" alt="{{ $featured->translate('title') }}" class="reveal-zoom size-full object-cover">
                             </div>
                         @endif
                     </div>

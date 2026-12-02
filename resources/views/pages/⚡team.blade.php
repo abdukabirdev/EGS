@@ -81,7 +81,7 @@ new class extends Component
                             'aspect-[448/440]' => $loop->index < 3,
                             'aspect-[448/360]' => $loop->index >= 3,
                         ])>
-                            <img src="{{ $photo }}" alt="" loading="lazy" class="reveal-zoom size-full object-cover">
+                            <img src="{{ $photo }}" alt="{{ __('Life at EGS Group') }}" loading="lazy" class="reveal-zoom size-full object-cover">
                         </div>
                     </li>
                 @endforeach

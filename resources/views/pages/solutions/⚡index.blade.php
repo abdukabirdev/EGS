@@ -112,7 +112,7 @@ new class extends Component
                             <div class="reveal-open aspect-[3/2] overflow-hidden rounded-lg bg-mist max-xl:hidden">
                                 @if ($image = $solution->fileUrl('image'))
                                     <div class="size-full transition duration-500 group-hover:scale-105">
-                                        <img src="{{ $image }}" alt="" loading="lazy" class="reveal-zoom size-full object-cover">
+                                        <img src="{{ $image }}" alt="{{ $solution->translate('title') }}" loading="lazy" class="reveal-zoom size-full object-cover">
                                     </div>
                                 @endif
                             </div>
