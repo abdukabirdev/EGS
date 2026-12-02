@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\LegacyRedirectController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
 use App\Models\Setting;
@@ -21,6 +22,17 @@ Localization::routes(function (): void {
     Route::livewire('/request-a-quote', 'pages::request-quote')->name('quote');
     Route::livewire('/privacy', 'pages::legal')->defaults('document', 'privacy')->name('privacy');
     Route::livewire('/terms', 'pages::legal')->defaults('document', 'terms')->name('terms');
+});
+
+// Addresses of the previous website on this domain.
+Route::controller(LegacyRedirectController::class)->group(function (): void {
+    foreach (['', '{oldLocale}/'] as $prefix) {
+        Route::get("{$prefix}page/{slug}", 'page')->whereIn('oldLocale', Localization::locales());
+        Route::get("{$prefix}pages/{slug}", 'section')->whereIn('oldLocale', Localization::locales());
+        Route::get("{$prefix}feedback", 'feedback')->whereIn('oldLocale', Localization::locales());
+    }
+
+    Route::get('ru/{path?}', 'russian')->where('path', '.*');
 });
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');

@@ -2,6 +2,7 @@
 
 use App\Filament\Support\TranslatableTabs;
 use App\Http\Middleware\AddSecurityHeaders;
+use App\Http\Middleware\RedirectToCanonicalHost;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\ToggleContentComparison;
 use App\Support\Localization;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(RedirectToCanonicalHost::class);
         $middleware->append(AddSecurityHeaders::class);
         $middleware->web(append: ToggleContentComparison::class);
         $middleware->encryptCookies(except: [TranslatableTabs::LANGUAGE_COOKIE]);

@@ -11,7 +11,7 @@ test('serves Russian pages without a prefix and the other languages under their 
 
 test('returns 404 for an unsupported language prefix', function () {
     $this->get('/de/about')->assertNotFound();
-    $this->get('/en/about')->assertNotFound();
+    $this->get('/ru/about')->assertStatus(301)->assertRedirect(url('/about'));
 });
 
 test('links the language switcher to the same page in each language, keeping the query string', function () {
