@@ -6,6 +6,8 @@ use App\Models\Setting;
 use App\Models\Statistic;
 use App\Models\TeamMember;
 use App\Support\Headline;
+use App\Support\Seo;
+use App\Support\StructuredData;
 use App\Support\VideoEmbed;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Storage;
@@ -62,11 +64,27 @@ new class extends Component
         return Faq::query()->visible()->get();
     }
 
+    /**
+     * The questions and answers in the current language.
+     *
+     * @return list<array{question: string, answer: string}>
+     */
+    public function faqItems(): array
+    {
+        return $this->faqs->map(fn (Faq $faq): array => ['question' => $faq->translate('question'), 'answer' => $faq->translate('answer')])->values()->all();
+    }
+
     public function render(): View
     {
         return $this->view()
-            ->title(($this->content['title'] ?? __('About EGS Group')).' — EGS Group')
-            ->layoutData(['description' => $this->content['intro'] ?? null]);
+            ->title(Seo::title($this->content, __('About EGS Group')))
+            ->layoutData([
+                'description' => Seo::description($this->content),
+                'structuredData' => [
+                    StructuredData::breadcrumbs([localized_route('about') => Seo::name($this->content, __('About EGS Group'))]),
+                    StructuredData::faqPage($this->faqItems()),
+                ],
+            ]);
     }
 };
 ?>
@@ -319,47 +337,10 @@ new class extends Component
         </section>
     @endif
 
-    {{-- FAQ: one answer is open at a time, the first one to begin with. --}}
-    @if ($this->faqs->isNotEmpty())
-        <section class="bg-mist py-16 md:py-20 lg:py-32">
-            <div class="container-page flex flex-col gap-10 md:gap-12 lg:flex-row lg:items-start lg:justify-between lg:gap-10">
-                <div class="flex flex-col items-start gap-6 lg:sticky lg:top-32 lg:w-[455px]">
-                    <x-site.section-label>{{ __('FAQ') }}</x-site.section-label>
-                    <h2 class="text-4xl leading-[1.12] font-medium tracking-[-0.04em] text-ink md:text-6xl lg:text-[64px] lg:leading-[1.2]">{{ Headline::html($content['faq_heading'] ?? '') }}</h2>
-                    @if (filled($content['faq_text'] ?? null))
-                        <p class="text-base leading-[1.4] tracking-[-0.02em] text-muted md:text-lg md:leading-[1.3]">{{ $content['faq_text'] }}</p>
-                    @endif
-                    <x-site.button :href="localized_route('contacts')" class="mt-2">{{ __('Contact us') }}</x-site.button>
-                </div>
-
-                <div x-data="{ open: 0 }" class="flex flex-col gap-3 lg:w-[881px] lg:max-w-[64%]">
-                    @foreach ($this->faqs as $faq)
-                        <div wire:key="faq-{{ $faq->id }}" class="rounded-2xl bg-white px-5 py-5 md:px-8 md:py-7">
-                            <h3>
-                                <button
-                                    type="button"
-                                    class="flex w-full cursor-pointer items-center justify-between gap-6 text-left text-lg leading-[1.2] tracking-[-0.02em] text-ink md:text-2xl"
-                                    x-on:click="open = open === {{ $loop->index }} ? null : {{ $loop->index }}"
-                                    x-bind:aria-expanded="(open === {{ $loop->index }}).toString()"
-                                    aria-controls="faq-answer-{{ $faq->id }}"
-                                >
-                                    <span>{{ $faq->translate('question') }}</span>
-                                    <span
-                                        class="flex size-10 shrink-0 items-center justify-center rounded-full transition-colors"
-                                        x-bind:class="open === {{ $loop->index }} ? 'bg-brand text-white' : 'bg-mist text-ink'"
-                                    >
-                                        <x-icons.minus x-show="open === {{ $loop->index }}" class="size-5" />
-                                        <x-icons.plus x-show="open !== {{ $loop->index }}" x-cloak class="size-4" />
-                                    </span>
-                                </button>
-                            </h3>
-                            <div id="faq-answer-{{ $faq->id }}" x-show="open === {{ $loop->index }}" x-collapse @if (! $loop->first) x-cloak @endif>
-                                <p class="max-w-[720px] pt-4 text-base leading-[1.55] tracking-[-0.02em] text-muted md:text-lg">{{ $faq->translate('answer') }}</p>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        </section>
-    @endif
+    {{-- FAQ --}}
+    <x-site.faq-section
+        :heading="$content['faq_heading'] ?? null"
+        :text="$content['faq_text'] ?? null"
+        :items="$this->faqItems()"
+    />
 </div>

@@ -38,6 +38,9 @@ use Illuminate\Support\Carbon;
  * @property array<string, string|null>|null $advantages_intro
  * @property list<array{icon: string|null, title: array<string, string|null>, text: array<string, string|null>}>|null $advantages
  * @property array<string, string|null>|null $quote_heading
+ * @property list<array{question: array<string, string|null>, answer: array<string, string|null>}>|null $faqs
+ * @property array<string, string|null>|null $seo_title
+ * @property array<string, string|null>|null $seo_description
  * @property string|null $image
  * @property int $sort_order
  * @property bool $show_on_home
@@ -47,7 +50,7 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable([
     'title', 'slug', 'icon', 'description', 'summary', 'intro', 'transit_time', 'best_for', 'overview_heading', 'overview_body',
-    'facts', 'advantages_heading', 'advantages_intro', 'advantages', 'quote_heading', 'image', 'sort_order', 'show_on_home', 'is_active',
+    'facts', 'advantages_heading', 'advantages_intro', 'advantages', 'quote_heading', 'faqs', 'seo_title', 'seo_description', 'image', 'sort_order', 'show_on_home', 'is_active',
 ])]
 class Solution extends Model
 {
@@ -76,6 +79,9 @@ class Solution extends Model
             'advantages_intro' => 'array',
             'advantages' => 'array',
             'quote_heading' => 'array',
+            'faqs' => 'array',
+            'seo_title' => 'array',
+            'seo_description' => 'array',
             'sort_order' => 'integer',
             'show_on_home' => 'boolean',
             'is_active' => 'boolean',

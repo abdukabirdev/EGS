@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Solutions\Schemas;
 
 use App\Enums\FeatureIcon;
 use App\Filament\Support\ImageUpload;
+use App\Filament\Support\SeoFields;
 use App\Filament\Support\SortOrderInput;
 use App\Filament\Support\TranslatableTabs;
 use App\Models\Solution;
@@ -133,7 +134,28 @@ class SolutionForm
                             ->collapsible()
                             ->itemLabel(fn (array $state): ?string => $state['title']['en'] ?? null)
                             ->addActionLabel('Добавить преимущество'),
+                        Repeater::make('faqs')
+                            ->label('Вопросы и ответы об услуге')
+                            ->helperText('Вопросы, которые клиенты задают поиску и ИИ: сроки, документы, стоимость. Первое предложение ответа — сам ответ.')
+                            ->schema([
+                                Grid::make(3)->schema(TranslatableTabs::inline(fn (string $locale, bool $isRequired): Textarea => TranslatableTabs::wrappingTextInput("question.{$locale}")
+                                    ->label('Вопрос')
+                                    ->required($isRequired)
+                                    ->maxLength(200))),
+                                Grid::make(3)->schema(TranslatableTabs::inline(fn (string $locale, bool $isRequired): Textarea => Textarea::make("answer.{$locale}")
+                                    ->label('Ответ')
+                                    ->rows(4)
+                                    ->required($isRequired)
+                                    ->maxLength(1500))),
+                            ])
+                            ->defaultItems(0)
+                            ->maxItems(12)
+                            ->reorderable()
+                            ->collapsible()
+                            ->itemLabel(fn (array $state): ?string => $state['question']['ru'] ?? $state['question']['en'] ?? null)
+                            ->addActionLabel('Добавить вопрос'),
                     ]),
+                SeoFields::section(),
                 Section::make()
                     ->columns(2)
                     ->columnSpanFull()
