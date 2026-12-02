@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\LegacyRedirectController;
+use App\Http\Controllers\LlmsTxtController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
 use App\Models\Setting;
@@ -37,3 +38,4 @@ Route::controller(LegacyRedirectController::class)->group(function (): void {
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', RobotsController::class)->name('robots');
+Route::get('/llms.txt', LlmsTxtController::class)->name('llms');

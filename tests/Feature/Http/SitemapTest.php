@@ -35,6 +35,26 @@ test('keeps crawlers out of the admin panel and points them to the sitemap', fun
         ->assertSee('Sitemap: '.url('/sitemap.xml'), false);
 });
 
+test('welcomes the crawlers of AI search and assistants', function () {
+    $this->get('/robots.txt')
+        ->assertOk()
+        ->assertSeeInOrder(['User-agent: GPTBot', 'User-agent: PerplexityBot', 'Allow: /'], false)
+        ->assertSee(url('/llms.txt'), false);
+});
+
+test('summarises the company for language models', function () {
+    Solution::factory()->create(['slug' => 'road-freight', 'title' => ['ru' => 'Автоперевозки'], 'summary' => ['ru' => 'FTL и LTL по СНГ и Европе.']]);
+    Solution::factory()->create(['slug' => 'hidden-service', 'is_active' => false]);
+
+    $this->get('/llms.txt')
+        ->assertOk()
+        ->assertHeader('Content-Type', 'text/markdown; charset=UTF-8')
+        ->assertSee('# EGS Group', false)
+        ->assertSee('Eastline General Services Group', false)
+        ->assertSee('- [Автоперевозки]('.url('/solutions/road-freight').'): FTL и LTL по СНГ и Европе.', false)
+        ->assertDontSee('hidden-service', false);
+});
+
 test('sends the browser security headers', function () {
     $this->get('/')
         ->assertOk()
