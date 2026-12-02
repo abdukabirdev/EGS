@@ -46,7 +46,7 @@ class ManageVacanciesPage extends ManageSettingsPage
             ->components([
                 Tabs::make('sections')
                     ->persistTabInQueryString()
-                    ->tabs([
+                    ->tabs($this->reviewTabs([
                         Tab::make('Заголовок')
                             ->schema($this->pageHeaderFields('vacancies_page')),
                         Tab::make('Почему EGS')
@@ -88,7 +88,7 @@ class ManageVacanciesPage extends ManageSettingsPage
                                     ->helperText('Страница компании на hh.uz или ссылка mailto: на почту отдела кадров.')
                                     ->maxLength(255),
                             ]),
-                    ]),
+                    ])),
             ]);
     }
 }

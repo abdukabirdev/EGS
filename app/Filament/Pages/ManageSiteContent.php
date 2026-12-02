@@ -42,7 +42,7 @@ class ManageSiteContent extends ManageSettingsPage
             ->components([
                 Tabs::make('sections')
                     ->persistTabInQueryString()
-                    ->tabs([
+                    ->tabs($this->reviewTabs([
                         Tab::make('Первый экран')
                             ->schema([
                                 TranslatableTabs::make(fn (string $locale, bool $isRequired): array => [
@@ -214,7 +214,7 @@ class ManageSiteContent extends ManageSettingsPage
                                     ->label('Отключить капчу «Я не робот» (Cloudflare Turnstile)')
                                     ->helperText('Включите, если сайт открыт на домене, который не добавлен в Cloudflare Turnstile (тестовый адрес, ngrok): там капча не загружается и формы нельзя отправить. Скрытое поле-ловушка и ограничение частоты отправок работают всегда. Капча также требует ключей TURNSTILE_SITE_KEY и TURNSTILE_SECRET_KEY в .env.'),
                             ]),
-                    ]),
+                    ])),
             ]);
     }
 }

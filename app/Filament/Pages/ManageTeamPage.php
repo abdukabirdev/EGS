@@ -36,7 +36,7 @@ class ManageTeamPage extends ManageSettingsPage
             ->components([
                 Tabs::make('sections')
                     ->persistTabInQueryString()
-                    ->tabs([
+                    ->tabs($this->reviewTabs([
                         Tab::make('Заголовок')
                             ->schema($this->pageHeaderFields('team_page')),
                         Tab::make('Жизнь компании')
@@ -73,7 +73,7 @@ class ManageTeamPage extends ManageSettingsPage
                                 ], 'join'),
                                 $this->imageUpload('team_page.join_image', 'Фон баннера'),
                             ]),
-                    ]),
+                    ])),
             ]);
     }
 }

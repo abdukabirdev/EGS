@@ -2,8 +2,11 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Support\ContentReviewStatus;
 use App\Filament\Support\ImageUpload;
+use App\Filament\Support\SeoFields;
 use App\Filament\Support\TranslatableTabs;
+use App\Models\ContentReview;
 use App\Models\Setting;
 use BackedEnum;
 use Closure;
@@ -19,6 +22,7 @@ use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\DB;
 use UnitEnum;
@@ -38,6 +42,13 @@ abstract class ManageSettingsPage extends Page
      * @var array<string, mixed>|null
      */
     public ?array $data = [];
+
+    /**
+     * The review keys of the tabs of every page, collected while their forms are built.
+     *
+     * @var array<class-string, list<string>>
+     */
+    protected static array $reviewTabSections = [];
 
     /**
      * The settings groups edited on the page.
@@ -72,11 +83,12 @@ abstract class ManageSettingsPage extends Page
                         ->label('Сохранить')
                         ->submit('save')
                         ->keyBindings(['mod+s']),
+                    ...(static::hasReviewTabs() ? [] : [ContentReviewStatus::sectionAction(static::pageReviewSection())]),
                 ])->sticky(),
             ]);
     }
 
-    public function save(): void
+    public function save(bool $shouldSendSavedNotification = true): void
     {
         $data = $this->form->getState();
 
@@ -86,10 +98,75 @@ abstract class ManageSettingsPage extends Page
             }
         });
 
-        Notification::make()
-            ->success()
-            ->title('Сохранено')
-            ->send();
+        if ($shouldSendSavedNotification) {
+            Notification::make()
+                ->success()
+                ->title('Сохранено')
+                ->send();
+        }
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        return ContentReviewStatus::navigationBadge(static::pendingReviewCount());
+    }
+
+    public static function getNavigationBadgeColor(): string
+    {
+        return ContentReviewStatus::navigationBadgeColor(static::pendingReviewCount());
+    }
+
+    public static function getNavigationBadgeTooltip(): string
+    {
+        return ContentReviewStatus::navigationBadgeTooltip(static::pendingReviewCount(), count(static::reviewSections()));
+    }
+
+    /**
+     * The review keys of the page: one per tab, or a single one for a page without tabs.
+     *
+     * @return list<string>
+     */
+    public static function reviewSections(): array
+    {
+        if (! array_key_exists(static::class, static::$reviewTabSections)) {
+            $page = app(static::class);
+            $page->form(Schema::make($page));
+
+            static::$reviewTabSections[static::class] ??= [];
+        }
+
+        return static::$reviewTabSections[static::class] ?: [static::pageReviewSection()];
+    }
+
+    public static function pendingReviewCount(): int
+    {
+        return count(array_diff(static::reviewSections(), ContentReview::readySections()));
+    }
+
+    protected static function hasReviewTabs(): bool
+    {
+        return static::reviewSections() !== [static::pageReviewSection()];
+    }
+
+    protected static function pageReviewSection(): string
+    {
+        return static::getSlug().'.page';
+    }
+
+    /**
+     * Give the tabs of the page their review badge and "Ready" button.
+     *
+     * @param  list<Tab>  $tabs
+     * @return list<Tab>
+     */
+    protected function reviewTabs(array $tabs): array
+    {
+        static::$reviewTabSections[static::class] = array_map(
+            fn (Tab $tab): string => ContentReviewStatus::tabSection(static::getSlug(), (string) $tab->getLabel()),
+            $tabs,
+        );
+
+        return ContentReviewStatus::tabs(static::getSlug(), $tabs);
     }
 
     protected function imageUpload(string $name, string $label): FileUpload

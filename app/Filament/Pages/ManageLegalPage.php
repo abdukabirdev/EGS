@@ -46,7 +46,7 @@ class ManageLegalPage extends ManageSettingsPage
                 Tabs::make('sections')
                     ->persistTabInQueryString()
                     ->columnSpanFull()
-                    ->tabs([
+                    ->tabs($this->reviewTabs([
                         Tab::make('Политика конфиденциальности')
                             ->schema([
                                 TranslatableTabs::make(fn (string $locale, bool $isRequired): array => [
@@ -73,7 +73,7 @@ class ManageLegalPage extends ManageSettingsPage
                                         ->required($isRequired),
                                 ], 'terms'),
                             ]),
-                    ]),
+                    ])),
             ]);
     }
 }
