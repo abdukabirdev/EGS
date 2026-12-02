@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Offices\Tables;
 
+use App\Filament\Support\ContentReviewStatus;
 use App\Models\Office;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -31,6 +32,10 @@ class OfficesTable
                     ->boolean(),
                 ToggleColumn::make('is_active')
                     ->label('На сайте'),
+                ContentReviewStatus::column(),
+            ])
+            ->filters([
+                ContentReviewStatus::filter(),
             ])
             ->recordActions([
                 EditAction::make(),

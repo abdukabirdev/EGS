@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\PostCategories\Tables;
 
+use App\Filament\Support\ContentReviewStatus;
 use App\Models\PostCategory;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -26,6 +27,10 @@ class PostCategoriesTable
                     ->counts('posts'),
                 ToggleColumn::make('is_active')
                     ->label('В фильтре'),
+                ContentReviewStatus::column(),
+            ])
+            ->filters([
+                ContentReviewStatus::filter(),
             ])
             ->recordActions([
                 EditAction::make(),

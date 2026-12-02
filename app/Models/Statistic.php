@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\StatisticIcon;
+use App\Models\Concerns\HasContentReview;
 use App\Models\Concerns\HasDisplayOrder;
 use App\Models\Concerns\HasTranslations;
 use Database\Factories\StatisticFactory;
@@ -31,7 +32,7 @@ use Illuminate\Support\Carbon;
 class Statistic extends Model
 {
     /** @use HasFactory<StatisticFactory> */
-    use HasDisplayOrder, HasFactory, HasTranslations;
+    use HasContentReview, HasDisplayOrder, HasFactory, HasTranslations;
 
     /**
      * Get the attributes that should be cast.

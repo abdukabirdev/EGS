@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Posts\Tables;
 
+use App\Filament\Support\ContentReviewStatus;
 use App\Filament\Support\TranslatableSearch;
 use App\Models\Post;
 use Filament\Actions\BulkActionGroup;
@@ -39,10 +40,12 @@ class PostsTable
                     ->label('Главная новость'),
                 ToggleColumn::make('is_published')
                     ->label('Опубликовано'),
+                ContentReviewStatus::column(),
             ])
             ->filters([
                 TernaryFilter::make('is_published')
                     ->label('Опубликовано'),
+                ContentReviewStatus::filter(),
             ])
             ->recordActions([
                 EditAction::make(),

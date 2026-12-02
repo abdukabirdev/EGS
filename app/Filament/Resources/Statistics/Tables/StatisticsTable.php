@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Statistics\Tables;
 
+use App\Filament\Support\ContentReviewStatus;
 use App\Models\Statistic;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -32,6 +33,10 @@ class StatisticsTable
                     ->label('«О компании»'),
                 ToggleColumn::make('is_active')
                     ->label('На сайте'),
+                ContentReviewStatus::column(),
+            ])
+            ->filters([
+                ContentReviewStatus::filter(),
             ])
             ->recordActions([
                 EditAction::make(),

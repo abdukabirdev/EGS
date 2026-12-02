@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasContentReview;
 use App\Models\Concerns\HasDisplayOrder;
 use App\Models\Concerns\HasPublicFiles;
 use App\Models\Concerns\HasTranslations;
@@ -29,7 +30,7 @@ use Illuminate\Support\Carbon;
 class Certificate extends Model
 {
     /** @use HasFactory<CertificateFactory> */
-    use HasDisplayOrder, HasFactory, HasPublicFiles, HasTranslations;
+    use HasContentReview, HasDisplayOrder, HasFactory, HasPublicFiles, HasTranslations;
 
     /**
      * Get the attributes that should be cast.

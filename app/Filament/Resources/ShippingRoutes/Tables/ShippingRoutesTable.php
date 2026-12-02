@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ShippingRoutes\Tables;
 
 use App\Enums\TransportMode;
+use App\Filament\Support\ContentReviewStatus;
 use App\Models\ShippingRoute;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -31,6 +32,10 @@ class ShippingRoutesTable
                     ->state(fn (ShippingRoute $record): string => $record->translate('transit_time')),
                 ToggleColumn::make('is_active')
                     ->label('На сайте'),
+                ContentReviewStatus::column(),
+            ])
+            ->filters([
+                ContentReviewStatus::filter(),
             ])
             ->recordActions([
                 EditAction::make(),

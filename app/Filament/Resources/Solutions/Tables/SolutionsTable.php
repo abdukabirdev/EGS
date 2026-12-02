@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Solutions\Tables;
 
 use App\Filament\Resources\Solutions\SolutionResource;
+use App\Filament\Support\ContentReviewStatus;
 use App\Filament\Support\DeleteWhenUnused;
 use App\Models\Solution;
 use Filament\Actions\BulkActionGroup;
@@ -30,6 +31,10 @@ class SolutionsTable
                     ->label('На главной'),
                 ToggleColumn::make('is_active')
                     ->label('В каталоге'),
+                ContentReviewStatus::column(),
+            ])
+            ->filters([
+                ContentReviewStatus::filter(),
             ])
             ->recordActions([
                 EditAction::make(),

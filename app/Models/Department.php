@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasContentReview;
 use App\Models\Concerns\HasDisplayOrder;
 use App\Models\Concerns\HasTranslations;
 use Database\Factories\DepartmentFactory;
@@ -26,7 +27,7 @@ use Illuminate\Support\Carbon;
 class Department extends Model
 {
     /** @use HasFactory<DepartmentFactory> */
-    use HasDisplayOrder, HasFactory, HasTranslations;
+    use HasContentReview, HasDisplayOrder, HasFactory, HasTranslations;
 
     /**
      * Get the attributes that should be cast.

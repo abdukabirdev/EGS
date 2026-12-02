@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\FeatureIcon;
+use App\Models\Concerns\HasContentReview;
 use App\Models\Concerns\HasDisplayOrder;
 use App\Models\Concerns\HasPublicFiles;
 use App\Models\Concerns\HasTranslations;
@@ -51,7 +52,7 @@ use Illuminate\Support\Carbon;
 class Solution extends Model
 {
     /** @use HasFactory<SolutionFactory> */
-    use HasDisplayOrder, HasFactory, HasPublicFiles, HasTranslations;
+    use HasContentReview, HasDisplayOrder, HasFactory, HasPublicFiles, HasTranslations;
 
     /**
      * Get the attributes that should be cast.

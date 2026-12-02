@@ -7,6 +7,7 @@ use App\Filament\Resources\Statistics\Pages\EditStatistic;
 use App\Filament\Resources\Statistics\Pages\ListStatistics;
 use App\Filament\Resources\Statistics\Schemas\StatisticForm;
 use App\Filament\Resources\Statistics\Tables\StatisticsTable;
+use App\Filament\Support\HasContentReviewNavigation;
 use App\Models\Statistic;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -17,6 +18,8 @@ use UnitEnum;
 
 class StatisticResource extends Resource
 {
+    use HasContentReviewNavigation;
+
     protected static ?string $model = Statistic::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;

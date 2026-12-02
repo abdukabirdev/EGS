@@ -7,6 +7,7 @@ use App\Filament\Resources\Solutions\Pages\EditSolution;
 use App\Filament\Resources\Solutions\Pages\ListSolutions;
 use App\Filament\Resources\Solutions\Schemas\SolutionForm;
 use App\Filament\Resources\Solutions\Tables\SolutionsTable;
+use App\Filament\Support\HasContentReviewNavigation;
 use App\Models\Solution;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -17,6 +18,8 @@ use UnitEnum;
 
 class SolutionResource extends Resource
 {
+    use HasContentReviewNavigation;
+
     protected static ?string $model = Solution::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTruck;

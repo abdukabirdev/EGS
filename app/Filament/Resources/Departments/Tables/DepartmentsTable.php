@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Departments\Tables;
 
 use App\Filament\Resources\Departments\DepartmentResource;
+use App\Filament\Support\ContentReviewStatus;
 use App\Filament\Support\DeleteWhenUnused;
 use App\Models\Department;
 use Filament\Actions\BulkActionGroup;
@@ -27,6 +28,10 @@ class DepartmentsTable
                     ->counts('teamMembers'),
                 ToggleColumn::make('is_active')
                     ->label('На сайте'),
+                ContentReviewStatus::column(),
+            ])
+            ->filters([
+                ContentReviewStatus::filter(),
             ])
             ->recordActions([
                 EditAction::make(),

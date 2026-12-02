@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Certificates\Tables;
 
+use App\Filament\Support\ContentReviewStatus;
 use App\Models\Certificate;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -28,6 +29,10 @@ class CertificatesTable
                     ->description(fn (Certificate $record): ?string => $record->issuer),
                 ToggleColumn::make('is_active')
                     ->label('На сайте'),
+                ContentReviewStatus::column(),
+            ])
+            ->filters([
+                ContentReviewStatus::filter(),
             ])
             ->recordActions([
                 EditAction::make(),

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Advantages\Tables;
 
+use App\Filament\Support\ContentReviewStatus;
 use App\Models\Advantage;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -30,6 +31,10 @@ class AdvantagesTable
                     ->badge(),
                 ToggleColumn::make('is_active')
                     ->label('На сайте'),
+                ContentReviewStatus::column(),
+            ])
+            ->filters([
+                ContentReviewStatus::filter(),
             ])
             ->recordActions([
                 EditAction::make(),

@@ -7,6 +7,7 @@ use App\Filament\Resources\Advantages\Pages\EditAdvantage;
 use App\Filament\Resources\Advantages\Pages\ListAdvantages;
 use App\Filament\Resources\Advantages\Schemas\AdvantageForm;
 use App\Filament\Resources\Advantages\Tables\AdvantagesTable;
+use App\Filament\Support\HasContentReviewNavigation;
 use App\Models\Advantage;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -17,6 +18,8 @@ use UnitEnum;
 
 class AdvantageResource extends Resource
 {
+    use HasContentReviewNavigation;
+
     protected static ?string $model = Advantage::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCheckBadge;

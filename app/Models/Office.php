@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasContentReview;
 use App\Models\Concerns\HasDisplayOrder;
 use App\Models\Concerns\HasTranslations;
 use Database\Factories\OfficeFactory;
@@ -31,7 +32,7 @@ use Illuminate\Support\Carbon;
 class Office extends Model
 {
     /** @use HasFactory<OfficeFactory> */
-    use HasDisplayOrder, HasFactory, HasTranslations;
+    use HasContentReview, HasDisplayOrder, HasFactory, HasTranslations;
 
     /**
      * Get the attributes that should be cast.

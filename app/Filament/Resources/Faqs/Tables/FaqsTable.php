@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Faqs\Tables;
 
+use App\Filament\Support\ContentReviewStatus;
 use App\Models\Faq;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -24,6 +25,10 @@ class FaqsTable
                     ->wrap(),
                 ToggleColumn::make('is_active')
                     ->label('На сайте'),
+                ContentReviewStatus::column(),
+            ])
+            ->filters([
+                ContentReviewStatus::filter(),
             ])
             ->recordActions([
                 EditAction::make(),

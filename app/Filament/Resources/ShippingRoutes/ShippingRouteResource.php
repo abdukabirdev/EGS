@@ -7,6 +7,7 @@ use App\Filament\Resources\ShippingRoutes\Pages\EditShippingRoute;
 use App\Filament\Resources\ShippingRoutes\Pages\ListShippingRoutes;
 use App\Filament\Resources\ShippingRoutes\Schemas\ShippingRouteForm;
 use App\Filament\Resources\ShippingRoutes\Tables\ShippingRoutesTable;
+use App\Filament\Support\HasContentReviewNavigation;
 use App\Models\ShippingRoute;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -17,6 +18,8 @@ use UnitEnum;
 
 class ShippingRouteResource extends Resource
 {
+    use HasContentReviewNavigation;
+
     protected static ?string $model = ShippingRoute::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsRightLeft;

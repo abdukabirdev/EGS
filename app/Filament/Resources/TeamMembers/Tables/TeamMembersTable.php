@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\TeamMembers\Tables;
 
+use App\Filament\Support\ContentReviewStatus;
 use App\Models\Department;
 use App\Models\TeamMember;
 use Filament\Actions\BulkActionGroup;
@@ -37,6 +38,7 @@ class TeamMembersTable
                     ->label('Руководство'),
                 ToggleColumn::make('is_active')
                     ->label('На сайте'),
+                ContentReviewStatus::column(),
             ])
             ->filters([
                 SelectFilter::make('department_id')
@@ -45,6 +47,7 @@ class TeamMembersTable
                     ->getOptionLabelFromRecordUsing(fn (Department $record): string => $record->translate('name')),
                 TernaryFilter::make('is_leader')
                     ->label('Руководство'),
+                ContentReviewStatus::filter(),
             ])
             ->recordActions([
                 EditAction::make(),

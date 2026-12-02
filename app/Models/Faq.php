@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasContentReview;
 use App\Models\Concerns\HasDisplayOrder;
 use App\Models\Concerns\HasTranslations;
 use Database\Factories\FaqFactory;
@@ -25,7 +26,7 @@ use Illuminate\Support\Carbon;
 class Faq extends Model
 {
     /** @use HasFactory<FaqFactory> */
-    use HasDisplayOrder, HasFactory, HasTranslations;
+    use HasContentReview, HasDisplayOrder, HasFactory, HasTranslations;
 
     /**
      * Get the attributes that should be cast.

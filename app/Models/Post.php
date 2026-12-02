@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasContentReview;
 use App\Models\Concerns\HasPublicFiles;
 use App\Models\Concerns\HasTranslations;
 use Database\Factories\PostFactory;
@@ -37,7 +38,7 @@ use Illuminate\Support\Str;
 class Post extends Model
 {
     /** @use HasFactory<PostFactory> */
-    use HasFactory, HasPublicFiles, HasTranslations;
+    use HasContentReview, HasFactory, HasPublicFiles, HasTranslations;
 
     /**
      * Words a visitor reads per minute, for the "6 min read" estimate.
