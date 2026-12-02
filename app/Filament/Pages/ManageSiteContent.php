@@ -34,7 +34,7 @@ class ManageSiteContent extends ManageSettingsPage
 
     public static function groups(): array
     {
-        return ['hero', 'about', 'services', 'advantages', 'news', 'quote', 'footer', 'company', 'contacts', 'appearance', 'protection'];
+        return ['hero', 'about', 'services', 'advantages', 'news', 'quote', 'footer', 'company', 'contacts', 'seo', 'appearance', 'protection'];
     }
 
     public function form(Schema $schema): Schema
@@ -201,6 +201,60 @@ class ManageSiteContent extends ManageSettingsPage
                                         TextInput::make('contacts.telegram_channel')
                                             ->label('Telegram-канал (подписка на странице новостей)')
                                             ->url(),
+                                    ]),
+                            ]),
+                        Tab::make('SEO и аналитика')
+                            ->schema([
+                                Section::make('Факты о компании для поисковиков и ИИ')
+                                    ->description('Попадают в структурированные данные (schema.org) на каждой странице. Должны совпадать с реестром, Google-профилем и каталогами (Golden Pages, JCtrans, 2GIS).')
+                                    ->columns(2)
+                                    ->schema([
+                                        TextInput::make('seo.legal_name')
+                                            ->label('Юридическое название')
+                                            ->placeholder(StructuredData::COMPANY_DEFAULTS['legal_name']),
+                                        TextInput::make('seo.founding_year')
+                                            ->label('Год основания')
+                                            ->placeholder(StructuredData::COMPANY_DEFAULTS['founding_year'])
+                                            ->regex('/^\d{4}$/'),
+                                        TextInput::make('seo.tax_id')
+                                            ->label('ИНН')
+                                            ->maxLength(20),
+                                        TextInput::make('seo.activity_code')
+                                            ->label('ОКЭД (основной вид деятельности)')
+                                            ->placeholder('52.29')
+                                            ->maxLength(100),
+                                        TextInput::make('seo.customs_broker_license')
+                                            ->label('Лицензия таможенного брокера')
+                                            ->helperText('Номер и дата, как в документе.')
+                                            ->maxLength(150),
+                                        Textarea::make('seo.alternate_names')
+                                            ->label('Другие названия')
+                                            ->helperText('По одному в строке, например «Истлайн», «EGS Logistics».')
+                                            ->rows(2),
+                                        Textarea::make('seo.same_as')
+                                            ->label('Профили компании на других сайтах')
+                                            ->helperText('Ссылки по одной в строке: Google-профиль, Яндекс Карты, 2GIS, Golden Pages, JCtrans. Соцсети из вкладки «Контакты» добавляются сами.')
+                                            ->rows(3)
+                                            ->columnSpanFull(),
+                                    ]),
+                                Section::make('Аналитика и подтверждение сайта')
+                                    ->description('Счётчики подключаются, как только указан номер. Отправка любой из трёх форм сайта считается целью: событие generate_lead в Google Analytics и цели lead_contact, lead_quick_quote, lead_quote_request в Яндекс Метрике.')
+                                    ->columns(2)
+                                    ->schema([
+                                        TextInput::make('seo.ga4_id')
+                                            ->label('Google Analytics 4 (идентификатор потока)')
+                                            ->placeholder('G-XXXXXXXXXX')
+                                            ->regex('/^G-[A-Z0-9]+$/'),
+                                        TextInput::make('seo.yandex_metrika_id')
+                                            ->label('Номер счётчика Яндекс Метрики')
+                                            ->placeholder('12345678')
+                                            ->regex('/^\d+$/'),
+                                        TextInput::make('seo.google_site_verification')
+                                            ->label('Код подтверждения Google Search Console')
+                                            ->helperText('Значение content из meta-тега google-site-verification.'),
+                                        TextInput::make('seo.yandex_verification')
+                                            ->label('Код подтверждения Яндекс Вебмастера')
+                                            ->helperText('Значение content из meta-тега yandex-verification.'),
                                     ]),
                             ]),
                         Tab::make('Оформление')

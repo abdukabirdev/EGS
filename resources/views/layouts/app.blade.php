@@ -42,6 +42,10 @@
         @endforeach
         <meta name="twitter:card" content="summary_large_image">
 
+        <x-site.analytics />
+
+        <script type="application/ld+json">{!! StructuredData::toJson([...StructuredData::site(), ...($structuredData ?? [])]) !!}</script>
+
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
