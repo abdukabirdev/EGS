@@ -73,6 +73,7 @@ new class extends Component
         ]);
 
         $this->notifyStaff(new QuoteRequestReceived($quoteRequest));
+        $this->dispatch('lead-submitted', form: 'quick_quote');
 
         $this->reset(['from', 'to', 'cargoType', 'weight', 'phone']);
         $this->submitted = true;

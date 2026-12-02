@@ -59,6 +59,7 @@ new class extends Component
         ]);
 
         $this->notifyStaff(new ContactMessageReceived($contactMessage));
+        $this->dispatch('lead-submitted', form: 'contact');
 
         $this->reset(['name', 'phone', 'email', 'topic', 'message', 'consent']);
         $this->submitted = true;

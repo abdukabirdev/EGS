@@ -167,6 +167,7 @@ new class extends Component
         ]);
 
         $this->notifyStaff(new QuoteRequestReceived($quoteRequest));
+        $this->dispatch('lead-submitted', form: 'quote_request');
 
         $this->requestNumber = $quoteRequest->number();
         $this->requesterName = $validated['name'];
