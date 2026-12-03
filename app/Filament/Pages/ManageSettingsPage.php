@@ -177,11 +177,12 @@ abstract class ManageSettingsPage extends Page
     }
 
     /**
-     * The title and the short description at the top of the page.
+     * The title and the short description at the top of the page. A page whose template has its own default title
+     * can leave the title optional, so the form saves before the title is written.
      *
      * @return list<Component>
      */
-    protected function pageHeaderFields(string $group): array
+    protected function pageHeaderFields(string $group, bool $isTitleRequired = true): array
     {
         return [
             TranslatableTabs::make(fn (string $locale, bool $isRequired): array => [
@@ -189,7 +190,7 @@ abstract class ManageSettingsPage extends Page
                     ->label('Заголовок страницы')
                     ->helperText('Перенос строки сохраняется на сайте.')
                     ->rows(2)
-                    ->required($isRequired)
+                    ->required($isTitleRequired && $isRequired)
                     ->maxLength(120),
                 Textarea::make("{$group}.intro.{$locale}")
                     ->label('Описание под заголовком')

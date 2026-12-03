@@ -27,7 +27,7 @@ class ManageAboutPage extends ManageSettingsPage
 
     public static function groups(): array
     {
-        return ['about_page'];
+        return ['about_page', 'facts_page'];
     }
 
     public function form(Schema $schema): Schema
@@ -37,7 +37,7 @@ class ManageAboutPage extends ManageSettingsPage
             ->components([
                 Tabs::make('sections')
                     ->persistTabInQueryString()
-                    ->tabs([
+                    ->tabs($this->reviewTabs([
                         Tab::make('Заголовок')
                             ->schema($this->pageHeaderFields('about_page')),
                         Tab::make('Кто мы')
@@ -163,7 +163,13 @@ class ManageAboutPage extends ManageSettingsPage
                                         ->rows(2),
                                 ], 'leadership'),
                             ]),
-                    ]),
+                        Tab::make('Факты и реквизиты')
+                            ->schema([
+                                Section::make()
+                                    ->description('Отдельная страница /about/facts для поисковиков, ИИ-ассистентов и партнёров. Реквизиты (юрназвание, год, ИНН, ОКЭД, лицензия брокера) берутся из «Контент сайта → SEO и аналитика», адрес, телефон и почта — из контактов, офисы, цифры, услуги и направления — из своих разделов. Пустые строки на сайте не показываются.')
+                                    ->schema($this->pageHeaderFields('facts_page', isTitleRequired: false)),
+                            ]),
+                    ])),
             ]);
     }
 }

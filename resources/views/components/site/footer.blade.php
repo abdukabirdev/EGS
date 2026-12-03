@@ -102,7 +102,8 @@
                     @endif
                     <p>© {{ now()->year }} EGS Group. {{ __('All rights reserved.') }}</p>
                 </div>
-                <div class="flex justify-between md:gap-6 lg:gap-32">
+                <div class="flex flex-wrap justify-between gap-x-4 gap-y-2 md:gap-6 lg:gap-x-20">
+                    <a href="{{ localized_route('facts') }}" class="transition hover:text-white/70">{{ __('Company details') }}</a>
                     <a href="{{ localized_route('terms') }}" class="transition hover:text-white/70">{{ __('Terms of use') }}</a>
                     <a href="{{ localized_route('privacy') }}" class="transition hover:text-white/70">{{ __('Privacy Policy') }}</a>
                 </div>

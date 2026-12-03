@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 Localization::routes(function (): void {
     Route::livewire('/', 'pages::home')->name('home');
     Route::livewire('/about', 'pages::about')->name('about');
+    Route::livewire('/about/facts', 'pages::facts')->name('facts');
     Route::livewire('/solutions', 'pages::solutions.index')->name('solutions.index');
     Route::livewire('/solutions/{solution}', 'pages::solutions.show')->name('solutions.show');
     Route::livewire('/directions', 'pages::directions.index')->name('directions.index');
