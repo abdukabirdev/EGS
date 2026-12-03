@@ -1,6 +1,9 @@
 <?php
 
 use App\Enums\TransportMode;
+use App\Models\Direction;
+use App\Models\Post;
+use App\Models\PostCategory;
 use App\Models\Setting;
 use App\Models\ShippingRoute;
 use App\Models\Solution;
@@ -58,7 +61,23 @@ test('shows a service page with its facts, advantages and the quick quote form',
         ->assertSeeText('Fast delivery')
         ->assertSeeText('Air Freight')
         ->assertSeeLivewire('quick-quote-form')
-        ->assertSee(e(route('quote', ['service' => 'road-freight'])), false);
+        ->assertSee(e(route('en.quote', ['service' => 'road-freight'])), false);
+});
+
+test('splits a long overview into the opening next to the photo and sections with subheadings, and links the directions', function () {
+    $solution = Solution::factory()->create([
+        'overview_body' => ['en' => "Opening paragraph.\n\n## Routes and transit times\n\nFrom China in 10 days.\n\n## Documents\n\nCMR and invoice."],
+    ]);
+    $china = Direction::factory()->create(['title' => ['en' => 'Freight from China to Uzbekistan']]);
+    $hidden = Direction::factory()->inactive()->create();
+
+    $this->get(route('en.solutions.show', $solution))
+        ->assertOk()
+        ->assertSeeInOrder(['<p>Opening paragraph.</p>', 'Routes and transit times</h3>', '<p>From China in 10 days.</p>', 'Documents</h3>'], false)
+        ->assertDontSee('## ', false)
+        ->assertSee(route('en.directions.show', $china), false)
+        ->assertSeeText('Freight from China to Uzbekistan')
+        ->assertDontSee(route('en.directions.show', $hidden), false);
 });
 
 test('returns not found for a service that is not in the catalog', function () {

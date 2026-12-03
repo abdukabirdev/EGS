@@ -1,8 +1,13 @@
 <?php
 
 use App\Enums\FeatureIcon;
+use App\Models\Direction;
+use App\Models\Post;
 use App\Models\Setting;
 use App\Models\Solution;
+use App\Support\Seo;
+use App\Support\StructuredData;
+use App\Support\Translation;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -43,6 +48,28 @@ new class extends Component
     }
 
     /**
+     * The shipping directions, linked from the page.
+     *
+     * @return Collection<int, Direction>
+     */
+    #[Computed]
+    public function directions(): Collection
+    {
+        return Direction::query()->visible()->get();
+    }
+
+    /**
+     * The latest guides, linked from the page.
+     *
+     * @return Collection<int, Post>
+     */
+    #[Computed]
+    public function guides(): Collection
+    {
+        return Post::query()->published()->guides()->with('category')->limit(3)->get();
+    }
+
+    /**
      * Split a multi-paragraph text from the admin panel into paragraphs.
      *
      * @return list<string>
@@ -52,13 +79,57 @@ new class extends Component
         return Str::of((string) $text)->explode("\n\n")->map(fn (string $paragraph): string => trim($paragraph))->filter()->values()->all();
     }
 
+    /**
+     * The overview text split in two: the opening paragraphs, shown next to the photo, and the sections that start
+     * with a subheading (a paragraph beginning with "## "), shown below as an article across the page.
+     *
+     * @return array{0: list<string>, 1: list<string>}
+     */
+    public function overviewParts(?string $text): array
+    {
+        $paragraphs = $this->paragraphs($text);
+        $firstHeading = collect($paragraphs)->search(fn (string $paragraph): bool => str_starts_with($paragraph, '## '));
+
+        if ($firstHeading === false) {
+            return [$paragraphs, []];
+        }
+
+        return [array_slice($paragraphs, 0, $firstHeading), array_slice($paragraphs, $firstHeading)];
+    }
+
+    /**
+     * The questions and answers about the service in the current language.
+     *
+     * @return list<array{question: string, answer: string}>
+     */
+    public function faqItems(): array
+    {
+        return collect($this->solution->faqs ?? [])
+            ->map(fn (array $faq): array => ['question' => Translation::pick($faq['question'] ?? null), 'answer' => Translation::pick($faq['answer'] ?? null)])
+            ->filter(fn (array $faq): bool => filled($faq['question']) && filled($faq['answer']))
+            ->values()
+            ->all();
+    }
+
     public function render(): View
     {
+        $solution = $this->solution;
+        $url = localized_route('solutions.show', $solution);
+        $content = ['title' => $solution->translate('title'), 'seo_title' => $solution->translate('seo_title'), 'seo_description' => $solution->translate('seo_description')];
+
         return $this->view()
-            ->title($this->solution->translate('title').' — EGS Group')
+            ->title(Seo::title($content, $content['title']))
             ->layoutData([
-                'description' => $this->solution->translate('intro') ?: $this->solution->translate('summary'),
-                'image' => $this->solution->fileUrl('image'),
+                'description' => Seo::description($content) ?? ($solution->translate('intro') ?: $solution->translate('summary')),
+                'image' => $solution->fileUrl('image'),
+                'structuredData' => [
+                    StructuredData::breadcrumbs([
+                        localized_route('solutions.index') => Seo::name(Setting::localizedGroup('solutions_page'), __('Solutions')),
+                        $url => $content['title'],
+                    ]),
+                    StructuredData::service($solution, $url),
+                    ...($this->faqItems() !== [] ? [StructuredData::faqPage($this->faqItems())] : []),
+                ],
             ]);
     }
 };
@@ -69,6 +140,7 @@ new class extends Component
     $content = $this->content;
     $title = $solution->translate('title');
     $facts = $solution->translateList('facts');
+    [$lead, $details] = $this->overviewParts($solution->translate('overview_body'));
     $advantages = $solution->translateList('advantages');
 @endphp
 
@@ -80,16 +152,19 @@ new class extends Component
     />
 
     {{-- Service overview --}}
-    <section class="container-page flex flex-col gap-10 pt-16 pb-16 md:gap-12 md:pt-20 md:pb-20 lg:flex-row lg:items-stretch lg:gap-10 lg:pt-24 lg:pb-32">
+    <section @class([
+        'container-page flex flex-col gap-10 pt-16 pb-16 md:gap-12 md:pt-20 md:pb-20 lg:flex-row lg:items-stretch lg:gap-10 lg:pt-24',
+        'lg:pb-32' => blank($details),
+    ])>
         <div class="flex flex-col gap-6 md:gap-8 lg:w-[655px] lg:max-w-[48%] lg:shrink-0">
             <x-site.section-label>{{ __('Service overview') }}</x-site.section-label>
             @if (filled($heading = $solution->translate('overview_heading')))
                 <h2 class="text-[28px] leading-[1.2] font-medium tracking-[-0.04em] text-ink md:text-4xl lg:text-[40px]">{{ $heading }}</h2>
             @endif
 
-            @if (filled($body = $this->paragraphs($solution->translate('overview_body'))))
+            @if (filled($lead))
                 <div class="flex flex-col gap-4 text-base leading-[1.6] tracking-[-0.02em] text-ink md:text-lg md:leading-[30px]">
-                    @foreach ($body as $paragraph)
+                    @foreach ($lead as $paragraph)
                         <p>{{ $paragraph }}</p>
                     @endforeach
                 </div>
@@ -122,6 +197,23 @@ new class extends Component
         @endif
     </section>
 
+    {{-- The rest of the overview: sections with subheadings --}}
+    @if (filled($details))
+        <section class="container-page pb-16 md:pb-20 lg:pb-32">
+            <div class="border-t border-line pt-10 md:pt-12 lg:pt-16">
+                <div class="flex flex-col gap-4 text-base leading-[1.6] tracking-[-0.02em] text-ink md:text-lg md:leading-[30px] lg:max-w-[820px]">
+                    @foreach ($details as $paragraph)
+                        @if (str_starts_with($paragraph, '## '))
+                            <h3 @class(['text-2xl leading-[1.2] font-medium tracking-[-0.03em] md:text-[28px]', 'pt-6 md:pt-8' => ! $loop->first])>{{ Str::after($paragraph, '## ') }}</h3>
+                        @else
+                            <p>{{ $paragraph }}</p>
+                        @endif
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
     {{-- Advantages --}}
     @if (filled($advantages))
         <section class="bg-mist py-16 md:py-20 lg:py-32">
@@ -150,6 +242,26 @@ new class extends Component
             </div>
         </section>
     @endif
+
+    {{-- Questions about the service --}}
+    <x-site.faq-section :heading="__('Questions and answers')" :items="$this->faqItems()" id="service-faq" background="bg-white" card-background="bg-mist" />
+
+    {{-- Shipping directions --}}
+    @if ($this->directions->isNotEmpty())
+        <section class="container-page flex flex-col gap-6 pt-16 md:pt-20 lg:pt-32">
+            <x-site.section-label>{{ __('Shipping directions') }}</x-site.section-label>
+            <ul class="flex flex-wrap gap-3">
+                @foreach ($this->directions as $direction)
+                    <li wire:key="direction-{{ $direction->id }}">
+                        <a href="{{ localized_route('directions.show', $direction) }}" class="inline-flex min-h-11 items-center rounded-full border border-line px-5 py-2 text-base leading-[1.2] tracking-[-0.02em] text-ink transition-colors hover:border-heading hover:bg-heading hover:text-white">{{ $direction->translate('title') }}</a>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
+    {{-- Guides --}}
+    <x-site.guide-list :guides="$this->guides" class="pt-16 md:pt-20 lg:pt-32" />
 
     {{-- Other solutions --}}
     @if ($this->otherSolutions->isNotEmpty())
