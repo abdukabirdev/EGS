@@ -75,9 +75,9 @@ class SolutionForm
                                 ->maxLength(200),
                             Textarea::make("overview_body.{$locale}")
                                 ->label('Текст блока «Service overview»')
-                                ->helperText('Пустая строка между абзацами разделяет их.')
-                                ->rows(6)
-                                ->maxLength(3000),
+                                ->helperText('Пустая строка между абзацами разделяет их. Абзац, который начинается с «## », показывается как подзаголовок.')
+                                ->rows(12)
+                                ->maxLength(12000),
                             Textarea::make("advantages_heading.{$locale}")
                                 ->label('Заголовок блока преимуществ')
                                 ->helperText('Перенос строки сохраняется на сайте.')
