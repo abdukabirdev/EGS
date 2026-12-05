@@ -44,6 +44,13 @@ use Illuminate\Support\Carbon;
 ])]
 class Direction extends Model
 {
+    /**
+     * The texts that make the page: the page is written in a language when they have their own text there.
+     *
+     * @var list<string>
+     */
+    public const array MAIN_TEXT = ['title', 'overview_body'];
+
     /** @use HasFactory<DirectionFactory> */
     use HasContentReview, HasDisplayOrder, HasFactory, HasPublicFiles, HasTranslations;
 

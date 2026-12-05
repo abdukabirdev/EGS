@@ -21,6 +21,7 @@ new class extends Component
     public function mount(Direction $direction): void
     {
         abort_unless($direction->is_active, 404);
+        Seo::redirectToOwnSlug('direction', $direction->slug, localized_route('directions.show', $direction));
 
         $this->direction = $direction;
     }
@@ -91,6 +92,9 @@ new class extends Component
         return $this->view()
             ->title(Seo::title($content, $content['title']))
             ->layoutData([
+                'canonical' => $url,
+                'noindex' => ! $direction->isTranslatedTo(app()->getLocale()),
+                'alternateLocales' => $direction->translatedLocales(),
                 'description' => Seo::description($content) ?? ($direction->translate('intro') ?: $direction->translate('summary')),
                 'image' => $direction->fileUrl('image'),
                 'structuredData' => [
@@ -158,7 +162,7 @@ new class extends Component
             {{-- On desktop the photo takes the height of the text column instead of its own. --}}
             <x-site.reveal class="w-full lg:min-w-0 lg:flex-1">
                 <div class="reveal-open relative aspect-[681/748] w-full overflow-hidden bg-mist lg:aspect-auto lg:h-full">
-                    <img src="{{ $image }}" alt="{{ $title }}" class="reveal-zoom absolute inset-0 size-full object-cover">
+                    <x-site.img :src="$image" sizes="(min-width: 1024px) 50vw, 100vw" alt="{{ $title }}" class="reveal-zoom absolute inset-0 size-full object-cover" />
                 </div>
             </x-site.reveal>
         @endif

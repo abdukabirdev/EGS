@@ -8,11 +8,20 @@ namespace App\Support;
 class Translation
 {
     /**
-     * Pick the translation for the given locale, falling back to the fallback locale when it is empty.
+     * Fields that are never taken from another language: a search title or description in the wrong language is worse
+     * than none, as the page then falls back to its own heading and intro.
+     *
+     * @var list<string>
+     */
+    public const array WITHOUT_FALLBACK = ['seo_title', 'seo_description'];
+
+    /**
+     * Pick the translation for the given locale, falling back to the fallback locale when it is empty (unless the
+     * fallback is turned off).
      *
      * @param  array<string, string|null>|string|null  $translations
      */
-    public static function pick(array|string|null $translations, ?string $locale = null): string
+    public static function pick(array|string|null $translations, ?string $locale = null, bool $fallback = true): string
     {
         if (! is_array($translations)) {
             return (string) $translations;
@@ -20,9 +29,21 @@ class Translation
 
         $locale ??= app()->getLocale();
 
-        return (string) (filled($translations[$locale] ?? null)
-            ? $translations[$locale]
-            : ($translations[config('app.fallback_locale')] ?? ''));
+        if (filled($translations[$locale] ?? null)) {
+            return (string) $translations[$locale];
+        }
+
+        return $fallback ? (string) ($translations[config('app.fallback_locale')] ?? '') : '';
+    }
+
+    /**
+     * Whether the value has its own text in the given locale (not only through the fallback).
+     *
+     * @param  array<string, string|null>|string|null  $translations
+     */
+    public static function has(array|string|null $translations, ?string $locale = null): bool
+    {
+        return is_array($translations) ? filled($translations[$locale ?? app()->getLocale()] ?? null) : filled($translations);
     }
 
     /**
@@ -35,8 +56,8 @@ class Translation
     public static function resolveAll(array $values, ?string $locale = null): array
     {
         return collect($values)
-            ->map(fn (mixed $value): mixed => match (true) {
-                static::isTranslationMap($value) => static::pick($value, $locale),
+            ->map(fn (mixed $value, int|string $key): mixed => match (true) {
+                static::isTranslationMap($value) => static::pick($value, $locale, fallback: ! in_array($key, self::WITHOUT_FALLBACK, true)),
                 static::isItemList($value) => array_map(fn (array $item): array => static::resolveAll($item, $locale), $value),
                 default => $value,
             })

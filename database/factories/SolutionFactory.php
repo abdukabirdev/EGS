@@ -31,7 +31,7 @@ class SolutionFactory extends Factory
             'transit_time' => ['en' => '5–14 days'],
             'best_for' => ['en' => fake()->words(3, true)],
             'overview_heading' => ['en' => fake()->sentence(10)],
-            'overview_body' => ['en' => fake()->paragraphs(2, true)],
+            'overview_body' => ['en' => fake()->paragraphs(2, true), 'ru' => fake()->paragraphs(2, true), 'uz' => fake()->paragraphs(2, true)],
             'facts' => [
                 ['label' => ['en' => 'Transit time'], 'value' => ['en' => '5–14 days']],
                 ['label' => ['en' => 'Coverage'], 'value' => ['en' => '30+ countries']],

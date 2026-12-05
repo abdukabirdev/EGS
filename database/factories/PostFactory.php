@@ -28,7 +28,7 @@ class PostFactory extends Factory
             'image' => null,
             'image_caption' => null,
             'excerpt' => ['en' => fake()->sentence(20)],
-            'content' => ['en' => collect(range(1, 4))->map(fn (): string => '<p>'.fake()->paragraph().'</p>')->implode('')],
+            'content' => collect(['en', 'ru', 'uz'])->mapWithKeys(fn (string $locale): array => [$locale => collect(range(1, 4))->map(fn (): string => '<p>'.fake()->paragraph().'</p>')->implode('')])->all(),
             'is_published' => true,
             'is_featured' => false,
             'published_at' => fake()->dateTimeBetween('-1 year', '-1 day'),

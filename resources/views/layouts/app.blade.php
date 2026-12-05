@@ -7,7 +7,14 @@
     $pageDescription = filled($description ?? null)
         ? \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', strip_tags($description))), 300)
         : __('EGS Group — international cargo transportation by road, air, sea and rail across Asia, Europe and the Middle East.');
+    // Livewire's script runs after the page is parsed, so it doesn't hold back the first paint of the public pages.
+    \Livewire\Livewire::useScriptTagAttributes(['defer' => true]);
     $canonicalUrl = $canonical ?? Localization::switchUrl(app()->getLocale(), withQuery: false);
+    // The page in every language it is written in: a page may limit the languages (a record not translated yet) or
+    // give the addresses itself (a page of a list keeps its page number).
+    $alternateUrls = $alternates ?? collect($alternateLocales ?? Localization::locales())
+        ->mapWithKeys(fn (string $locale): array => [$locale => Localization::switchUrl($locale, withQuery: false)])
+        ->all();
 @endphp
 
 <!DOCTYPE html>
@@ -22,11 +29,15 @@
             <meta name="robots" content="noindex, follow">
         @endif
 
-        <link rel="canonical" href="{{ $canonicalUrl }}">
-        @foreach (Localization::locales() as $locale)
-            <link rel="alternate" hreflang="{{ $locale }}" href="{{ Localization::switchUrl($locale, withQuery: false) }}">
-        @endforeach
-        <link rel="alternate" hreflang="x-default" href="{{ Localization::switchUrl(Localization::defaultLocale(), withQuery: false) }}">
+        @unless ($noindex ?? false)
+            <link rel="canonical" href="{{ $canonicalUrl }}">
+        @endunless
+        @if (! ($noindex ?? false) && count($alternateUrls) > 1)
+            @foreach ($alternateUrls as $locale => $alternateUrl)
+                <link rel="alternate" hreflang="{{ $locale }}" href="{{ $alternateUrl }}">
+            @endforeach
+            <link rel="alternate" hreflang="x-default" href="{{ $alternateUrls[Localization::defaultLocale()] ?? reset($alternateUrls) }}">
+        @endif
 
         <meta property="og:type" content="{{ $ogType ?? 'website' }}">
         <meta property="og:site_name" content="EGS Group">
@@ -35,7 +46,7 @@
         <meta property="og:url" content="{{ $canonicalUrl }}">
         <meta property="og:image" content="{{ $image ?? asset('images/hero-earth.jpg') }}">
         <meta property="og:locale" content="{{ Localization::openGraphLocale() }}">
-        @foreach (Localization::locales() as $locale)
+        @foreach (array_keys($alternateUrls) as $locale)
             @if ($locale !== app()->getLocale())
                 <meta property="og:locale:alternate" content="{{ Localization::openGraphLocale($locale) }}">
             @endif
@@ -49,6 +60,7 @@
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <link rel="manifest" href="/site.webmanifest">
 
         @fonts
 

@@ -16,6 +16,7 @@ new class extends Component
     public function mount(Post $post): void
     {
         abort_unless($post->isVisible(), 404);
+        Seo::redirectToOwnSlug('post', $post->slug, localized_route('news.show', $post));
 
         $this->post = $post->load('category');
     }
@@ -51,6 +52,9 @@ new class extends Component
         return $this->view()
             ->title(Seo::title($content, $content['title']))
             ->layoutData([
+                'canonical' => $url,
+                'noindex' => ! $post->isTranslatedTo(app()->getLocale()),
+                'alternateLocales' => $post->translatedLocales(),
                 'description' => Seo::description($content) ?? $post->translate('excerpt'),
                 'image' => $post->fileUrl('image'),
                 'ogType' => 'article',
@@ -120,7 +124,7 @@ new class extends Component
                             {{-- The video plays in place of the cover, which stays its poster; it is only loaded once it is played. --}}
                             <video src="{{ $video }}" @if ($image) poster="{{ $image }}" @endif controls playsinline preload="none" class="aspect-[900/540] w-full object-contain"></video>
                         @else
-                            <img src="{{ $image }}" alt="{{ $title }}" class="reveal-zoom aspect-[900/540] w-full object-cover">
+                            <x-site.img :src="$image" sizes="(min-width: 1024px) 900px, 100vw" alt="{{ $title }}" class="reveal-zoom aspect-[900/540] w-full object-cover" />
                         @endif
                     </div>
                     @if (filled($caption = $post->translate('image_caption')))
@@ -173,7 +177,7 @@ new class extends Component
                             <li wire:key="other-post-{{ $other->id }}" class="group relative flex gap-5 border-b border-line py-5">
                                 <div class="h-[104px] w-[120px] shrink-0 overflow-hidden bg-mist">
                                     @if ($thumbnail = $other->fileUrl('image'))
-                                        <img src="{{ $thumbnail }}" alt="" loading="lazy" class="size-full object-cover">
+                                        <x-site.img :src="$thumbnail" alt="" loading="lazy" class="size-full object-cover" />
                                     @endif
                                 </div>
                                 <div class="flex flex-col gap-2.5">
@@ -194,11 +198,11 @@ new class extends Component
             </x-site.button>
 
             <div class="relative isolate flex flex-col items-start gap-6 overflow-hidden rounded-2xl bg-night p-6 text-white md:p-8">
-                <img src="{{ asset('images/footer-earth.jpg') }}" alt="" loading="lazy" class="absolute inset-0 -z-20 size-full object-cover object-right opacity-70">
+                <x-site.img :src="asset('images/footer-earth.jpg')" alt="" loading="lazy" class="absolute inset-0 -z-20 size-full object-cover object-right opacity-70" />
                 <div class="absolute inset-0 -z-10 bg-linear-to-r from-night via-night/80 to-night/30"></div>
                 <div class="flex flex-col gap-3">
                     <p class="font-mono text-xs leading-none text-white/60 uppercase">{{ $content['cta_label'] ?? __('Shipping on this route?') }}</p>
-                    <p class="text-2xl leading-[1.25] tracking-[-0.03em] md:text-[28px]">{{ $content['cta_heading'] ?? __('Get a quote for your route within 2 hours.') }}</p>
+                    <p class="text-2xl leading-[1.25] tracking-[-0.03em] md:text-[28px]">{{ $content['cta_heading'] ?? __('Get a quote for your route within 2 working hours.') }}</p>
                 </div>
                 <x-site.button :href="localized_route('quote')" variant="white" icon="arrow-up-right">{{ __('Request a quote') }}</x-site.button>
             </div>

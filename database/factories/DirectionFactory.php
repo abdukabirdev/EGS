@@ -29,7 +29,7 @@ class DirectionFactory extends Factory
             'intro' => ['en' => fake()->sentence(14)],
             'transit_time' => ['en' => '10–20 days'],
             'overview_heading' => ['en' => fake()->sentence(8)],
-            'overview_body' => ['en' => fake()->paragraphs(2, true)],
+            'overview_body' => ['en' => fake()->paragraphs(2, true), 'ru' => fake()->paragraphs(2, true), 'uz' => fake()->paragraphs(2, true)],
             'facts' => [
                 ['label' => ['en' => 'Transit time'], 'value' => ['en' => '10–20 days']],
             ],

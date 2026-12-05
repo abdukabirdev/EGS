@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Str;
 
 /**
@@ -36,6 +37,19 @@ class Seo
     public static function description(array $content, string $fallbackKey = 'intro'): ?string
     {
         return static::oneLine($content['seo_description'] ?? null) ?: (static::oneLine($content[$fallbackKey] ?? null) ?: null);
+    }
+
+    /**
+     * Send an address that found the record by another spelling of its slug (`/solutions/Road-Freight`: the database
+     * compares slugs case-insensitively) to the page's own address, so search engines see one copy of the page.
+     */
+    public static function redirectToOwnSlug(string $parameter, string $slug, string $url): void
+    {
+        $requested = request()->route()?->originalParameter($parameter);
+
+        if ($requested !== null && $requested !== $slug) {
+            throw new HttpResponseException(redirect()->to($url, 301));
+        }
     }
 
     public static function oneLine(mixed $text): string

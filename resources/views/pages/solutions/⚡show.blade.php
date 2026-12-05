@@ -21,6 +21,7 @@ new class extends Component
     public function mount(Solution $solution): void
     {
         abort_unless($solution->is_active, 404);
+        Seo::redirectToOwnSlug('solution', $solution->slug, localized_route('solutions.show', $solution));
 
         $this->solution = $solution;
     }
@@ -120,6 +121,9 @@ new class extends Component
         return $this->view()
             ->title(Seo::title($content, $content['title']))
             ->layoutData([
+                'canonical' => $url,
+                'noindex' => ! $solution->isTranslatedTo(app()->getLocale()),
+                'alternateLocales' => $solution->translatedLocales(),
                 'description' => Seo::description($content) ?? ($solution->translate('intro') ?: $solution->translate('summary')),
                 'image' => $solution->fileUrl('image'),
                 'structuredData' => [
@@ -191,7 +195,7 @@ new class extends Component
             {{-- On desktop the photo takes the height of the text column instead of its own. --}}
             <x-site.reveal class="w-full lg:min-w-0 lg:flex-1">
                 <div class="reveal-open relative aspect-[681/748] w-full overflow-hidden bg-mist lg:aspect-auto lg:h-full">
-                    <img src="{{ $image }}" alt="{{ $title }}" class="reveal-zoom absolute inset-0 size-full object-cover">
+                    <x-site.img :src="$image" sizes="(min-width: 1024px) 50vw, 100vw" alt="{{ $title }}" class="reveal-zoom absolute inset-0 size-full object-cover" />
                 </div>
             </x-site.reveal>
         @endif
@@ -274,7 +278,7 @@ new class extends Component
                         <div class="reveal-open aspect-[326/260] overflow-hidden bg-mist">
                             @if ($image = $other->fileUrl('image'))
                                 <div class="size-full transition duration-500 group-hover:scale-105">
-                                    <img src="{{ $image }}" alt="" loading="lazy" class="reveal-zoom size-full object-cover">
+                                    <x-site.img :src="$image" alt="" loading="lazy" class="reveal-zoom size-full object-cover" />
                                 </div>
                             @endif
                         </div>
@@ -300,7 +304,7 @@ new class extends Component
         <div class="flex flex-col gap-10 rounded-2xl bg-night p-6 text-white md:p-10 lg:gap-12 lg:p-16 xl:flex-row xl:justify-between">
             <div class="flex flex-col gap-6 lg:max-w-[584px] xl:pt-2">
                 <x-site.section-label dark class="text-white/60!">{{ __('Request a quote') }}</x-site.section-label>
-                <h2 class="text-[32px] leading-[1.2] font-medium tracking-[-0.04em] md:text-5xl lg:text-[52px]">{{ $solution->translate('quote_heading') ?: __('Get a quote within 2 hours.') }}</h2>
+                <h2 class="text-[32px] leading-[1.2] font-medium tracking-[-0.04em] md:text-5xl lg:text-[52px]">{{ $solution->translate('quote_heading') ?: __('Get a quote within 2 working hours.') }}</h2>
                 @if (filled($content['quote_text'] ?? null))
                     <p class="text-base leading-[1.4] tracking-[-0.02em] text-white/60 md:text-lg">{{ $content['quote_text'] }}</p>
                 @endif

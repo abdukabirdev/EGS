@@ -39,6 +39,13 @@ use Illuminate\Support\Str;
 #[Fillable(['title', 'slug', 'post_category_id', 'image', 'video', 'image_caption', 'excerpt', 'content', 'seo_title', 'seo_description', 'is_published', 'is_featured', 'published_at'])]
 class Post extends Model
 {
+    /**
+     * The texts that make the page: the page is written in a language when they have their own text there.
+     *
+     * @var list<string>
+     */
+    public const array MAIN_TEXT = ['title', 'content'];
+
     /** @use HasFactory<PostFactory> */
     use HasContentReview, HasFactory, HasPublicFiles, HasTranslations;
 

@@ -7,6 +7,8 @@ use App\Models\Post;
 use App\Models\Setting;
 use App\Models\Solution;
 use App\Models\User;
+use App\Support\Seo;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
 
@@ -133,4 +135,70 @@ test('answers the questions about a service on its page and for search engines',
         ->assertDontSeeText('Без ответа');
 
     expect(structuredNode($response, 'FAQPage')['mainEntity'])->toHaveCount(1);
+});
+
+test('sends another spelling of a slug to the page address', function () {
+    // MySQL finds the record by any letter case; the in-memory database of the tests does not, so the check is called directly.
+    Route::get('/slug-probe/{slug}', function (): string {
+        Seo::redirectToOwnSlug('slug', 'road-freight', url('/en/solutions/road-freight'));
+
+        return 'own address';
+    });
+
+    $this->get('/slug-probe/Road-Freight')->assertStatus(301)->assertRedirect(url('/en/solutions/road-freight'));
+    $this->get('/slug-probe/road-freight')->assertOk()->assertSee('own address');
+
+    Solution::factory()->create(['slug' => 'road-freight']);
+
+    $this->get('/en/solutions/road-freight')
+        ->assertOk()
+        ->assertSee('<link rel="canonical" href="'.url('/en/solutions/road-freight').'">', false);
+});
+
+test('keeps a record out of search engines in a language it is not written in', function () {
+    Post::factory()->create([
+        'slug' => 'english-only',
+        'title' => ['en' => 'English story', 'ru' => null, 'uz' => null],
+        'content' => ['en' => '<p>Only in English.</p>', 'ru' => null, 'uz' => null],
+    ]);
+
+    $this->get('/uz/news/english-only')
+        ->assertOk()
+        ->assertSee('<meta name="robots" content="noindex, follow">', false)
+        ->assertDontSee('<link rel="alternate" hreflang', false)
+        ->assertDontSee('<link rel="canonical"', false);
+
+    $this->get('/en/news/english-only')
+        ->assertOk()
+        ->assertDontSee('<meta name="robots"', false)
+        ->assertDontSee('<link rel="alternate" hreflang="uz"', false);
+});
+
+test('never shows a search title in another language', function () {
+    Solution::factory()->create([
+        'slug' => 'road-freight',
+        'title' => ['en' => 'Road freight', 'ru' => 'Автоперевозки', 'uz' => 'Avtomobil tashuvi'],
+        'seo_title' => ['en' => 'Road freight from Europe — EGS'],
+    ]);
+
+    $this->get('/solutions/road-freight')->assertOk()->assertSee('<title>Автоперевозки — EGS Group</title>', false);
+    $this->get('/en/solutions/road-freight')->assertOk()->assertSee('<title>Road freight from Europe — EGS</title>', false);
+});
+
+test('gives every office its country, postal code and opening hours', function () {
+    Office::factory()->create([
+        'city' => ['en' => 'Vilnius', 'ru' => 'Вильнюс'],
+        'address' => ['en' => 'Ugniagesių g. 14, LT-02244 Vilnius, Lithuania', 'ru' => 'ул. Угнягясю, 14, LT-02244 Вильнюс, Литва'],
+        'working_hours' => ['en' => 'Mon–Fri, 09:00–18:00'],
+    ]);
+
+    $office = structuredNode($this->get(route('home'))->assertOk(), 'Organization')['department'][0];
+
+    expect($office)
+        ->openingHours->toBe('Mo-Fr 09:00-18:00')
+        ->and($office['address'])->toMatchArray(['addressCountry' => 'LT', 'postalCode' => 'LT-02244']);
+});
+
+test('leaves the questions out of the about page data when there are none', function () {
+    expect(structuredNode($this->get(route('about'))->assertOk(), 'FAQPage'))->toBeNull();
 });
