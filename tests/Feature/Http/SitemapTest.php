@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Post;
+use App\Models\Setting;
 use App\Models\Solution;
 
 test('lists every page in every language with its translations', function () {
@@ -9,9 +10,32 @@ test('lists every page in every language with its translations', function () {
         ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
         ->assertSee('<loc>'.url('/en/about').'</loc>', false)
         ->assertSee('<loc>'.url('/about').'</loc>', false)
-        ->assertSee('<loc>'.url('/uz/privacy').'</loc>', false)
         ->assertSee('<xhtml:link rel="alternate" hreflang="uz" href="'.url('/uz/about').'" />', false)
         ->assertDontSee('/vacancies', false);
+});
+
+test('lists the legal pages only once they are open to search engines', function () {
+    $this->get('/sitemap.xml')->assertOk()->assertDontSee(url('/privacy'), false)->assertDontSee(url('/en/terms'), false);
+
+    Setting::factory()->create(['key' => 'legal_page', 'value' => ['noindex' => false]]);
+
+    $this->get('/sitemap.xml')->assertOk()->assertSee('<loc>'.url('/uz/privacy').'</loc>', false)->assertSee('<loc>'.url('/en/terms').'</loc>', false);
+});
+
+test('lists a record only in the languages it is written in, with the date of its last change', function () {
+    $this->travelTo('2026-12-01 10:00');
+    Post::factory()->create([
+        'slug' => 'english-only',
+        'title' => ['en' => 'English story', 'ru' => null, 'uz' => null],
+        'content' => ['en' => '<p>Only in English.</p>', 'ru' => null, 'uz' => null],
+    ]);
+
+    $this->get('/sitemap.xml')
+        ->assertOk()
+        ->assertSee('<loc>'.url('/en/news/english-only').'</loc>', false)
+        ->assertDontSee(url('/news/english-only'), false)
+        ->assertDontSee(url('/uz/news/english-only'), false)
+        ->assertSee('<lastmod>2026-12-01T10:00:00', false);
 });
 
 test('lists the visible services and published posts only', function () {
@@ -33,6 +57,23 @@ test('keeps crawlers out of the admin panel and points them to the sitemap', fun
         ->assertOk()
         ->assertSee('Disallow: /admin', false)
         ->assertSee('Sitemap: '.url('/sitemap.xml'), false);
+});
+
+test('closes a copy of the website that must not be indexed to every crawler', function () {
+    config(['app.indexable' => false]);
+
+    $this->get('/robots.txt')->assertOk()->assertSee('User-agent: *
+Disallow: /
+', false)->assertDontSee('Sitemap:', false);
+    $this->get('/')->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+});
+
+test('lets the live website be indexed', function () {
+    $this->get('/')->assertOk()->assertHeaderMissing('X-Robots-Tag');
+});
+
+test('tells Yandex that tracking parameters do not make another page', function () {
+    $this->get('/robots.txt')->assertOk()->assertSeeInOrder(['User-agent: Yandex', 'Clean-param: utm_source&utm_medium'], false);
 });
 
 test('welcomes the crawlers of AI search and assistants', function () {

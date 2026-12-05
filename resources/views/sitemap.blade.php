@@ -7,7 +7,7 @@
 @foreach ($entry['urls'] as $locale => $alternate)
         <xhtml:link rel="alternate" hreflang="{{ $locale }}" href="{{ $alternate }}" />
 @endforeach
-        <xhtml:link rel="alternate" hreflang="x-default" href="{{ $entry['urls'][$defaultLocale] }}" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="{{ $entry['urls'][$defaultLocale] ?? reset($entry['urls']) }}" />
 @if ($entry['updated_at'])
         <lastmod>{{ $entry['updated_at']->toAtomString() }}</lastmod>
 @endif
