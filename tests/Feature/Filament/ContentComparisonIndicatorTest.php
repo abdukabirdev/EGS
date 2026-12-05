@@ -50,7 +50,7 @@ test('marks the edited texts of a list record against its original', function ()
 
     Livewire::test(EditFaq::class, ['record' => $faq->getRouteKey()])
         ->callAction(TestAction::make('restoreOriginalText')->schemaComponent('translations-ru.answer.ru'))
-        ->assertSchemaStateSet(['answer.ru' => 'Отправьте маршрут, тип груза, вес и габариты через форму расчёта или позвоните менеджеру. Мы сравним перевозчиков и виды транспорта и пришлём подробный расчёт — обычно в течение нескольких часов в рабочие дни.']);
+        ->assertSchemaStateSet(['answer.ru' => 'Отправьте маршрут, тип груза, вес и габариты через форму расчёта или позвоните менеджеру. Мы сравним перевозчиков и виды транспорта и пришлём подробный расчёт в течение 2 рабочих часов.']);
 });
 
 test('leaves the fields of other admin pages unmarked', function () {

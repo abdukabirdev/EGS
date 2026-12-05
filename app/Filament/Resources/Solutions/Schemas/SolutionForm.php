@@ -88,7 +88,7 @@ class SolutionForm
                                 ->maxLength(200),
                             TextInput::make("quote_heading.{$locale}")
                                 ->label('Заголовок формы быстрого расчёта')
-                                ->placeholder('Get a road freight quote within 2 hours.')
+                                ->placeholder('Get a road freight quote within 2 working hours.')
                                 ->maxLength(120),
                         ], 'page'),
                         Repeater::make('facts')

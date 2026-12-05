@@ -62,9 +62,9 @@ class HomePageSeeder extends Seeder
             ],
             'about' => [
                 'body' => [
-                    'en' => 'We organise road, rail, air, container and multimodal transport. We work across the CIS, Europe, China, Southeast Asia, Turkey and other regions of the world. We consolidate cargo and move equipment as well as temperature-controlled, regulated and special cargo.',
-                    'ru' => "Мы организуем автомобильные, железнодорожные, авиационные,\nконтейнерные и мультимодальные перевозки.\nРаботаем по направлениям СНГ, Европа, Китай, Юго-Восточная\nАзия, Турция и другие регионы мира.\nОрганизуем консолидацию грузов, перевозку оборудования,\nтемпературных, режимных и специальных грузов.",
-                    'uz' => 'Avtomobil, temir yoʻl, havo, konteyner va multimodal tashishlarni tashkil qilamiz. MDH, Yevropa, Xitoy, Janubi-Sharqiy Osiyo, Turkiya va dunyoning boshqa mintaqalari yoʻnalishlarida ishlaymiz. Yuklarni konsolidatsiya qilamiz, uskunalar, harorat rejimidagi, maxsus rejimli va maxsus yuklarni tashiymiz.',
+                    'en' => 'We organise road, rail, air, container and multimodal transport. We work with China, Turkey, Russia, Europe, South Korea and Central Asia. We consolidate cargo and move equipment as well as temperature-controlled, regulated and special cargo.',
+                    'ru' => "Мы организуем автомобильные, железнодорожные, авиационные,\nконтейнерные и мультимодальные перевозки.\nРаботаем по направлениям Китай, Турция, Россия, Европа,\nЮжная Корея и Центральная Азия.\nОрганизуем консолидацию грузов, перевозку оборудования,\nтемпературных, режимных и специальных грузов.",
+                    'uz' => 'Avtomobil, temir yoʻl, havo, konteyner va multimodal tashishlarni tashkil qilamiz. Xitoy, Turkiya, Rossiya, Yevropa, Janubiy Koreya va Markaziy Osiyo yoʻnalishlarida ishlaymiz. Yuklarni konsolidatsiya qilamiz, uskunalar, harorat rejimidagi, maxsus rejimli va maxsus yuklarni tashiymiz.',
                 ],
                 'image' => $this->storeImage('egs-anniversary.jpg', 'site'),
                 'heading' => [
@@ -289,9 +289,9 @@ class HomePageSeeder extends Seeder
                     'uz' => 'Markaziy Osiyo, Yevropa va MDH boʻylab ishonchli FTL va LTL tashuvlari — bitta jamoa rejalashtiradi, kuzatadi va yetkazadi.',
                 ],
                 'transit_time' => [
-                    'en' => '5–14 days',
-                    'ru' => '5–14 дней',
-                    'uz' => '5–14 kun',
+                    'en' => '1–20 days',
+                    'ru' => '1–20 дней',
+                    'uz' => '1–20 kun',
                 ],
                 'best_for' => [
                     'en' => 'Regular B2B supplies',
@@ -316,9 +316,9 @@ class HomePageSeeder extends Seeder
                             'uz' => 'Yetkazish muddati',
                         ],
                         'value' => [
-                            'en' => '5–14 days',
-                            'ru' => '5–14 дней',
-                            'uz' => '5–14 kun',
+                            'en' => '1–20 days',
+                            'ru' => '1–20 дней',
+                            'uz' => '1–20 kun',
                         ],
                     ],
                     [
@@ -449,9 +449,9 @@ class HomePageSeeder extends Seeder
                     ],
                 ],
                 'quote_heading' => [
-                    'en' => 'Get a road freight quote within 2 hours.',
-                    'ru' => 'Расчёт автоперевозки за 2 часа.',
-                    'uz' => 'Avtomobil tashuvi narxini 2 soatda oling.',
+                    'en' => 'Get a road freight quote within 2 working hours.',
+                    'ru' => 'Расчёт автоперевозки за 2 рабочих часа.',
+                    'uz' => 'Avtomobil tashuvi narxini 2 ish soatida oling.',
                 ],
                 'image' => $this->storeImage('solution-road.jpg', 'solutions'),
                 'sort_order' => 0,
@@ -641,9 +641,9 @@ class HomePageSeeder extends Seeder
                     ],
                 ],
                 'quote_heading' => [
-                    'en' => 'Get an air freight quote within 2 hours.',
-                    'ru' => 'Расчёт авиаперевозки за 2 часа.',
-                    'uz' => 'Havo tashuvi narxini 2 soatda oling.',
+                    'en' => 'Get an air freight quote within 2 working hours.',
+                    'ru' => 'Расчёт авиаперевозки за 2 рабочих часа.',
+                    'uz' => 'Havo tashuvi narxini 2 ish soatida oling.',
                 ],
                 'image' => $this->storeImage('news-shipping.jpg', 'solutions'),
                 'sort_order' => 1,
@@ -663,19 +663,19 @@ class HomePageSeeder extends Seeder
                     'uz' => 'Yirik portlar orqali tejamkor FCL va LCL dengiz tashuvi, «eshikdan eshikkacha» variantlari bilan.',
                 ],
                 'summary' => [
-                    'en' => 'FCL and LCL shipping via ports in China, the UAE and Turkey, with inland delivery to your warehouse.',
-                    'ru' => 'FCL- и LCL-перевозки через порты Китая, ОАЭ и Турции с доставкой до вашего склада.',
-                    'uz' => 'Xitoy, BAA va Turkiya portlari orqali FCL va LCL tashuvlari, omboringizgacha yetkazish bilan.',
+                    'en' => 'FCL and LCL shipping via ports in China, Turkey, Georgia, the UAE, Iran and the Baltics, with inland delivery to your warehouse.',
+                    'ru' => 'FCL- и LCL-перевозки через порты Китая, Турции, Грузии, ОАЭ, Ирана и Балтии с доставкой до вашего склада.',
+                    'uz' => 'Xitoy, Turkiya, Gruziya, BAA, Eron va Boltiqboʻyi portlari orqali FCL va LCL tashuvlari, omboringizgacha yetkazish bilan.',
                 ],
                 'intro' => [
-                    'en' => 'FCL and LCL sea freight through the ports of China, the UAE and Turkey — with inland delivery to your warehouse.',
-                    'ru' => 'Морские перевозки FCL и LCL через порты Китая, ОАЭ и Турции — с доставкой до вашего склада.',
-                    'uz' => 'Xitoy, BAA va Turkiya portlari orqali FCL va LCL dengiz tashuvi — omboringizgacha yetkazish bilan.',
+                    'en' => 'FCL and LCL sea freight through the ports of China, Turkey, Georgia, the UAE, Iran and the Baltics — with inland delivery to your warehouse.',
+                    'ru' => 'Морские перевозки FCL и LCL через порты Китая, Турции, Грузии, ОАЭ, Ирана и Балтии — с доставкой до вашего склада.',
+                    'uz' => 'Xitoy, Turkiya, Gruziya, BAA, Eron va Boltiqboʻyi portlari orqali FCL va LCL dengiz tashuvi — omboringizgacha yetkazish bilan.',
                 ],
                 'transit_time' => [
-                    'en' => '25–45 days',
-                    'ru' => '25–45 дней',
-                    'uz' => '25–45 kun',
+                    'en' => '30–45 days',
+                    'ru' => '30–45 дней',
+                    'uz' => '30–45 kun',
                 ],
                 'best_for' => [
                     'en' => 'Large volumes at low cost',
@@ -700,9 +700,9 @@ class HomePageSeeder extends Seeder
                             'uz' => 'Yetkazish muddati',
                         ],
                         'value' => [
-                            'en' => '25–45 days',
-                            'ru' => '25–45 дней',
-                            'uz' => '25–45 kun',
+                            'en' => '30–45 days',
+                            'ru' => '30–45 дней',
+                            'uz' => '30–45 kun',
                         ],
                     ],
                     [
@@ -712,9 +712,9 @@ class HomePageSeeder extends Seeder
                             'uz' => 'Portlar',
                         ],
                         'value' => [
-                            'en' => 'China · UAE · Turkey',
-                            'ru' => 'Китай · ОАЭ · Турция',
-                            'uz' => 'Xitoy · BAA · Turkiya',
+                            'en' => 'China · Turkey · Georgia · UAE · Iran · Baltics',
+                            'ru' => 'Китай · Турция · Грузия · ОАЭ · Иран · Балтия',
+                            'uz' => 'Xitoy · Turkiya · Gruziya · BAA · Eron · Boltiqboʻyi',
                         ],
                     ],
                     [
@@ -833,9 +833,9 @@ class HomePageSeeder extends Seeder
                     ],
                 ],
                 'quote_heading' => [
-                    'en' => 'Get a sea freight quote within 2 hours.',
-                    'ru' => 'Расчёт морской перевозки за 2 часа.',
-                    'uz' => 'Dengiz tashuvi narxini 2 soatda oling.',
+                    'en' => 'Get a sea freight quote within 2 working hours.',
+                    'ru' => 'Расчёт морской перевозки за 2 рабочих часа.',
+                    'uz' => 'Dengiz tashuvi narxini 2 ish soatida oling.',
                 ],
                 'image' => $this->storeImage('advantage-experience.jpg', 'solutions'),
                 'sort_order' => 2,
@@ -865,9 +865,9 @@ class HomePageSeeder extends Seeder
                     'uz' => 'Xitoy — Markaziy Osiyo — Yevropa yoʻlagi boʻylab konteyner va vagon tashuvlari: dengizdan tez, havodan arzon.',
                 ],
                 'transit_time' => [
-                    'en' => '12–20 days',
-                    'ru' => '12–20 дней',
-                    'uz' => '12–20 kun',
+                    'en' => '10–16 days from Russia, 15–25 from China',
+                    'ru' => '10–16 дней из России, 15–25 из Китая',
+                    'uz' => 'Rossiyadan 10–16, Xitoydan 15–25 kun',
                 ],
                 'best_for' => [
                     'en' => 'Containers on long routes',
@@ -892,9 +892,9 @@ class HomePageSeeder extends Seeder
                             'uz' => 'Yetkazish muddati',
                         ],
                         'value' => [
-                            'en' => '12–20 days',
-                            'ru' => '12–20 дней',
-                            'uz' => '12–20 kun',
+                            'en' => '10–16 days from Russia, 15–25 from China',
+                            'ru' => '10–16 дней из России, 15–25 из Китая',
+                            'uz' => 'Rossiyadan 10–16, Xitoydan 15–25 kun',
                         ],
                     ],
                     [
@@ -1025,9 +1025,9 @@ class HomePageSeeder extends Seeder
                     ],
                 ],
                 'quote_heading' => [
-                    'en' => 'Get a rail freight quote within 2 hours.',
-                    'ru' => 'Расчёт ж/д перевозки за 2 часа.',
-                    'uz' => 'Temir yoʻl tashuvi narxini 2 soatda oling.',
+                    'en' => 'Get a rail freight quote within 2 working hours.',
+                    'ru' => 'Расчёт ж/д перевозки за 2 рабочих часа.',
+                    'uz' => 'Temir yoʻl tashuvi narxini 2 ish soatida oling.',
                 ],
                 'image' => $this->storeImage('news-central-asia.jpg', 'solutions'),
                 'sort_order' => 3,
@@ -1057,9 +1057,9 @@ class HomePageSeeder extends Seeder
                     'uz' => 'Avtomobil, temir yoʻl, dengiz va havo tashishlaridan iborat kombinatsiyalangan yoʻnalishlar — bitta aloqa shaxsi bilan yagona tashish sifatida.',
                 ],
                 'transit_time' => [
-                    'en' => '7–30 days',
-                    'ru' => '7–30 дней',
-                    'uz' => '7–30 kun',
+                    'en' => '12–45 days',
+                    'ru' => '12–45 дней',
+                    'uz' => '12–45 kun',
                 ],
                 'best_for' => [
                     'en' => 'Complex and long-haul routes',
@@ -1084,9 +1084,9 @@ class HomePageSeeder extends Seeder
                             'uz' => 'Yetkazish muddati',
                         ],
                         'value' => [
-                            'en' => '7–30 days',
-                            'ru' => '7–30 дней',
-                            'uz' => '7–30 kun',
+                            'en' => '12–45 days',
+                            'ru' => '12–45 дней',
+                            'uz' => '12–45 kun',
                         ],
                     ],
                     [
@@ -1217,9 +1217,9 @@ class HomePageSeeder extends Seeder
                     ],
                 ],
                 'quote_heading' => [
-                    'en' => 'Multimodal quote in 2 hours.',
-                    'ru' => 'Расчёт мультимодальной перевозки за 2 часа.',
-                    'uz' => 'Multimodal tashish hisobi 2 soatda.',
+                    'en' => 'Multimodal quote in 2 working hours.',
+                    'ru' => 'Расчёт мультимодальной перевозки за 2 рабочих часа.',
+                    'uz' => 'Multimodal tashish hisobi 2 ish soatida.',
                 ],
                 'image' => $this->storeImage('quote-truck.jpg', 'solutions'),
                 'sort_order' => 4,
@@ -1409,9 +1409,9 @@ class HomePageSeeder extends Seeder
                     ],
                 ],
                 'quote_heading' => [
-                    'en' => 'Get a courier delivery quote within 2 hours.',
-                    'ru' => 'Расчёт курьерской доставки за 2 часа.',
-                    'uz' => 'Kuryerlik yetkazish narxini 2 soatda oling.',
+                    'en' => 'Get a courier delivery quote within 2 working hours.',
+                    'ru' => 'Расчёт курьерской доставки за 2 рабочих часа.',
+                    'uz' => 'Kuryerlik yetkazish narxini 2 ish soatida oling.',
                 ],
                 'image' => $this->storeImage('news-trade-routes.jpg', 'solutions'),
                 'sort_order' => 5,

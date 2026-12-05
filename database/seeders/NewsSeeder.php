@@ -55,9 +55,9 @@ class NewsSeeder extends Seeder
                     'uz' => 'Shu yoʻnalishda yuk tashiysizmi?',
                 ],
                 'cta_heading' => [
-                    'en' => 'Get a quote for your route within 2 hours.',
-                    'ru' => 'Рассчитаем ваш маршрут за 2 часа.',
-                    'uz' => 'Yoʻnalishingiz narxini 2 soatda hisoblaymiz.',
+                    'en' => 'Get a quote for your route within 2 working hours.',
+                    'ru' => 'Рассчитаем ваш маршрут за 2 рабочих часа.',
+                    'uz' => 'Yoʻnalishingiz narxini 2 ish soatida hisoblaymiz.',
                 ],
                 'telegram_text' => [
                     'en' => 'Tariff changes, border delays and new routes — one short post a week.',

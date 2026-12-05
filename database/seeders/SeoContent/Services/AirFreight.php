@@ -71,7 +71,7 @@ class AirFreight
                 'uz' => [null, 'Oʻzbekistonga aviayuk tashish, aviakargo Toshkent — EGS Group'],
             ],
             'seo_description' => [
-                'en' => [null, 'Air freight to Uzbekistan from China, Turkey, Korea and Europe: partner airline flights to Tashkent in usually 1–5 days, air waybill, customs and door-to-door delivery.'],
+                'en' => [null, 'Air freight to Tashkent from China, Turkey, Korea and Europe: partner airline flights, usually 1–5 days, air waybill, customs and door-to-door delivery.'],
                 'ru' => [null, 'Авиаперевозки грузов в Узбекистан из Китая, Турции, Кореи и Европы: рейсы в Ташкент обычно за 1–5 дней, авианакладная AWB, растаможка и доставка до двери.'],
                 'uz' => [null, 'Xitoy, Turkiya, Koreya va Yevropadan Oʻzbekistonga aviayuk tashish: Toshkentgacha odatda 1–5 kun, aviayuk xati (AWB), bojxona va eshikkacha yetkazish.'],
             ],
