@@ -1,18 +1,23 @@
 <?php
 
 use App\Enums\FeatureIcon;
+use App\Filament\Pages\ManageContactsPage;
 use App\Filament\Pages\ManageSolutionsPage;
 use App\Filament\Resources\Offices\Pages\ListOffices;
 use App\Filament\Support\ContentReviewStatus;
 use App\Models\ContentReview;
 use App\Models\Direction;
+use App\Models\Faq;
 use App\Models\Office;
 use App\Models\Post;
 use App\Models\Setting;
+use App\Models\ShippingRoute;
 use App\Models\Solution;
 use App\Models\User;
 use Database\Seeders\HomePageSeeder;
 use Database\Seeders\NewsSeeder;
+use Database\Seeders\SeoContent\Directions\China;
+use Database\Seeders\SeoContent\ServicePages;
 use Database\Seeders\SeoContentSeeder;
 use Database\Seeders\SitePagesSeeder;
 use Illuminate\Support\Facades\Storage;
@@ -58,33 +63,33 @@ test('adds the customs clearance service once, after the existing services', fun
     expect($customs)
         ->sort_order->toBe(7)
         ->show_on_home->toBeFalse()
-        ->and($customs->translate('title', 'ru'))->toBe('Таможенное оформление')
+        ->and($customs->translate('title', 'ru'))->toBe('Таможенное оформление грузов в Узбекистане')
         ->and($customs->faqs)->toHaveCount(6);
 
     $this->get('/page/declaration-delivery')->assertRedirect(url('/solutions/customs-clearance'));
     $this->get(route('solutions.show', $customs))->assertOk()->assertSeeText('Сколько стоит растаможка груза?');
 });
 
-test('adds the pages of the six shipping directions once, keeping the ones the team has written', function () {
+test('adds the pages of the shipping directions once, keeping the ones the team has written', function () {
     Direction::factory()->create(['slug' => 'china', 'title' => ['ru' => 'Свой заголовок'], 'sort_order' => 3]);
 
     $this->seed(SeoContentSeeder::class);
     $this->seed(SeoContentSeeder::class);
 
     expect(Direction::query()->orderBy('sort_order')->pluck('slug')->all())
-        ->toBe(['china', 'turkey', 'russia', 'europe', 'kazakhstan-central-asia', 'south-korea'])
+        ->toBe(['china', 'turkey', 'russia', 'europe', 'kazakhstan-central-asia', 'south-korea', 'afghanistan'])
         ->and(Direction::query()->where('slug', 'china')->sole()->translate('title', 'ru'))->toBe('Свой заголовок');
 
     foreach (Direction::query()->where('slug', '!=', 'china')->get() as $direction) {
         expect($direction->faqs)->toHaveCount(6)
-            ->and(mb_strlen($direction->translate('seo_title', 'ru')))->toBeLessThanOrEqual(70)
-            ->and(mb_strlen($direction->translate('seo_description', 'ru')))->toBeLessThanOrEqual(200)
+            ->and(mb_strlen($direction->translate('seo_title', 'ru')))->toBeLessThanOrEqual(65)
+            ->and(mb_strlen($direction->translate('seo_description', 'ru')))->toBeLessThanOrEqual(160)
             ->and($direction->translate('title', 'uz'))->not->toBeEmpty();
 
         $this->get(route('directions.show', $direction))->assertOk()->assertSeeText($direction->translate('title', 'ru'));
     }
 
-    $this->get(route('directions.index'))->assertOk()->assertSee('<title>Грузоперевозки из Китая, Турции, России, Европы в Узбекистан — EGS Group</title>', false);
+    $this->get(route('directions.index'))->assertOk()->assertSee('<title>Грузоперевозки из Китая, Турции, России в Узбекистан — EGS Group</title>', false);
 });
 
 test('gives the Tashkent office its street and the main phone, and adds the missing offices empty and hidden', function () {
@@ -145,8 +150,8 @@ test('expands the six services of the design and keeps what the team has changed
         expect($service->faqs)->toHaveCount(6);
 
         foreach (['en', 'ru', 'uz'] as $locale) {
-            expect(mb_strlen($service->translate('seo_title', $locale)))->toBeLessThanOrEqual(70)
-                ->and(mb_strlen($service->translate('seo_description', $locale)))->toBeLessThanOrEqual(200);
+            expect(mb_strlen($service->translate('seo_title', $locale)))->toBeLessThanOrEqual(65)
+                ->and(mb_strlen($service->translate('seo_description', $locale)))->toBeLessThanOrEqual(160);
 
             if ($service->is($air) && $locale === 'ru') {
                 continue;
@@ -173,8 +178,8 @@ test('gives the other pages a title and description for search and keeps the one
 
     foreach (['about_page' => 'about', 'solutions_page' => 'solutions.index', 'certificates_page' => 'certificates', 'news_page' => 'news.index', 'contacts_page' => 'contacts', 'quote_page' => 'quote'] as $group => $route) {
         foreach (['en', 'ru', 'uz'] as $locale) {
-            expect(mb_strlen(Setting::group($group)['seo_title'][$locale]))->toBeLessThanOrEqual(70)
-                ->and(mb_strlen(Setting::group($group)['seo_description'][$locale]))->toBeLessThanOrEqual(200);
+            expect(mb_strlen(Setting::group($group)['seo_title'][$locale]))->toBeLessThanOrEqual(65)
+                ->and(mb_strlen(Setting::group($group)['seo_description'][$locale]))->toBeLessThanOrEqual(160);
         }
 
         $this->get(route($route))->assertOk()->assertSee('<title>'.e(Setting::group($group)['seo_title']['ru']).'</title>', false);
@@ -186,13 +191,13 @@ test('gives the other pages a title and description for search and keeps the one
     ]);
 });
 
-test('adds the pages of the four cargo types once, within the limits of the admin form', function () {
+test('adds the customs clearance and the four cargo types once, within the limits of the admin form', function () {
     $this->seed(SeoContentSeeder::class);
     $this->seed(SeoContentSeeder::class);
 
-    $cargoTypes = Solution::query()->whereIn('slug', ['groupage-cargo', 'dangerous-goods', 'oversized-cargo', 'temperature-controlled-cargo'])->get();
+    $cargoTypes = Solution::query()->whereIn('slug', ['customs-clearance', 'groupage-cargo', 'dangerous-goods', 'oversized-cargo', 'temperature-controlled-cargo'])->get();
 
-    expect($cargoTypes)->toHaveCount(4);
+    expect($cargoTypes)->toHaveCount(5);
 
     $withinLimits = fn (?string $text, int $limit): bool => filled($text) && mb_strlen($text) <= $limit;
 
@@ -204,7 +209,7 @@ test('adds the pages of the four cargo types once, within the limits of the admi
             ->and(count($cargoType->facts))->toBeLessThanOrEqual(6);
 
         foreach (['en', 'ru', 'uz'] as $locale) {
-            foreach (['title' => 100, 'description' => 500, 'summary' => 300, 'intro' => 300, 'transit_time' => 40, 'best_for' => 80, 'overview_heading' => 200, 'overview_body' => 12000, 'advantages_heading' => 120, 'advantages_intro' => 200, 'quote_heading' => 120, 'seo_title' => 70, 'seo_description' => 200] as $attribute => $limit) {
+            foreach (['title' => 100, 'description' => 500, 'summary' => 300, 'intro' => 300, 'transit_time' => 40, 'best_for' => 80, 'overview_heading' => 200, 'overview_body' => 12000, 'advantages_heading' => 120, 'advantages_intro' => 200, 'quote_heading' => 120, 'seo_title' => 65, 'seo_description' => 160] as $attribute => $limit) {
                 expect($withinLimits($cargoType->translate($attribute, $locale), $limit))->toBeTrue("{$cargoType->slug}.{$attribute}.{$locale}");
             }
 
@@ -264,15 +269,19 @@ test('fills the block about who is responsible for the cargo within the limits o
         ->and(ContentReview::isSectionReady($section))->toBeTrue();
 });
 
-test('publishes the three guides once, within the limits of the admin form, with links that open', function () {
+test('publishes the guides once, within the limits of the admin form, with links that open', function () {
     $this->seed([HomePageSeeder::class, SitePagesSeeder::class, NewsSeeder::class]);
     $this->seed(SeoContentSeeder::class);
     $this->seed(SeoContentSeeder::class);
 
-    $guides = Post::query()->whereIn('slug', ['cargo-transit-times-to-uzbekistan', 'how-freight-cost-to-uzbekistan-is-calculated', 'documents-for-importing-goods-to-uzbekistan'])->get();
+    $slugs = [
+        'cargo-transit-times-to-uzbekistan', 'how-freight-cost-to-uzbekistan-is-calculated', 'documents-for-importing-goods-to-uzbekistan',
+        'customs-payments-in-uzbekistan', 'china-cargo-to-uzbekistan', 'product-certification-and-hs-code-uzbekistan', 'export-from-uzbekistan',
+    ];
+    $guides = Post::query()->whereIn('slug', $slugs)->get();
     $withinLimits = fn (?string $text, int $limit): bool => filled($text) && mb_strlen($text) <= $limit;
 
-    expect($guides)->toHaveCount(3);
+    expect($guides)->toHaveCount(count($slugs));
 
     foreach ($guides as $guide) {
         expect($guide->category->slug)->toBe('guides')
@@ -282,7 +291,7 @@ test('publishes the three guides once, within the limits of the admin form, with
         Storage::disk('public')->assertExists($guide->image);
 
         foreach (['en', 'ru', 'uz'] as $locale) {
-            foreach (['title' => 200, 'excerpt' => 300, 'seo_title' => 70, 'seo_description' => 200] as $attribute => $limit) {
+            foreach (['title' => 200, 'excerpt' => 300, 'seo_title' => 65, 'seo_description' => 160] as $attribute => $limit) {
                 expect($withinLimits($guide->translate($attribute, $locale), $limit))->toBeTrue("{$guide->slug}.{$attribute}.{$locale}");
             }
 
@@ -293,6 +302,13 @@ test('publishes the three guides once, within the limits of the admin form, with
                 ->and($links[1])->not->toBeEmpty();
 
             foreach ($links[1] as $link) {
+                // Official sources are linked as they are: the customs service and the legislation database.
+                if (str_starts_with($link, 'https://')) {
+                    expect(parse_url($link, PHP_URL_HOST))->toBeIn(['lex.uz', 'customs.uz', 'www.customs.uz', 'gov.uz', 'www.gov.uz'], "{$guide->slug} {$locale}: {$link}");
+
+                    continue;
+                }
+
                 $prefix = $locale === 'ru' ? '/' : "/{$locale}/";
 
                 expect(str_starts_with($link, $prefix))->toBeTrue("{$guide->slug} {$locale}: {$link}");
@@ -300,4 +316,81 @@ test('publishes the three guides once, within the limits of the admin form, with
             }
         }
     }
+});
+
+test('brings the earlier drafts up to date, keeps what the team has changed and asks the team to check again', function () {
+    $this->seed(SeoContentSeeder::class);
+
+    $firstDraft = ServicePages::customsClearanceFirstDraft();
+    $customs = Solution::query()->where('slug', 'customs-clearance')->sole();
+    $customs->update([
+        'title' => $firstDraft['title'],
+        'overview_body' => [...$firstDraft['overview_body'], 'en' => 'Our own text'],
+        'faqs' => $firstDraft['faqs'],
+    ]);
+    $customs->markReviewed();
+
+    $china = Direction::query()->where('slug', 'china')->sole();
+    $china->update(['overview_body' => [...$china->overview_body, 'uz' => str_replace(['Yiwu', 'Doʻstlik yoki'], ['Iu', 'Dostyk yoki'], $china->overview_body['uz'])]]);
+    $china->markReviewed();
+
+    $turkey = Direction::query()->where('slug', 'turkey')->sole();
+    $turkey->markReviewed();
+
+    $guide = Post::query()->where('slug', 'how-freight-cost-to-uzbekistan-is-calculated')->sole();
+    $guide->update(['seo_title' => [...$guide->seo_title, 'en' => 'Freight Cost to Uzbekistan: How the Price Is Calculated — EGS Group', 'ru' => 'Свой заголовок']]);
+
+    $this->seed(SeoContentSeeder::class);
+
+    expect($customs->refresh()->translate('title', 'ru'))->toBe('Таможенное оформление грузов в Узбекистане')
+        ->and($customs->translate('overview_body', 'ru'))->toBe(ServicePages::customsClearance()['overview_body']['ru'])
+        ->and($customs->translate('overview_body', 'en'))->toBe('Our own text')
+        ->and($customs->faqs)->toBe(ServicePages::customsClearance()['faqs'])
+        ->and($customs->isReviewed())->toBeFalse()
+        ->and($china->refresh()->translate('overview_body', 'uz'))->toBe(China::page()['overview_body']['uz'])
+        ->and($china->isReviewed())->toBeFalse()
+        ->and($turkey->refresh()->isReviewed())->toBeTrue()
+        ->and($guide->refresh()->seo_title)->toMatchArray([
+            'en' => 'Freight Cost to Uzbekistan: How It Is Calculated — EGS Group',
+            'ru' => 'Свой заголовок',
+        ]);
+});
+
+test('corrects the design texts of a database seeded before the content audit, keeping the ones the team has changed', function () {
+    $this->seed([HomePageSeeder::class, SitePagesSeeder::class, NewsSeeder::class]);
+
+    $china = ShippingRoute::query()->where('origin->en', 'China')->sole();
+    $china->update(['transit_time' => ['en' => '7–14 days', 'ru' => '7–14 дней', 'uz' => '7–14 kun']]);
+    $europe = ShippingRoute::query()->where('origin->en', 'Europe')->sole();
+    $europe->update(['transit_time' => ['en' => '10–16 days', 'ru' => 'Свой срок', 'uz' => '10–16 kun']]);
+
+    $customsFaq = Faq::query()->where('question->en', 'Do you handle customs clearance?')->sole();
+    $customsFaq->update(['answer' => [...$customsFaq->answer, 'ru' => 'Да. Наши лицензированные таможенные брокеры оформляют грузы при экспорте, транзите и импорте, заранее рассчитывают пошлины и держат вас в курсе каждого шага.']]);
+    $customsFaq->markReviewed();
+
+    $contacts = Setting::query()->where('key', 'contacts_page')->sole();
+    $contacts->update(['value' => [...$contacts->value, 'intro' => [...$contacts->value['intro'], 'ru' => 'Вопросы о перевозке или новом маршруте? Свяжитесь с нами напрямую или оставьте заявку — менеджер ответит в течение одного рабочего дня.']]]);
+    $contactsSection = ManageContactsPage::getSlug().'.page';
+    ContentReview::markSection($contactsSection, true);
+
+    $ocean = Solution::query()->where('slug', 'ocean-freight')->sole();
+    $facts = $ocean->facts;
+    $facts[1]['value']['ru'] = 'Китай · ОАЭ · Турция';
+    $ocean->update(['summary' => [...$ocean->summary, 'ru' => 'FCL- и LCL-перевозки через порты Китая, ОАЭ и Турции с доставкой до вашего склада.'], 'facts' => $facts]);
+
+    $this->seed(SeoContentSeeder::class);
+
+    expect($china->refresh()->transit_time)->toBe(['en' => '10–15 days by truck', 'ru' => '10–15 дней фурой', 'uz' => 'fura bilan 10–15 kun'])
+        ->and($europe->refresh()->translate('transit_time', 'ru'))->toBe('Свой срок')
+        ->and($europe->translate('transit_time', 'en'))->toBe('12–20 days by truck')
+        ->and($customsFaq->refresh()->translate('answer', 'ru'))->toStartWith('Да. Наши специалисты по таможенному оформлению')
+        ->and($customsFaq->isReviewed())->toBeFalse()
+        ->and(Setting::group('contacts_page')['intro']['ru'])->toContain('в течение 2 рабочих часов')
+        ->and(ContentReview::isSectionReady($contactsSection))->toBeFalse()
+        ->and($ocean->refresh()->translate('summary', 'ru'))->toContain('Китая, Турции, Грузии, ОАЭ, Ирана и Балтии')
+        ->and($ocean->facts[1]['value']['ru'])->toBe('Китай · Турция · Грузия · ОАЭ · Иран · Балтия')
+        ->and($ocean->translate('transit_time', 'ru'))->toBe('30–45 дней');
+
+    $this->get(route('about'))->assertOk()->assertDontSeeText('лицензированные')->assertDontSeeText('Северная Америка');
+    $this->get(route('solutions.index'))->assertOk()->assertDontSeeText('7–14 дней')->assertSeeText('10–15 дней фурой');
 });
