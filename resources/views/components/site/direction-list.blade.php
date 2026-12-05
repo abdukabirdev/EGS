@@ -1,8 +1,11 @@
 {{--
     Cards of the shipping directions, each leading to its page: the country, the page heading, a short description and
-    the typical transit time. `heading` adds a section heading above the cards (the solutions page).
+    the typical transit time. `heading` adds a section heading above the cards (the solutions page); without it the cards
+    are the page's own sections, so their titles are second-level headings.
 --}}
 @props(['directions', 'heading' => null])
+
+@php($cardHeading = filled($heading) ? 'h3' : 'h2')
 
 @if ($directions->isNotEmpty())
     <section {{ $attributes->class('container-page flex flex-col gap-10 md:gap-12') }}>
@@ -20,9 +23,9 @@
                         </span>
                     </div>
                     <div class="flex flex-col gap-3">
-                        <h3 class="text-2xl leading-[1.2] tracking-[-0.03em] text-ink lg:text-[28px]">
+                        <{{ $cardHeading }} class="text-2xl leading-[1.2] tracking-[-0.03em] text-ink lg:text-[28px]">
                             <a href="{{ localized_route('directions.show', $direction) }}" class="after:absolute after:inset-0">{{ $direction->translate('title') }}</a>
-                        </h3>
+                        </{{ $cardHeading }}>
                         @if (filled($summary = $direction->translate('summary')))
                             <p class="text-base leading-[1.4] tracking-[-0.02em] text-muted">{{ $summary }}</p>
                         @endif
