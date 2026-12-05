@@ -3,11 +3,13 @@
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\Setting;
+use App\Support\Localization;
 use App\Support\Seo;
 use App\Support\StructuredData;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
@@ -81,13 +83,16 @@ new class extends Component
     }
 
     /**
-     * Show all news when the link names a rubric that doesn't exist (any more).
+     * Show all news when the link names a rubric that doesn't exist (any more). A page number past the last page is not
+     * found, so search engines don't keep empty pages of the list.
      */
     public function mount(): void
     {
         if ($this->category !== '' && ! $this->categories->contains('slug', $this->category)) {
             $this->category = '';
         }
+
+        abort_if($this->getPage() > max(1, $this->posts->lastPage()), 404);
     }
 
     public function filter(string $category): void
@@ -96,13 +101,32 @@ new class extends Component
         $this->resetPage();
     }
 
+    /**
+     * The page of the list in every language: a page past the first keeps its number. A rubric is a filter of the
+     * list, so its pages point search engines to the whole list.
+     *
+     * @return array<string, string>
+     */
+    public function pageUrls(): array
+    {
+        $page = $this->category === '' && $this->getPage() > 1 ? ['page' => $this->getPage()] : [];
+
+        return collect(Localization::locales())
+            ->mapWithKeys(fn (string $locale): array => [$locale => Localization::route('news.index', $page, $locale)])
+            ->all();
+    }
+
     public function render(): View
     {
+        $title = Seo::title($this->content, __('News & insights'));
+        $page = $this->category === '' ? $this->getPage() : 1;
+
         return $this->view()
-            ->title(Seo::title($this->content, __('News & insights')))
+            ->title($page > 1 ? Str::replaceLast(Seo::TITLE_SUFFIX, '', $title).' — '.__('Page :page', ['page' => $page]).Seo::TITLE_SUFFIX : $title)
             ->layoutData([
                 'description' => Seo::description($this->content),
-                'canonical' => localized_route('news.index', $this->getPage() > 1 ? ['page' => $this->getPage()] : []),
+                'canonical' => $this->pageUrls()[app()->getLocale()],
+                'alternates' => $this->pageUrls(),
                 'structuredData' => [
                     StructuredData::breadcrumbs([localized_route('news.index') => Seo::name($this->content, __('News & insights'))]),
                 ],
@@ -151,7 +175,7 @@ new class extends Component
                     <div class="reveal-open aspect-[820/500] overflow-hidden bg-mist lg:w-[59.6%] lg:shrink-0">
                         @if ($image = $featured->fileUrl('image'))
                             <div class="size-full transition duration-500 group-hover:scale-105">
-                                <img src="{{ $image }}" alt="{{ $featured->translate('title') }}" class="reveal-zoom size-full object-cover">
+                                <x-site.img :src="$image" sizes="(min-width: 1024px) 60vw, 100vw" alt="{{ $featured->translate('title') }}" class="reveal-zoom size-full object-cover" />
                             </div>
                         @endif
                     </div>

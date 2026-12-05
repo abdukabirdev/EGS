@@ -121,14 +121,22 @@ test('links the pages of the list so search engines can follow them', function (
         ->assertSee('<link rel="canonical" href="'.url('/news?page=2').'">', false);
 });
 
-test('offers the first page when the link points past the last one', function () {
+test('is not found past the last page, so search engines keep no empty pages of the list', function () {
     Post::factory()->featured()->create();
     Post::factory()->count(2)->create();
 
-    Livewire::withQueryParams(['page' => 5])
-        ->test('pages::news.index')
-        ->assertSeeText('No posts on this page.')
-        ->assertSeeText('Show all news');
+    $this->get(route('en.news.index', ['page' => 5]))->assertNotFound();
+    $this->get(route('en.news.index', ['page' => 1]))->assertOk();
+});
+
+test('keeps the page number in the canonical address, the translations and the title', function () {
+    Post::factory()->count(10)->create();
+
+    $this->get(route('en.news.index', ['page' => 2]))
+        ->assertOk()
+        ->assertSee('<link rel="canonical" href="'.url('/en/news?page=2').'">', false)
+        ->assertSee('<link rel="alternate" hreflang="ru" href="'.url('/news?page=2').'">', false)
+        ->assertSee('Page 2 — EGS Group</title>', false);
 });
 
 test('shows all news when the link names a rubric that does not exist', function () {
