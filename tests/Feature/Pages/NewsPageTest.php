@@ -2,6 +2,7 @@
 
 use App\Models\Post;
 use App\Models\PostCategory;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 test('shows the featured post above the list of the other published posts', function () {
@@ -64,6 +65,33 @@ test('shows an article with its rubric, reading time and other news', function (
         ->assertSee('<blockquote><p>A quote.</p><p>Timur Abdullaev</p></blockquote>', false)
         ->assertSee(e(route('en.news.index', ['category' => 'trade-routes'])), false)
         ->assertSeeText('Another story');
+});
+
+test('counts the reading time of an article in Russian and Uzbek words too', function () {
+    $post = Post::factory()->create([
+        'content' => [
+            'en' => '<p>Short.</p>',
+            'ru' => '<p>'.str_repeat('слово ', 450).'</p>',
+            'uz' => '<p>'.str_repeat('oʻzbekcha ', 450).'</p>',
+        ],
+    ]);
+
+    expect($post->readingMinutes())->toBe(1);
+
+    app()->setLocale('ru');
+    expect($post->readingMinutes())->toBe(3);
+
+    app()->setLocale('uz');
+    expect($post->readingMinutes())->toBe(3);
+});
+
+test('plays the video of an article in place of its cover, with the cover as its poster', function () {
+    $post = Post::factory()->create(['image' => 'posts/cover.jpg', 'video' => 'posts/review.mp4']);
+
+    $this->get(route('en.news.show', $post))
+        ->assertOk()
+        ->assertSeeInOrder(['<video src="'.Storage::disk('public')->url('posts/review.mp4').'"', 'poster="'.Storage::disk('public')->url('posts/cover.jpg').'"', 'preload="none"'], false)
+        ->assertDontSee('<img src="'.Storage::disk('public')->url('posts/cover.jpg').'"', false);
 });
 
 test('removes scripts from the article text', function () {

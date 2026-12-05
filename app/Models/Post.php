@@ -137,11 +137,12 @@ class Post extends Model
     }
 
     /**
-     * Estimated reading time of the article in the current language, in whole minutes.
+     * Estimated reading time of the article in the current language, in whole minutes. Words are counted in any
+     * script (Str::wordCount sees only Latin letters, so a Russian article always took one minute).
      */
     public function readingMinutes(): int
     {
-        $words = Str::wordCount(strip_tags(str_replace('<', ' <', $this->translate('content'))));
+        $words = preg_match_all('/[\p{L}\p{N}]+/u', strip_tags(str_replace('<', ' <', (string) $this->translate('content'))));
 
         return max(1, (int) ceil($words / self::WORDS_PER_MINUTE));
     }
