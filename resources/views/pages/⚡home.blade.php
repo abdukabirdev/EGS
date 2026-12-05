@@ -129,9 +129,12 @@ new class extends Component
                 reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
                 saveData: navigator.connection?.saveData === true,
                 init() {
-                    if (! this.reducedMotion && ! this.saveData) {
-                        this.play();
+                    if (this.reducedMotion || this.saveData) {
+                        return;
                     }
+
+                    {{-- The video starts once the page has loaded, so its download doesn't hold back the photo and the texts of the first screen. --}}
+                    document.readyState === 'complete' ? this.play() : window.addEventListener('load', () => this.play(), { once: true });
                 },
                 play() {
                     $refs.video.play().then(() => this.playing = true).catch(() => this.playing = false);
@@ -168,12 +171,14 @@ new class extends Component
         @endif
         class="sticky top-[min(0px,calc(100svh_-_var(--hero-height)))] isolate h-(--hero-height) overflow-hidden bg-black text-white [--hero-height:700px] md:[--hero-height:850px] lg:[--hero-height:max(100svh,760px)]"
     >
-        <img
-            src="{{ $publicUrl($hero['image'] ?? null) ?? asset('images/hero-earth.jpg') }}"
+        {{-- Below the desktop the hero is taller than wide, so the 16:9 photo is shown wider than the screen (700px / 850px high). --}}
+        <x-site.img
+            :src="$publicUrl($hero['image'] ?? null) ?? asset('images/hero-earth.jpg')"
+            sizes="(max-width: 767px) 1250px, (max-width: 1023px) 1520px, 100vw"
             alt=""
             fetchpriority="high"
             class="absolute inset-0 -z-10 size-full object-cover object-[35%_center]"
-        >
+        />
         @if ($video)
             <video
                 x-ref="video"
@@ -245,7 +250,7 @@ new class extends Component
 
                 <div class="flex flex-col gap-8 lg:flex-row lg:gap-20">
                     @if ($image = $publicUrl($about['image'] ?? null))
-                        <img src="{{ $image }}" alt="{{ __('EGS team') }}" loading="lazy" class="aspect-[370/410] w-full border border-mist object-cover md:aspect-[762/820] lg:aspect-auto lg:h-[740px] lg:w-[655px] lg:shrink-0">
+                        <x-site.img :src="$image" alt="{{ __('EGS team') }}" loading="lazy" class="aspect-[370/410] w-full border border-mist object-cover md:aspect-[762/820] lg:aspect-auto lg:h-[740px] lg:w-[655px] lg:shrink-0" />
                     @endif
 
                     <div class="flex flex-col items-start gap-8 lg:flex-1">
@@ -386,7 +391,7 @@ new class extends Component
                         <div wire:key="advantage-{{ $advantage->id }}" x-data x-reveal style="--reveal-index: {{ $loop->index }}">
                             <article class="reveal-open relative isolate flex h-[480px] flex-col justify-end gap-8 overflow-hidden bg-night px-4 py-8 text-white md:h-[640px] md:px-6 lg:h-[600px] lg:p-8">
                                 @if ($image = $advantage->fileUrl('image'))
-                                    <img src="{{ $image }}" alt="" loading="lazy" class="reveal-zoom absolute inset-0 -z-20 size-full object-cover">
+                                    <x-site.img :src="$image" alt="" loading="lazy" class="reveal-zoom absolute inset-0 -z-20 size-full object-cover" />
                                 @endif
                                 <div class="absolute inset-0 -z-10 bg-black/50"></div>
                                 <div class="scroll-edge-soft absolute inset-x-0 bottom-0 -z-10 h-1/2"></div>
@@ -438,7 +443,7 @@ new class extends Component
                             <blockquote class="text-3xl leading-[1.3] font-medium tracking-[-0.04em] break-words hyphens-auto text-ink md:text-5xl md:leading-[1.15] lg:flex-1 lg:text-[56px] lg:leading-[1.2]">“{{ $testimonial->translate('quote') }}”</blockquote>
                             <figcaption class="flex flex-col gap-6 lg:w-[235px] lg:shrink-0">
                                 @if ($photo = $testimonial->fileUrl('photo'))
-                                    <img src="{{ $photo }}" alt="{{ $testimonial->author_name }}" loading="lazy" class="h-[100px] w-[84px] object-cover md:h-[200px] md:w-[168px] lg:h-[280px] lg:w-[235px]">
+                                    <x-site.img :src="$photo" alt="{{ $testimonial->author_name }}" loading="lazy" class="h-[100px] w-[84px] object-cover md:h-[200px] md:w-[168px] lg:h-[280px] lg:w-[235px]" />
                                 @endif
                                 <div class="flex flex-col gap-0.5 leading-[1.4] lg:leading-[1.3]">
                                     <p class="text-xl font-semibold tracking-[-0.04em] text-ink">{{ $testimonial->author_name }}</p>
@@ -465,7 +470,7 @@ new class extends Component
                         <article wire:key="post-{{ $post->id }}" x-data x-reveal style="--reveal-index: {{ $loop->index }}" class="group relative flex flex-col gap-6">
                             @if ($image = $post->fileUrl('image'))
                                 <div class="reveal-open overflow-hidden">
-                                    <img src="{{ $image }}" alt="" loading="lazy" class="reveal-zoom aspect-[370/360] w-full object-cover md:aspect-[762/440] lg:aspect-[442/477]">
+                                    <x-site.img :src="$image" alt="" loading="lazy" class="reveal-zoom aspect-[370/360] w-full object-cover md:aspect-[762/440] lg:aspect-[442/477]" />
                                 </div>
                             @endif
                             <div class="reveal-rise flex flex-col gap-2 md:gap-[19px]">
