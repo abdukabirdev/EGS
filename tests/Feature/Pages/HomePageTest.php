@@ -109,7 +109,7 @@ test('keeps the hero in place while the rest of the page scrolls over it', funct
         ->assertOk()
         ->assertSee('sticky top-[min(0px,calc(100svh_-_var(--hero-height)))]', false)
         ->assertSee('relative z-10 bg-white', false)
-        ->assertSee('absolute bottom-10 left-0 h-auto w-[72%]', false);
+        ->assertSee('relative h-auto w-[72%] shrink-0 md:absolute md:bottom-10 md:left-0', false);
 });
 
 test('shows the logo in the home header only once the page covers the wordmark of the hero', function () {
