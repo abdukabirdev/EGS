@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->seedAdmin();
 
-        $this->call([HomePageSeeder::class, SitePagesSeeder::class, NewsSeeder::class, LegalPagesSeeder::class]);
+        $this->call([HomePageSeeder::class, SitePagesSeeder::class, NewsSeeder::class, LegalPagesSeeder::class, SeoContentSeeder::class]);
     }
 
     /**
