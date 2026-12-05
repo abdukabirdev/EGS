@@ -1,17 +1,20 @@
-{{-- The earth video behind the footer loads and plays only while the footer is on screen; with reduced motion only the still photo shows. --}}
+{{-- The earth video behind the footer loads and plays only while the footer is on screen; with reduced motion, on phones
+     and with the data saver on only the still photo shows (the video is a large file and only decorates the footer). --}}
 <footer
     id="contact"
-    x-data="{ reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches }"
-    x-intersect:enter="reducedMotion || $refs.video.play().catch(() => {})"
+    x-data="{
+        stillOnly: window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 767px)').matches || navigator.connection?.saveData === true,
+    }"
+    x-intersect:enter="stillOnly || $refs.video.play().catch(() => {})"
     x-intersect:leave="$refs.video.pause()"
     class="relative isolate overflow-hidden bg-black text-white"
 >
-    <img
-        src="{{ asset('images/footer-earth.jpg') }}"
+    <x-site.img
+        :src="asset('images/footer-earth.jpg')"
         alt=""
         loading="lazy"
         class="absolute inset-0 -z-20 size-full object-cover object-center lg:object-top"
-    >
+    />
     <video
         x-ref="video"
         src="{{ asset('videos/footer-earth.mp4') }}"

@@ -31,7 +31,7 @@
     @if ($image)
         <x-site.reveal class="w-full lg:w-auto lg:min-w-0 lg:flex-1">
             <div class="reveal-open overflow-hidden border border-mist">
-                <img src="{{ $image }}" alt="" loading="lazy" class="reveal-zoom h-[400px] w-full object-cover md:h-[520px] lg:h-[740px]">
+                <x-site.img :src="$image" alt="" loading="lazy" class="reveal-zoom h-[400px] w-full object-cover md:h-[520px] lg:h-[740px]" />
             </div>
         </x-site.reveal>
     @endif

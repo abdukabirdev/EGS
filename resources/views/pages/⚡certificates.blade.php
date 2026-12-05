@@ -88,7 +88,7 @@ new class extends Component
                         <div class="reveal-open overflow-hidden rounded-2xl">
                             <button type="button" x-on:click="open({{ $loop->index }})" class="flex aspect-[326/400] w-full cursor-zoom-in items-center justify-center bg-mist p-[16%_19%] transition-colors hover:bg-line" aria-label="{{ __('View :title full size', ['title' => $certificate->translate('title')]) }}">
                                 <span class="reveal-zoom flex size-full items-center justify-center">
-                                    <img src="{{ $certificate->fileUrl('image') }}" alt="{{ $certificate->translate('title') }}" loading="lazy" class="max-h-full max-w-full shadow-[0_8px_24px_rgb(0_0_0/0.08)] transition duration-300 group-hover:-translate-y-1">
+                                    <x-site.img :src="$certificate->fileUrl('image')" alt="{{ $certificate->translate('title') }}" loading="lazy" class="max-h-full max-w-full shadow-[0_8px_24px_rgb(0_0_0/0.08)] transition duration-300 group-hover:-translate-y-1" />
                                 </span>
                             </button>
                         </div>

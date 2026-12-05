@@ -81,7 +81,7 @@ new class extends Component
                             'aspect-[448/440]' => $loop->index < 3,
                             'aspect-[448/360]' => $loop->index >= 3,
                         ])>
-                            <img src="{{ $photo }}" alt="{{ __('Life at EGS Group') }}" loading="lazy" class="reveal-zoom size-full object-cover">
+                            <x-site.img :src="$photo" alt="{{ __('Life at EGS Group') }}" loading="lazy" class="reveal-zoom size-full object-cover" />
                         </div>
                     </li>
                 @endforeach
@@ -123,7 +123,7 @@ new class extends Component
                                     <li wire:key="member-{{ $member->id }}" x-data x-reveal style="--reveal-index: {{ $loop->index % 4 }}" class="flex flex-col gap-4 rounded-xl bg-white p-2 pb-4">
                                         <div class="reveal-open flex aspect-[232/280] items-center justify-center overflow-hidden rounded-lg bg-[#ececee] text-muted">
                                             @if ($photo = $member->fileUrl('photo'))
-                                                <img src="{{ $photo }}" alt="{{ $member->name }}" loading="lazy" class="reveal-zoom size-full object-cover">
+                                                <x-site.img :src="$photo" alt="{{ $member->name }}" loading="lazy" class="reveal-zoom size-full object-cover" />
                                             @else
                                                 <x-icons.user-outline class="size-7" />
                                             @endif
@@ -147,7 +147,7 @@ new class extends Component
         <x-site.reveal class="container-page py-16 md:py-20 lg:py-32">
             <div class="reveal-open relative isolate flex min-h-[440px] flex-col justify-end gap-8 overflow-hidden rounded-2xl bg-night p-6 text-white md:p-10 lg:flex-row lg:items-end lg:justify-between lg:p-16">
                 @if ($joinImage)
-                    <img src="{{ $joinImage }}" alt="" loading="lazy" class="reveal-zoom absolute inset-0 -z-20 size-full object-cover">
+                    <x-site.img :src="$joinImage" alt="" loading="lazy" class="reveal-zoom absolute inset-0 -z-20 size-full object-cover" />
                 @endif
                 <div class="absolute inset-0 -z-10 bg-linear-to-r from-black/70 via-black/45 to-black/20"></div>
 
