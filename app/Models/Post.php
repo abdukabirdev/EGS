@@ -117,6 +117,18 @@ class Post extends Model
     }
 
     /**
+     * Posts of the "Guides" rubric, linked from the service and direction pages.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    #[Scope]
+    protected function guides(Builder $query): Builder
+    {
+        return $query->whereRelation('category', 'slug', PostCategory::GUIDES);
+    }
+
+    /**
      * Whether visitors can open the post.
      */
     public function isVisible(): bool

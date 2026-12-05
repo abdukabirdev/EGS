@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasContentReview;
 use App\Models\Concerns\HasDisplayOrder;
 use App\Models\Concerns\HasTranslations;
 use Database\Factories\PostCategoryFactory;
@@ -26,7 +27,12 @@ use Illuminate\Support\Carbon;
 class PostCategory extends Model
 {
     /** @use HasFactory<PostCategoryFactory> */
-    use HasDisplayOrder, HasFactory, HasTranslations;
+    use HasContentReview, HasDisplayOrder, HasFactory, HasTranslations;
+
+    /**
+     * Address of the "Guides" rubric, whose articles the service and direction pages link to.
+     */
+    public const string GUIDES = 'guides';
 
     /**
      * Get the attributes that should be cast.

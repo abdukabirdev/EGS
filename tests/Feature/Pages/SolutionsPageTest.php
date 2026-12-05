@@ -102,6 +102,30 @@ test('splits a long overview into the opening next to the photo and sections wit
 test('returns not found for a service that is not in the catalog', function () {
     $solution = Solution::factory()->homeOnly()->create(['slug' => 'multimodal-logistics']);
 
-    $this->get(route('solutions.show', $solution))->assertNotFound();
+    $this->get(route('en.solutions.show', $solution))->assertNotFound();
     $this->get('/solutions/unknown-service')->assertNotFound();
+});
+
+test('links the latest published guides from the service and direction pages', function () {
+    $guides = PostCategory::factory()->create(['slug' => PostCategory::GUIDES]);
+    Post::factory()->for($guides, 'category')->create(['title' => ['en' => 'Oldest guide'], 'published_at' => now()->subDays(10)]);
+    foreach (['Guide one', 'Guide two', 'Guide three'] as $index => $title) {
+        Post::factory()->for($guides, 'category')->create(['title' => ['en' => $title], 'published_at' => now()->subDays($index + 1)]);
+    }
+    Post::factory()->for($guides, 'category')->draft()->create(['title' => ['en' => 'Draft guide']]);
+    Post::factory()->create(['title' => ['en' => 'Company news story']]);
+
+    $solution = Solution::factory()->create();
+    $direction = Direction::factory()->create();
+
+    foreach ([route('en.solutions.show', $solution), route('en.directions.show', $direction)] as $url) {
+        $this->get($url)
+            ->assertOk()
+            ->assertSeeText('Read before you ship.')
+            ->assertSeeTextInOrder(['Guide one', 'Guide two', 'Guide three'])
+            ->assertSee(e(route('en.news.index', ['category' => PostCategory::GUIDES])), false)
+            ->assertDontSeeText('Oldest guide')
+            ->assertDontSeeText('Draft guide')
+            ->assertDontSeeText('Company news story');
+    }
 });
