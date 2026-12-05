@@ -117,7 +117,7 @@ new class extends Component
 
 <div>
     {{-- Hero: the video plays muted (browsers block sound until a tap), so a tap anywhere outside the links and buttons toggles its sound.
-         With reduced motion the video is neither loaded nor played; it pauses once the page has covered the hero.
+         With reduced motion the video is neither loaded nor played; with the data saver on it waits for a tap on the sound button; it pauses once the page has covered the hero.
          The hero stays in place (sticky) while the rest of the page scrolls up over it like a sheet. When it is taller than the window (phones),
          it first scrolls until its bottom is in view, so the logo is seen before it gets covered.
          On load the texts and then the logo slide in from the right. --}}
@@ -127,8 +127,9 @@ new class extends Component
                 muted: true,
                 playing: false,
                 reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+                saveData: navigator.connection?.saveData === true,
                 init() {
-                    if (! this.reducedMotion) {
+                    if (! this.reducedMotion && ! this.saveData) {
                         this.play();
                     }
                 },

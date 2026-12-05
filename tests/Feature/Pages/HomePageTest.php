@@ -38,7 +38,9 @@ test('plays the hero background video uploaded in the admin panel', function () 
         ->assertSee('<video', false)
         ->assertSee('site/hero.mp4', false)
         ->assertSee('toggleSound()', false)
-        ->assertSee('Turn sound on');
+        ->assertSee('Turn sound on')
+        ->assertSee('preload="none"', false)
+        ->assertSee('if (! this.reducedMotion && ! this.saveData)', false);
 });
 
 test('splits the about heading into words that fill with colour on scroll', function () {
