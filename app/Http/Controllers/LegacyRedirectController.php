@@ -47,6 +47,9 @@ class LegacyRedirectController extends Controller
         'services' => 'solutions.index',
         'certificates' => 'certificates',
         'news' => 'news.index',
+        'contacts' => 'contacts',
+        'about' => 'about',
+        'team' => 'team',
     ];
 
     /**

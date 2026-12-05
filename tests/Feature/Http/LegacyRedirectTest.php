@@ -44,3 +44,8 @@ test('sends the www address to the main domain', function () {
     $this->get('http://www.egsgroup.uz/en/about?x=1')->assertStatus(301)->assertRedirect('https://egsgroup.uz/en/about?x=1');
     $this->get('https://egsgroup.uz/sitemap.xml')->assertOk();
 });
+
+test('drops the front controller from the address', function () {
+    $this->get('/index.php/en/about?x=1')->assertStatus(301)->assertRedirect(url('/en/about?x=1'));
+    $this->get('/index.php')->assertStatus(301)->assertHeader('Location', url('/').'/');
+});
