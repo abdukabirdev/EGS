@@ -129,6 +129,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Search Engine Indexing
+    |--------------------------------------------------------------------------
+    |
+    | Only the live website may be indexed. Every other copy (staging, a demo
+    | behind ngrok, a local machine) closes itself to search engines with a
+    | `Disallow: /` robots.txt and an `X-Robots-Tag: noindex` header.
+    |
+    */
+
+    'indexable' => (bool) env('APP_INDEXABLE', env('APP_ENV') === 'production'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Encryption Key
     |--------------------------------------------------------------------------
     |

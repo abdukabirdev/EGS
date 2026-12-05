@@ -6,7 +6,8 @@ use Illuminate\Http\Response;
 
 /**
  * robots.txt: keeps crawlers out of the admin panel, explicitly welcomes the crawlers of AI search and assistants (so
- * the company can be cited in their answers) and points to the sitemap and the summary for language models.
+ * the company can be cited in their answers) and points to the sitemap and the summary for language models. A copy of
+ * the website that must not be indexed (staging, a demo) closes itself to every crawler.
  */
 class RobotsController extends Controller
 {
@@ -22,13 +23,18 @@ class RobotsController extends Controller
 
     public function __invoke(): Response
     {
-        $lines = [
+        $lines = ! config()->boolean('app.indexable') ? ['User-agent: *', 'Disallow: /'] : [
             'User-agent: *',
             'Disallow: /admin',
             '',
             ...array_map(fn (string $crawler): string => "User-agent: {$crawler}", self::AI_CRAWLERS),
             'Allow: /',
             'Disallow: /admin',
+            '',
+            // Yandex: addresses that differ only by these tracking parameters are one page.
+            'User-agent: Yandex',
+            'Disallow: /admin',
+            'Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content&gclid&yclid&fbclid',
             '',
             'Sitemap: '.route('sitemap'),
             '# Summary of the company for language models: '.route('llms'),
