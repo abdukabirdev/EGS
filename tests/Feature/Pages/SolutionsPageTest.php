@@ -42,6 +42,25 @@ test('shows the steps and the regular routes with a link to a pre-filled quote',
         ->assertDontSeeText('Hidden origin');
 });
 
+test('shows who is responsible for the cargo at every stage, and hides the block without stages', function () {
+    $setting = Setting::factory()->create(['key' => 'solutions_page', 'value' => [
+        'responsibility_heading' => ['ru' => 'Кто отвечает за груз на каждом этапе'],
+        'responsibility' => [[
+            'stage' => ['ru' => 'Забор груза у поставщика'],
+            'performer' => ['ru' => 'Перевозчик, которого подбирает EGS Group'],
+            'egs_role' => ['ru' => 'Подача машины в срок'],
+        ]],
+    ]]);
+
+    $this->get(route('solutions.index'))
+        ->assertOk()
+        ->assertSeeTextInOrder(['Кто отвечает за груз на каждом этапе', '01', 'Забор груза у поставщика', 'Кто выполняет', 'Перевозчик, которого подбирает EGS Group', 'За что отвечает EGS Group', 'Подача машины в срок']);
+
+    $setting->update(['value' => ['responsibility_heading' => ['ru' => 'Кто отвечает за груз на каждом этапе']]]);
+
+    $this->get(route('solutions.index'))->assertOk()->assertDontSeeText('Кто отвечает за груз на каждом этапе');
+});
+
 test('shows a service page with its facts, advantages and the quick quote form', function () {
     $solution = Solution::factory()->create([
         'title' => ['en' => 'Road Freight'],

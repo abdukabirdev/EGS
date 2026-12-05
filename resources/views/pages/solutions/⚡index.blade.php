@@ -173,6 +173,38 @@ new class extends Component
         </section>
     @endif
 
+    {{-- Who is responsible for the cargo: the forwarder and the carriers, stage by stage --}}
+    @if (filled($content['responsibility'] ?? null))
+        <section class="container-page flex flex-col gap-10 pt-16 md:gap-12 md:pt-20 lg:gap-14 lg:pt-32">
+            <x-site.section-heading
+                :label="__('Who is responsible')"
+                :title="$content['responsibility_heading'] ?? ''"
+                :description="$content['responsibility_text'] ?? null"
+            />
+
+            <ol class="border-t border-line">
+                @foreach ($content['responsibility'] as $stage)
+                    <li wire:key="responsibility-{{ $loop->index }}" x-data x-reveal class="reveal-rise grid gap-x-10 gap-y-4 border-b border-line py-6 md:grid-cols-[48px_minmax(0,1fr)] lg:grid-cols-[48px_minmax(0,1fr)_260px_minmax(0,1.2fr)] lg:py-9">
+                        <span class="font-mono text-xs leading-6 text-muted uppercase lg:leading-[1.6]">{{ Str::padLeft($loop->iteration, 2, '0') }}</span>
+                        <h3 class="text-2xl leading-[1.2] tracking-[-0.03em] text-ink md:col-start-2 lg:col-start-auto lg:text-[28px]">{{ $stage['stage'] ?? '' }}</h3>
+                        @if (filled($stage['performer'] ?? null))
+                            <div class="flex flex-col gap-1 md:col-start-2 lg:col-start-auto">
+                                <p class="font-mono text-xs leading-none text-muted uppercase">{{ __('Who does it') }}</p>
+                                <p class="text-base leading-[1.4] tracking-[-0.02em] text-ink">{{ $stage['performer'] }}</p>
+                            </div>
+                        @endif
+                        @if (filled($stage['egs_role'] ?? null))
+                            <div class="flex flex-col gap-1 md:col-start-2 lg:col-start-auto">
+                                <p class="font-mono text-xs leading-none text-muted uppercase">{{ __('EGS Group is responsible for') }}</p>
+                                <p class="text-base leading-[1.4] tracking-[-0.02em] text-ink">{{ $stage['egs_role'] }}</p>
+                            </div>
+                        @endif
+                    </li>
+                @endforeach
+            </ol>
+        </section>
+    @endif
+
     {{-- Popular routes: the arrow opens the quote form with the route filled in --}}
     @if ($this->routes->isNotEmpty())
         <section class="container-page flex flex-col gap-10 pt-16 md:gap-12 md:pt-20 lg:gap-14 lg:pt-32">

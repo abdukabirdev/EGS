@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Filament\Support\TranslatableTabs;
 use BackedEnum;
 use Filament\Forms\Components\Textarea;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
@@ -59,6 +60,33 @@ class ManageSolutionsPage extends ManageSettingsPage
                                         ->rows(2)
                                         ->maxLength(200)),
                                 ]),
+                                Section::make('Кто отвечает за груз')
+                                    ->description('Блок под шагами: экспедитор или перевозчик и кто отвечает за груз на каждом этапе. Пустой список скрывает блок.')
+                                    ->schema([
+                                        TranslatableTabs::make(fn (string $locale): array => [
+                                            Textarea::make("solutions_page.responsibility_heading.{$locale}")
+                                                ->label('Заголовок')
+                                                ->rows(2),
+                                            Textarea::make("solutions_page.responsibility_text.{$locale}")
+                                                ->label('Текст справа')
+                                                ->rows(4)
+                                                ->maxLength(500),
+                                        ], 'responsibility'),
+                                        $this->itemsRepeater('solutions_page.responsibility', 'Этапы', fn (): array => [
+                                            $this->languages(fn (string $locale, bool $isRequired): Textarea => TranslatableTabs::wrappingTextInput("stage.{$locale}")
+                                                ->label('Этап')
+                                                ->required($isRequired)
+                                                ->maxLength(60)),
+                                            $this->languages(fn (string $locale): Textarea => Textarea::make("performer.{$locale}")
+                                                ->label('Кто выполняет')
+                                                ->rows(2)
+                                                ->maxLength(120)),
+                                            $this->languages(fn (string $locale): Textarea => Textarea::make("egs_role.{$locale}")
+                                                ->label('За что отвечает EGS Group')
+                                                ->rows(3)
+                                                ->maxLength(300)),
+                                        ], 'stage'),
+                                    ]),
                             ]),
                         Tab::make('Маршруты')
                             ->schema([

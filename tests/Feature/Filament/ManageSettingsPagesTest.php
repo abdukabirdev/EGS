@@ -2,6 +2,7 @@
 
 use App\Filament\Pages\ManageAboutPage;
 use App\Filament\Pages\ManageQuotePage;
+use App\Filament\Pages\ManageSolutionsPage;
 use App\Filament\Support\TranslatableTabs;
 use App\Models\Setting;
 use App\Models\User;
@@ -69,4 +70,23 @@ test('saves the line breaks of a one-line list text as spaces', function () {
         ->assertHasNoFormErrors();
 
     expect(array_values(Setting::group('about_page')['story_points'])[0]['text']['en'])->toBe('One manager for every shipment');
+});
+
+test('saves the stages of who is responsible for the cargo and shows them on the solutions page', function () {
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test(ManageSolutionsPage::class)
+        ->fillForm([
+            'solutions_page.title.en' => 'Solutions',
+            'directions_page.title.en' => 'Shipping directions',
+            'solutions_page.responsibility_heading.en' => 'Who is responsible for your cargo',
+            'solutions_page.responsibility' => [
+                ['stage' => ['en' => 'Pickup from the supplier', 'ru' => '', 'uz' => ''], 'performer' => ['en' => 'A carrier chosen by EGS Group'], 'egs_role' => ['en' => 'A vehicle on time.']],
+            ],
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $this->get(route('en.solutions.index'))
+        ->assertSeeTextInOrder(['Who is responsible for your cargo', 'Pickup from the supplier', 'A carrier chosen by EGS Group', 'A vehicle on time.']);
 });
