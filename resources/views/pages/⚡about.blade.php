@@ -82,7 +82,7 @@ new class extends Component
                 'description' => Seo::description($this->content),
                 'structuredData' => [
                     StructuredData::breadcrumbs([localized_route('about') => Seo::name($this->content, __('About EGS Group'))]),
-                    StructuredData::faqPage($this->faqItems()),
+                    ...($this->faqItems() !== [] ? [StructuredData::faqPage($this->faqItems())] : []),
                 ],
             ]);
     }
@@ -145,7 +145,7 @@ new class extends Component
                     ></iframe>
                 </template>
 
-                <img src="{{ $poster }}" alt="" loading="lazy" class="reveal-zoom absolute inset-0 -z-20 size-full object-cover">
+                <x-site.img :src="$poster" alt="" loading="lazy" class="reveal-zoom absolute inset-0 -z-20 size-full object-cover" />
                 <div class="absolute inset-0 -z-10 bg-linear-to-t from-black/60 via-black/0 via-40% to-black/10"></div>
 
                 @if (filled($content['video_duration'] ?? null))
@@ -310,7 +310,7 @@ new class extends Component
                         <li wire:key="leader-{{ $leader->id }}" x-data x-reveal style="--reveal-index: {{ $loop->index % 4 }}" class="flex flex-col gap-4 md:gap-5">
                             <div class="reveal-open aspect-[326/420] overflow-hidden bg-mist">
                                 @if ($photo = $leader->fileUrl('photo'))
-                                    <img src="{{ $photo }}" alt="{{ $leader->name }}" loading="lazy" class="reveal-zoom size-full object-cover">
+                                    <x-site.img :src="$photo" alt="{{ $leader->name }}" loading="lazy" class="reveal-zoom size-full object-cover" />
                                 @else
                                     <div class="flex size-full items-center justify-center text-faint"><x-icons.user-outline class="size-10" /></div>
                                 @endif

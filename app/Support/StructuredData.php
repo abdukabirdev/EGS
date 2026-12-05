@@ -26,6 +26,20 @@ class StructuredData
     ];
 
     /**
+     * The countries of the company's shipping directions, served by every service.
+     *
+     * @var list<string>
+     */
+    public const array SERVICE_COUNTRIES = ['UZ', 'CN', 'TR', 'RU', 'KZ', 'KR', 'DE', 'LT', 'PL'];
+
+    /**
+     * Day names of the opening hours in the admin panel (English) and their schema.org codes.
+     *
+     * @var array<string, string>
+     */
+    public const array WEEKDAYS = ['mon' => 'Mo', 'tue' => 'Tu', 'wed' => 'We', 'thu' => 'Th', 'fri' => 'Fr', 'sat' => 'Sa', 'sun' => 'Su'];
+
+    /**
      * The nodes every page has: the company and the website.
      *
      * @return list<array<string, mixed>>
@@ -70,7 +84,7 @@ class StructuredData
             'name' => 'EGS Group',
             'legalName' => $seo['legal_name'],
             'alternateName' => array_values(array_unique(array_filter(['EGS', 'EGS Group', $seo['legal_name'], ...static::lines($seo['alternate_names'] ?? null)]))),
-            'url' => localized_route('home'),
+            'url' => Localization::route('home', locale: Localization::defaultLocale()),
             'logo' => asset('apple-touch-icon.png'),
             'image' => asset('images/hero-earth.jpg'),
             'description' => filled($company['tagline'] ?? null) ? $company['tagline'] : __('EGS Group — international cargo transportation by road, air, sea and rail across Asia, Europe and the Middle East.'),
@@ -116,12 +130,15 @@ class StructuredData
     {
         return static::filled([
             '@type' => 'LocalBusiness',
+            '@id' => url('/')."#office-{$office->getKey()}",
             'name' => 'EGS Group — '.$office->translate('city'),
+            'url' => localized_route('contacts'),
             'parentOrganization' => ['@id' => static::organizationId()],
             'address' => static::address($office),
             'telephone' => $office->phone,
             'email' => $office->email,
             'image' => asset('images/hero-earth.jpg'),
+            'openingHours' => static::openingHours($office->translate('working_hours', 'en')),
             'geo' => filled($office->latitude) && filled($office->longitude)
                 ? ['@type' => 'GeoCoordinates', 'latitude' => (float) $office->latitude, 'longitude' => (float) $office->longitude]
                 : null,
@@ -162,7 +179,7 @@ class StructuredData
             'url' => $url,
             'image' => $solution->fileUrl('image'),
             'provider' => ['@id' => static::organizationId()],
-            'areaServed' => ['Uzbekistan', 'Central Asia', 'CIS', 'Europe', 'China', 'Turkey'],
+            'areaServed' => array_map(fn (string $code): array => ['@type' => 'Country', 'name' => Countries::name($code)], self::SERVICE_COUNTRIES),
         ]);
     }
 
@@ -242,10 +259,13 @@ class StructuredData
     {
         $contacts = Setting::group('contacts');
 
-        return array_values(array_unique(array_filter([
+        $urls = array_filter([
             $contacts['linkedin'] ?? null, $contacts['instagram'] ?? null, $contacts['facebook'] ?? null,
             $contacts['telegram_channel'] ?? null, $contacts['twitter'] ?? null, ...static::lines(static::companyFacts()['same_as'] ?? null),
-        ], fn (mixed $url): bool => is_string($url) && Str::startsWith($url, ['http://', 'https://']))));
+        ], fn (mixed $url): bool => is_string($url) && Str::startsWith($url, ['http://', 'https://']));
+
+        // A link copied from the app's "share" menu ends with an empty query ("…/egsgroup.uz?").
+        return array_values(array_unique(array_map(fn (string $url): string => rtrim($url, '?'), $urls)));
     }
 
     /**
@@ -253,11 +273,30 @@ class StructuredData
      */
     protected static function address(Office $office): array
     {
+        $englishAddress = $office->translate('address', 'en');
+        $parts = array_map('trim', explode(',', $englishAddress));
+
         return static::filled([
             '@type' => 'PostalAddress',
             'streetAddress' => $office->translate('address'),
             'addressLocality' => $office->translate('city'),
+            'postalCode' => preg_match('/\b(?:[A-Z]{2}-)?\d{5,6}\b/', $englishAddress, $match) ? $match[0] : null,
+            'addressCountry' => Countries::code(end($parts) ?: null),
         ]);
+    }
+
+    /**
+     * The opening hours of an office in the schema.org form, e.g. "Mon–Sat, 09:00–18:00" → "Mo-Sa 09:00-18:00".
+     */
+    protected static function openingHours(?string $hours): ?string
+    {
+        $pattern = '/^(mon|tue|wed|thu|fri|sat|sun)\w*\s*[–-]\s*(mon|tue|wed|thu|fri|sat|sun)\w*,?\s*(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})$/iu';
+
+        if (! preg_match($pattern, trim((string) $hours), $match)) {
+            return null;
+        }
+
+        return self::WEEKDAYS[strtolower($match[1])].'-'.self::WEEKDAYS[strtolower($match[2])]." {$match[3]}-{$match[4]}";
     }
 
     /**

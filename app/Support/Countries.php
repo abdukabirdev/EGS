@@ -51,7 +51,7 @@ class Countries
      *
      * @var array<string, string>
      */
-    public const array ALIASES = ['turkey' => 'TR', 'uae' => 'AE', 'оаэ' => 'AE', 'baa' => 'AE', 'usa' => 'US', 'uk' => 'GB'];
+    public const array ALIASES = ['turkey' => 'TR', 'uae' => 'AE', 'оаэ' => 'AE', 'baa' => 'AE', 'usa' => 'US', 'uk' => 'GB', 'republic of korea' => 'KR'];
 
     /**
      * The ISO code of a country named in any of the website languages (or by a common short name), e.g. "Turkey" → "TR".
