@@ -29,7 +29,9 @@ use Database\Seeders\SeoContent\Guides\CustomsPayments;
 use Database\Seeders\SeoContent\Guides\ExportFromUzbekistan;
 use Database\Seeders\SeoContent\Guides\FreightCost;
 use Database\Seeders\SeoContent\Guides\ImportDocuments;
+use Database\Seeders\SeoContent\Guides\MultimodalTransport;
 use Database\Seeders\SeoContent\Guides\ProductCertification;
+use Database\Seeders\SeoContent\Guides\SeaFreightToUzbekistan;
 use Database\Seeders\SeoContent\Guides\TransitTimes;
 use Database\Seeders\SeoContent\Responsibility;
 use Database\Seeders\SeoContent\ServicePages;
@@ -120,6 +122,7 @@ class SeoContentSeeder extends Seeder
         $guides = [
             TransitTimes::post(), FreightCost::post(), ImportDocuments::post(),
             CustomsPayments::post(), ChinaCargo::post(), ProductCertification::post(), ExportFromUzbekistan::post(),
+            MultimodalTransport::post(), SeaFreightToUzbekistan::post(),
         ];
 
         foreach ($guides as $index => $guide) {

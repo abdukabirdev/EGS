@@ -277,6 +277,7 @@ test('publishes the guides once, within the limits of the admin form, with links
     $slugs = [
         'cargo-transit-times-to-uzbekistan', 'how-freight-cost-to-uzbekistan-is-calculated', 'documents-for-importing-goods-to-uzbekistan',
         'customs-payments-in-uzbekistan', 'china-cargo-to-uzbekistan', 'product-certification-and-hs-code-uzbekistan', 'export-from-uzbekistan',
+        'what-is-multimodal-transport', 'sea-freight-to-landlocked-uzbekistan',
     ];
     $guides = Post::query()->whereIn('slug', $slugs)->get();
     $withinLimits = fn (?string $text, int $limit): bool => filled($text) && mb_strlen($text) <= $limit;
