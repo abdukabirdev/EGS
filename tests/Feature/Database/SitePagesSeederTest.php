@@ -61,7 +61,7 @@ test('fills the fields added later on the demo records of an earlier seed', func
     expect(Solution::query()->where('slug', 'road-freight')->sole())
         ->summary->toHaveKey('en')
         ->facts->toHaveCount(4)
-        ->and(Statistic::query()->count())->toBe(4)
+        ->and(Statistic::query()->count())->toBe(5)
         ->and(Statistic::query()->where('value', '700+')->sole()->caption)->toHaveKey('en');
 });
 

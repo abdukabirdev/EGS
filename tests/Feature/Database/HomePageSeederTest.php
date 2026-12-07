@@ -17,11 +17,22 @@ test('can be run again without duplicating the home page content', function () {
     $this->seed(HomePageSeeder::class);
     $this->seed(HomePageSeeder::class);
 
-    expect(Statistic::query()->count())->toBe(4)
+    expect(Statistic::query()->count())->toBe(5)
         ->and(Solution::query()->count())->toBe(6)
         ->and(Brand::query()->count())->toBe(36)
         ->and(Advantage::query()->count())->toBe(3)
         ->and(Testimonial::query()->count())->toBe(3);
+});
+
+test('adds the clients figure for the facts page only, next to the top-3 claim', function () {
+    $this->seed(HomePageSeeder::class);
+
+    $clients = Statistic::query()->where('label->en', 'Clients')->sole();
+
+    expect($clients->value)->toBe("100\u{a0}000+")
+        ->and($clients)->show_on_home->toBeFalse()
+        ->show_on_about->toBeFalse()
+        ->and($clients->translate('caption', 'ru'))->toContain('ТОП-3');
 });
 
 test('keeps the texts edited in the admin panel and only adds missing keys', function () {

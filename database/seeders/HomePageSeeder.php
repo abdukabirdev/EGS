@@ -254,6 +254,23 @@ class HomePageSeeder extends Seeder
                 'show_on_home' => false,
                 'show_on_about' => true,
             ],
+            [
+                'label' => [
+                    'en' => 'Clients',
+                    'ru' => 'Клиентов',
+                    'uz' => 'Mijozlar',
+                ],
+                'value' => '100 000+',
+                'caption' => [
+                    'en' => 'One of the top 3 freight forwarders in Uzbekistan',
+                    'ru' => 'Входим в ТОП-3 логистических компаний Узбекистана',
+                    'uz' => 'Oʻzbekistondagi TOP-3 logistika kompaniyalaridan biri',
+                ],
+                'icon' => null,
+                'sort_order' => 4,
+                'show_on_home' => false,
+                'show_on_about' => false,
+            ],
         ];
     }
 
