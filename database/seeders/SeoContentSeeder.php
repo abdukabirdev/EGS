@@ -34,6 +34,7 @@ use Database\Seeders\SeoContent\Guides\TransitTimes;
 use Database\Seeders\SeoContent\Responsibility;
 use Database\Seeders\SeoContent\ServicePages;
 use Database\Seeders\SeoContent\Services\AirFreight;
+use Database\Seeders\SeoContent\Services\ContainerShipping;
 use Database\Seeders\SeoContent\Services\CourierDelivery;
 use Database\Seeders\SeoContent\Services\DangerousGoods;
 use Database\Seeders\SeoContent\Services\GroupageCargo;
@@ -99,7 +100,7 @@ class SeoContentSeeder extends Seeder
         $this->createSolution(ServicePages::customsClearance());
         $this->reviseDraft(Solution::query()->where('slug', 'customs-clearance')->first(), ServicePages::customsClearance(), ServicePages::customsClearanceFirstDraft());
 
-        foreach ([GroupageCargo::page(), DangerousGoods::page(), OversizedCargo::page(), TemperatureControlledCargo::page()] as $cargoType) {
+        foreach ([GroupageCargo::page(), ContainerShipping::page(), DangerousGoods::page(), OversizedCargo::page(), TemperatureControlledCargo::page()] as $cargoType) {
             $this->createSolution($cargoType);
             $this->reviseDraft(Solution::query()->where('slug', $cargoType['slug'])->first(), $cargoType);
         }

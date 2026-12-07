@@ -191,13 +191,13 @@ test('gives the other pages a title and description for search and keeps the one
     ]);
 });
 
-test('adds the customs clearance and the four cargo types once, within the limits of the admin form', function () {
+test('adds the customs clearance, the container shipping and the four cargo types once, within the limits of the admin form', function () {
     $this->seed(SeoContentSeeder::class);
     $this->seed(SeoContentSeeder::class);
 
-    $cargoTypes = Solution::query()->whereIn('slug', ['customs-clearance', 'groupage-cargo', 'dangerous-goods', 'oversized-cargo', 'temperature-controlled-cargo'])->get();
+    $cargoTypes = Solution::query()->whereIn('slug', ['customs-clearance', 'container-shipping', 'groupage-cargo', 'dangerous-goods', 'oversized-cargo', 'temperature-controlled-cargo'])->get();
 
-    expect($cargoTypes)->toHaveCount(5);
+    expect($cargoTypes)->toHaveCount(6);
 
     $withinLimits = fn (?string $text, int $limit): bool => filled($text) && mb_strlen($text) <= $limit;
 
