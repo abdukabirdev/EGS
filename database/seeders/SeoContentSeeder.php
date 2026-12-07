@@ -550,23 +550,24 @@ class SeoContentSeeder extends Seeder
 
     /**
      * The title and description for search of the other pages, with the keywords and the place (Tashkent,
-     * Uzbekistan) instead of the bare page heading. Only empty fields are filled.
+     * Uzbekistan) instead of the bare page heading. Only empty fields are filled, and the fields that still hold the
+     * earlier draft of a text given as `[earlier draft, new draft]`.
      *
-     * @return array<string, array<string, array<string, array{0: null, 1: string}>>>
+     * @return array<string, array<string, array<string, array{0: string|null, 1: string}>>>
      */
     protected function pageSearchTexts(): array
     {
         $texts = [
             'about_page' => [
                 'seo_title' => [
-                    'en' => 'About EGS Group — Freight Forwarder in Tashkent, Uzbekistan',
-                    'ru' => 'О компании EGS Group — логистика и экспедирование в Ташкенте',
-                    'uz' => 'EGS Group haqida — Toshkentdagi logistika kompaniyasi',
+                    'en' => ['About EGS Group — Freight Forwarder in Tashkent, Uzbekistan', 'Logistics Company in Tashkent, Top 3 in Uzbekistan — EGS Group'],
+                    'ru' => ['О компании EGS Group — логистика и экспедирование в Ташкенте', 'Логистическая компания в Ташкенте, ТОП-3 Узбекистана — EGS Group'],
+                    'uz' => ['EGS Group haqida — Toshkentdagi logistika kompaniyasi', 'Toshkentdagi logistika kompaniyasi, Oʻzbekiston TOP-3 — EGS Group'],
                 ],
                 'seo_description' => [
-                    'en' => 'EGS Group is a Tashkent freight forwarder founded in 2013: international road, rail, air and sea shipping, customs clearance, offices in Uzbekistan and abroad.',
-                    'ru' => 'EGS Group — экспедитор из Ташкента с 2013 года: международные грузоперевозки авто, ж/д, авиа и морем, таможенное оформление, офисы в Узбекистане и за рубежом.',
-                    'uz' => 'EGS Group — 2013-yildan beri Toshkentdagi ekspeditor: avto, temir yoʻl, havo va dengiz orqali xalqaro yuk tashish, bojxona, Oʻzbekiston va xorijdagi ofislar.',
+                    'en' => ['EGS Group is a Tashkent freight forwarder founded in 2013: international road, rail, air and sea shipping, customs clearance, offices in Uzbekistan and abroad.', 'EGS Group: since 2013 one of the top 3 logistics companies in Uzbekistan, 100,000+ clients, road, rail, air and sea freight, customs, offices in 5 countries.'],
+                    'ru' => ['EGS Group — экспедитор из Ташкента с 2013 года: международные грузоперевозки авто, ж/д, авиа и морем, таможенное оформление, офисы в Узбекистане и за рубежом.', 'EGS Group с 2013 года — в ТОП-3 логистических компаний Узбекистана, более 100 000 клиентов: перевозки авто, ж/д, авиа и морем, растаможка, офисы в 5 странах.'],
+                    'uz' => ['EGS Group — 2013-yildan beri Toshkentdagi ekspeditor: avto, temir yoʻl, havo va dengiz orqali xalqaro yuk tashish, bojxona, Oʻzbekiston va xorijdagi ofislar.', 'EGS Group 2013-yildan beri Oʻzbekistonning TOP-3 logistika kompaniyasi, 100 000 dan ortiq mijoz: avto, temir yoʻl, havo va dengiz, bojxona, 5 davlatda ofislar.'],
                 ],
             ],
             'solutions_page' => [
@@ -644,7 +645,7 @@ class SeoContentSeeder extends Seeder
         ];
 
         return array_map(
-            fn (array $fields): array => array_map(fn (array $locales): array => array_map(fn (string $draft): array => [null, $draft], $locales), $fields),
+            fn (array $fields): array => array_map(fn (array $locales): array => array_map(fn (string|array $draft): array => is_array($draft) ? $draft : [null, $draft], $locales), $fields),
             $texts,
         );
     }
@@ -682,7 +683,7 @@ class SeoContentSeeder extends Seeder
 
     /**
      * The home page hero: a heading people search for instead of the company name (the logo below it carries the
-     * brand), the slogan with the services in the language of the page, and the title and description for search.
+     * brand), the slogan, translated, with the services in the language of the page, and the title and description for search.
      *
      * @return array<string, array<string, array{0: string|null, 1: string}>>
      */
@@ -696,18 +697,18 @@ class SeoContentSeeder extends Seeder
             ],
             'text' => [
                 'en' => ['No Borders Only Solutions', 'No borders, only solutions: road, rail, air and sea freight with customs clearance since 2013.'],
-                'ru' => ['No Borders Only Solutions', 'No borders, only solutions: авто-, ж/д, авиа- и морские перевозки с таможенным оформлением с 2013 года.'],
-                'uz' => ['No Borders Only Solutions', 'No borders, only solutions: 2013-yildan beri avtomobil, temir yoʻl, havo va dengiz orqali yuk tashish hamda bojxona rasmiylashtiruvi.'],
+                'ru' => [['No Borders Only Solutions', 'No borders, only solutions: авто-, ж/д, авиа- и морские перевозки с таможенным оформлением с 2013 года.'], 'Без границ — только решения: авто-, ж/д, авиа- и морские перевозки с таможенным оформлением с 2013 года.'],
+                'uz' => [['No Borders Only Solutions', 'No borders, only solutions: 2013-yildan beri avtomobil, temir yoʻl, havo va dengiz orqali yuk tashish hamda bojxona rasmiylashtiruvi.'], 'Chegarasiz — faqat yechimlar: 2013-yildan beri avtomobil, temir yoʻl, havo va dengiz orqali yuk tashish hamda bojxona rasmiylashtiruvi.'],
             ],
             'seo_title' => [
-                'en' => [null, 'International Freight Forwarding in Uzbekistan — EGS Group'],
-                'ru' => [null, 'Грузоперевозки в Узбекистан и из Узбекистана — EGS Group'],
-                'uz' => [null, 'Oʻzbekistonda xalqaro yuk tashish — EGS Group'],
+                'en' => ['International Freight Forwarding in Uzbekistan — EGS Group', 'Freight Forwarding in Tashkent, Uzbekistan — EGS Group'],
+                'ru' => ['Грузоперевозки в Узбекистан и из Узбекистана — EGS Group', 'Грузоперевозки в Ташкенте: международная доставка — EGS Group'],
+                'uz' => ['Oʻzbekistonda xalqaro yuk tashish — EGS Group', 'Toshkentda yuk tashish: xalqaro yetkazib berish — EGS Group'],
             ],
             'seo_description' => [
-                'en' => ['EGS Group is a Tashkent freight forwarder since 2013: road, rail, air, sea and multimodal shipping between Uzbekistan, the CIS, China, Turkey and Europe, with customs clearance.', 'Tashkent freight forwarder since 2013: road, rail, air and sea freight between Uzbekistan and China, Turkey, Russia, Europe and Korea, with customs clearance.'],
-                'ru' => ['EGS Group — экспедитор из Ташкента с 2013 года: авто-, ж/д, авиа-, морские и мультимодальные перевозки между Узбекистаном, СНГ, Китаем, Турцией и Европой. Таможенное оформление.', 'EGS Group — экспедитор из Ташкента с 2013 года: авто, ж/д, авиа и море между Узбекистаном и Китаем, Турцией, Россией, Европой и Кореей. Растаможка.'],
-                'uz' => ['EGS Group — 2013-yildan beri Toshkentdagi ekspeditor: Oʻzbekiston, MDH, Xitoy, Turkiya va Yevropa boʻylab avto, temir yoʻl, havo va dengiz yuk tashish, bojxona.', 'EGS Group — 2013-yildan beri Toshkentdagi ekspeditor: Xitoy, Turkiya, Rossiya, Yevropa va Koreyadan avto, temir yoʻl, havo va dengiz yuk tashish, bojxona.'],
+                'en' => [['EGS Group is a Tashkent freight forwarder since 2013: road, rail, air, sea and multimodal shipping between Uzbekistan, the CIS, China, Turkey and Europe, with customs clearance.', 'Tashkent freight forwarder since 2013: road, rail, air and sea freight between Uzbekistan and China, Turkey, Russia, Europe and Korea, with customs clearance.'], 'EGS Group is a top-3 freight forwarder in Uzbekistan, in Tashkent since 2013: road, rail, air and sea freight from China, Turkey, Russia, Europe and Korea.'],
+                'ru' => [['EGS Group — экспедитор из Ташкента с 2013 года: авто-, ж/д, авиа-, морские и мультимодальные перевозки между Узбекистаном, СНГ, Китаем, Турцией и Европой. Таможенное оформление.', 'EGS Group — экспедитор из Ташкента с 2013 года: авто, ж/д, авиа и море между Узбекистаном и Китаем, Турцией, Россией, Европой и Кореей. Растаможка.'], 'EGS Group — логистическая компания из Ташкента в ТОП-3 Узбекистана: авто, ж/д, авиа и море из Китая, Турции, России, Европы и Кореи, растаможка. С 2013 года.'],
+                'uz' => [['EGS Group — 2013-yildan beri Toshkentdagi ekspeditor: Oʻzbekiston, MDH, Xitoy, Turkiya va Yevropa boʻylab avto, temir yoʻl, havo va dengiz yuk tashish, bojxona.', 'EGS Group — 2013-yildan beri Toshkentdagi ekspeditor: Xitoy, Turkiya, Rossiya, Yevropa va Koreyadan avto, temir yoʻl, havo va dengiz yuk tashish, bojxona.'], 'EGS Group — Oʻzbekistonning TOP-3 logistika kompaniyasi, 2013-yildan Toshkentda: Xitoy, Turkiya, Rossiya, Yevropa va Koreyadan avto, temir yoʻl, havo va dengiz.'],
             ],
         ];
     }

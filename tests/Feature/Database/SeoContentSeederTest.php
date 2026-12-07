@@ -33,11 +33,11 @@ test('replaces the design texts with the search-optimised drafts', function () {
 
     expect(Setting::group('hero'))
         ->title->toMatchArray(['ru' => 'Международные грузоперевозки в Узбекистан и из Узбекистана'])
-        ->seo_title->toMatchArray(['ru' => 'Грузоперевозки в Узбекистан и из Узбекистана — EGS Group'])
+        ->seo_title->toMatchArray(['ru' => 'Грузоперевозки в Ташкенте: международная доставка — EGS Group'])
         ->and(Setting::group('advantages')['heading']['ru'])->toBe('Почему выбирают EGS Group')
         ->and(Setting::group('news')['heading']['en'])->toBe('Latest logistics news and guides');
 
-    $this->get(route('home'))->assertSee('<title>Грузоперевозки в Узбекистан и из Узбекистана — EGS Group</title>', false);
+    $this->get(route('home'))->assertSee('<title>Грузоперевозки в Ташкенте: международная доставка — EGS Group</title>', false);
 });
 
 test('keeps the texts the team has already written', function () {
@@ -189,6 +189,27 @@ test('gives the other pages a title and description for search and keeps the one
         'ru' => 'Свой заголовок для поиска',
         'en' => 'EGS Group Team — Logistics and Customs Experts in Tashkent',
     ]);
+});
+
+test('updates the earlier search titles and the hero slogan, keeping the ones the team has changed', function () {
+    Setting::factory()->create(['key' => 'hero', 'value' => [
+        'seo_title' => ['ru' => 'Грузоперевозки в Узбекистан и из Узбекистана — EGS Group', 'en' => 'Our own title'],
+        'text' => ['ru' => 'No borders, only solutions: авто-, ж/д, авиа- и морские перевозки с таможенным оформлением с 2013 года.'],
+    ]]);
+    Setting::factory()->create(['key' => 'about_page', 'value' => ['seo_title' => ['ru' => 'О компании EGS Group — логистика и экспедирование в Ташкенте']]]);
+
+    $this->seed(SeoContentSeeder::class);
+
+    expect(Setting::group('hero')['seo_title'])->toMatchArray([
+        'ru' => 'Грузоперевозки в Ташкенте: международная доставка — EGS Group',
+        'en' => 'Our own title',
+    ])
+        ->and(Setting::group('hero')['text'])->toMatchArray([
+            'ru' => 'Без границ — только решения: авто-, ж/д, авиа- и морские перевозки с таможенным оформлением с 2013 года.',
+            'en' => 'No borders, only solutions: road, rail, air and sea freight with customs clearance since 2013.',
+        ])
+        ->and(Setting::group('about_page')['seo_title']['ru'])->toBe('Логистическая компания в Ташкенте, ТОП-3 Узбекистана — EGS Group')
+        ->and(Setting::group('about_page')['seo_description']['ru'])->toContain('ТОП-3');
 });
 
 test('adds the customs clearance, the container shipping and the four cargo types once, within the limits of the admin form', function () {
