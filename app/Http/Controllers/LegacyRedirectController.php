@@ -39,14 +39,15 @@ class LegacyRedirectController extends Controller
     ];
 
     /**
-     * The old `/pages/{slug}` sections.
+     * The old `/pages/{slug}` sections. The old news section listed the vacancies, so it leads to them.
      *
      * @var array<string, string>
      */
     public const array SECTIONS = [
         'services' => 'solutions.index',
         'certificates' => 'certificates',
-        'news' => 'news.index',
+        'news' => 'vacancies',
+        'vacancies' => 'vacancies',
         'contacts' => 'contacts',
         'about' => 'about',
         'team' => 'team',
