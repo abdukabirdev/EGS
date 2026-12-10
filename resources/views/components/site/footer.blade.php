@@ -28,7 +28,9 @@
     {{-- The photo is darkened all over (most behind the heading at the top) so the white text stays readable on the bright parts of the earth. --}}
     <div class="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.7),rgb(0_0_0/0.45)_45%,rgb(0_0_0/0.6))]"></div>
 
-    <div class="container-page flex flex-col gap-16 pt-8 pb-8 md:pt-16 lg:gap-64">
+    {{-- On desktop the footer is as tall as the design (about 990px) but never taller than the window: on shorter screens
+         the empty space in the middle shrinks, so the heading isn't cut off at the top when the page is scrolled to the end. --}}
+    <div class="container-page flex flex-col gap-16 pt-8 pb-8 md:pt-16 lg:min-h-[min(100svh,62rem)] lg:justify-between">
         <div class="flex flex-col gap-12 lg:h-[280px] lg:flex-row lg:justify-between lg:gap-0">
             <div class="flex flex-col items-start gap-6 lg:w-[612px]">
                 <div class="flex flex-col gap-3 lg:w-[411px]">
