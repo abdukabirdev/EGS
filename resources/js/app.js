@@ -1,6 +1,7 @@
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import fluidGlass from './fluid-glass';
+import heroCrane from './hero-crane';
 import tacticalButton from './tactical-button';
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -42,6 +43,9 @@ document.addEventListener('alpine:init', () => {
     // The two animated looks of x-site.button, chosen in the admin panel.
     window.Alpine.data('tacticalButton', tacticalButton);
     window.Alpine.data('fluidGlass', fluidGlass);
+
+    // The 3D crane scene of the home page hero; three.js itself loads only when the hero is on the page.
+    window.Alpine.data('heroCrane', heroCrane);
 
     /**
      * Switches the steps of a section, e.g. the logistics solutions.

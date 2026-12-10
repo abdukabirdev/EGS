@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\ButtonStyle;
+use App\Enums\HeroStyle;
 use App\Models\Advantage;
 use App\Models\Brand;
 use App\Models\Post;
@@ -8,6 +9,7 @@ use App\Models\Setting;
 use App\Models\Solution;
 use App\Models\Statistic;
 use App\Models\Testimonial;
+use Illuminate\Support\Str;
 
 test('renders the content managed in the admin panel', function () {
     Setting::factory()->create(['key' => 'hero', 'value' => ['title' => ['en' => 'Global cargo transportation']]]);
@@ -28,7 +30,73 @@ test('renders the content managed in the admin panel', function () {
         ->assertSeeText('Why Central Asia is becoming a key logistics corridor');
 });
 
+test('opens the photo animation with the photo and the video of the Earth until another first screen is chosen', function () {
+    Setting::factory()->create(['key' => 'hero', 'value' => [
+        'title' => ['en' => 'International freight to and from Uzbekistan'],
+        'text' => ['en' => 'No borders, only solutions.'],
+        'video' => 'site/hero.mp4',
+    ]]);
+
+    expect(HeroStyle::current())->toBe(HeroStyle::Film);
+
+    $this->get(route('en.home'))
+        ->assertOk()
+        ->assertSee('x-data="heroCrane"', false)
+        ->assertSee('data-story="film"', false)
+        ->assertSee('data-photos="'.asset('images/hero').'"', false)
+        ->assertSee('x-ref="warp"', false)
+        ->assertSee('x-ref="odometer"', false)
+        ->assertSee('<h1 id="hero-title"', false)
+        ->assertSeeText('International freight to and from Uzbekistan')
+        ->assertSeeText('No borders, only solutions.')
+        ->assertSee('<canvas x-ref="canvas"', false)
+        ->assertSee('x-ref="wordmark"', false)
+        ->assertSee('x-ref="earth"', false)
+        ->assertSee('images/hero-earth.jpg', false)
+        ->assertSee('site/hero.mp4', false)
+        ->assertSee('toggleSound()', false);
+});
+
+test('tells the services of sea, port, road, air and the arrival in Tashkent beside the steps of the 3D animation', function () {
+    $ocean = Solution::factory()->create([
+        'slug' => 'ocean-freight',
+        'title' => ['en' => 'Ocean Freight'],
+        'summary' => ['en' => 'FCL and LCL via the ports.'],
+        'transit_time' => ['en' => '30–45 days'],
+        'best_for' => ['en' => 'Large volumes'],
+    ]);
+    Solution::factory()->create(['slug' => 'road-freight', 'title' => ['en' => 'Road Freight']]);
+    Solution::factory()->create(['slug' => 'air-freight', 'title' => ['en' => 'Air Freight']]);
+    Solution::factory()->create(['slug' => 'customs-clearance', 'title' => ['en' => 'Customs Clearance']]);
+    Solution::factory()->create(['slug' => 'container-shipping', 'title' => ['en' => 'Container Shipping'], 'is_active' => false]);
+    Solution::factory()->create([
+        'slug' => 'multimodal-logistics',
+        'title' => ['en' => 'Multimodal Logistics'],
+        'summary' => ['en' => 'One contract, one manager and one price.'],
+    ]);
+
+    $response = $this->get(route('en.home'))
+        ->assertOk()
+        ->assertSeeInOrder([
+            'x-ref="step0"', '01 / 05 · Ocean', 'Ocean Freight', 'FCL and LCL via the ports.', 'Transit time', '30–45 days', 'Best for', 'Large volumes',
+            'x-ref="step1"', '02 / 05 · Port',
+            'x-ref="step2"', 'Road Freight',
+            'x-ref="step3"', 'Air Freight',
+            'x-ref="step4"', '05 / 05 · Tashkent', 'Customs Clearance',
+            'x-ref="rail"', 'x-ref="finale"', 'Multimodal Logistics', 'Get a quote for your route within 2 working hours.', 'One contract, one manager and one price.',
+        ], false);
+
+    $content = $response->getContent();
+    $port = Str::betweenFirst($content, '02 / 05 · Port', 'x-ref="step2"');
+
+    expect(Str::betweenFirst($content, '01 / 05 · Ocean', 'x-ref="step1"'))->toContain('href="'.route('en.solutions.show', $ocean).'"')
+        ->and($port)->not->toContain('Container Shipping')
+        ->and($port)->not->toContain('href=');
+});
+
 test('plays the hero background video uploaded in the admin panel', function () {
+    Setting::factory()->create(['key' => 'appearance', 'value' => ['hero_style' => HeroStyle::Globe->value]]);
+
     $this->get(route('en.home'))->assertDontSee('toggleSound()', false);
 
     Setting::factory()->create(['key' => 'hero', 'value' => ['title' => ['en' => 'Hero'], 'video' => 'site/hero.mp4']]);
@@ -108,6 +176,8 @@ test('renders plain rounded buttons when the classic style is chosen in the admi
 });
 
 test('keeps the hero in place while the rest of the page scrolls over it', function () {
+    Setting::factory()->create(['key' => 'appearance', 'value' => ['hero_style' => HeroStyle::Globe->value]]);
+
     $this->get(route('en.home'))
         ->assertOk()
         ->assertSee('sticky top-[min(0px,calc(100svh_-_var(--hero-height)))]', false)
@@ -116,6 +186,8 @@ test('keeps the hero in place while the rest of the page scrolls over it', funct
 });
 
 test('shows the logo in the home header only once the page covers the wordmark of the hero', function () {
+    Setting::factory()->create(['key' => 'appearance', 'value' => ['hero_style' => HeroStyle::Globe->value]]);
+
     $this->get(route('en.home'))
         ->assertOk()
         ->assertDontSee('justify-self-start text-heading', false)

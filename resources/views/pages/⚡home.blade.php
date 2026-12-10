@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\HeroStyle;
 use App\Models\Advantage;
 use App\Models\Brand;
 use App\Models\Post;
@@ -93,6 +94,56 @@ new class extends Component
         return Str::of((string) $text)->explode("\n\n")->map(fn (string $paragraph): string => trim($paragraph))->filter()->values()->all();
     }
 
+    /**
+     * The first screen chosen in the admin panel: the globe (the video and the photo of the Earth), the photo animation or
+     * the 3D animation.
+     */
+    #[Computed]
+    public function heroStyle(): HeroStyle
+    {
+        return HeroStyle::current();
+    }
+
+    /**
+     * The services told beside the steps of the animation (sea, port, road, air and the arrival in Tashkent with customs
+     * clearance) and in its closing words; a step whose
+     * service is switched off in the admin panel keeps only its label.
+     *
+     * @return array{
+     *     steps: list<array{label: string, title: string, summary: string, transit: string, best_for: string, url: string|null}>,
+     *     finale: array{title: string, summary: string, url: string|null}
+     * }
+     */
+    #[Computed]
+    public function journey(): array
+    {
+        $steps = [
+            'ocean-freight' => __('Ocean'),
+            'container-shipping' => __('Port'),
+            'road-freight' => __('Road'),
+            'air-freight' => __('Air'),
+            'customs-clearance' => __('Tashkent'),
+        ];
+        $solutions = Solution::query()->visible()->whereIn('slug', [...array_keys($steps), 'multimodal-logistics'])->get()->keyBy('slug');
+        $finale = $solutions->get('multimodal-logistics');
+
+        return [
+            'steps' => collect($steps)->map(fn (string $label, string $slug): array => [
+                'label' => $label,
+                'title' => $solutions->get($slug)?->translate('title') ?: $label,
+                'summary' => (string) $solutions->get($slug)?->translate('summary'),
+                'transit' => (string) $solutions->get($slug)?->translate('transit_time'),
+                'best_for' => (string) $solutions->get($slug)?->translate('best_for'),
+                'url' => $solutions->has($slug) ? localized_route('solutions.show', $solutions->get($slug)) : null,
+            ])->values()->all(),
+            'finale' => [
+                'title' => (string) $finale?->translate('title'),
+                'summary' => (string) $finale?->translate('summary'),
+                'url' => $finale ? localized_route('solutions.show', $finale) : null,
+            ],
+        ];
+    }
+
     public function render(): View
     {
         $hero = $this->content['hero'];
@@ -116,119 +167,123 @@ new class extends Component
 @endphp
 
 <div>
-    {{-- Hero: the video plays muted (browsers block sound until a tap), so a tap anywhere outside the links and buttons toggles its sound.
-         With reduced motion the video is neither loaded nor played; with the data saver on it waits for a tap on the sound button; it pauses once the page has covered the hero.
-         The hero stays in place (sticky) while the rest of the page scrolls up over it like a sheet. When it is taller than the window (phones),
-         it first scrolls until its bottom is in view, so the logo is seen before it gets covered.
-         On load the texts and then the logo slide in from the right. --}}
-    <section
-        @if ($video)
-            x-data="{
-                muted: true,
-                playing: false,
-                reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-                saveData: navigator.connection?.saveData === true,
-                init() {
-                    if (this.reducedMotion || this.saveData) {
-                        return;
-                    }
+    @if ($this->heroStyle->isAnimated())
+        <x-site.hero-crane :story="$this->heroStyle === HeroStyle::Film ? 'film' : 'crane'" :hero="$hero" :journey="$this->journey" :image="$publicUrl($hero['image'] ?? null)" :video="$video" />
+    @else
+        {{-- Hero: the video plays muted (browsers block sound until a tap), so a tap anywhere outside the links and buttons toggles its sound.
+             With reduced motion the video is neither loaded nor played; with the data saver on it waits for a tap on the sound button; it pauses once the page has covered the hero.
+             The hero stays in place (sticky) while the rest of the page scrolls up over it like a sheet. When it is taller than the window (phones),
+             it first scrolls until its bottom is in view, so the logo is seen before it gets covered.
+             On load the texts and then the logo slide in from the right. --}}
+        <section
+            @if ($video)
+                x-data="{
+                    muted: true,
+                    playing: false,
+                    reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+                    saveData: navigator.connection?.saveData === true,
+                    init() {
+                        if (this.reducedMotion || this.saveData) {
+                            return;
+                        }
 
-                    {{-- The video starts once the page has loaded, so its download doesn't hold back the photo and the texts of the first screen. --}}
-                    document.readyState === 'complete' ? this.play() : window.addEventListener('load', () => this.play(), { once: true });
-                },
-                play() {
-                    $refs.video.play().then(() => this.playing = true).catch(() => this.playing = false);
-                },
-                pause() {
-                    $refs.video.pause();
-                },
-                covered: false,
-                watchCover() {
-                    const covered = window.scrollY >= $el.offsetHeight;
+                        {{-- The video starts once the page has loaded, so its download doesn't hold back the photo and the texts of the first screen. --}}
+                        document.readyState === 'complete' ? this.play() : window.addEventListener('load', () => this.play(), { once: true });
+                    },
+                    play() {
+                        $refs.video.play().then(() => this.playing = true).catch(() => this.playing = false);
+                    },
+                    pause() {
+                        $refs.video.pause();
+                    },
+                    covered: false,
+                    watchCover() {
+                        const covered = window.scrollY >= $el.offsetHeight;
 
-                    if (covered === this.covered) {
-                        return;
-                    }
+                        if (covered === this.covered) {
+                            return;
+                        }
 
-                    this.covered = covered;
-                    covered ? this.pause() : this.playing && this.play();
-                },
-                toggleSound() {
-                    if (this.reducedMotion) {
-                        return;
-                    }
+                        this.covered = covered;
+                        covered ? this.pause() : this.playing && this.play();
+                    },
+                    toggleSound() {
+                        if (this.reducedMotion) {
+                            return;
+                        }
 
-                    $refs.video.muted = ! $refs.video.muted;
-                    this.muted = $refs.video.muted;
+                        $refs.video.muted = ! $refs.video.muted;
+                        this.muted = $refs.video.muted;
 
-                    if (! this.playing) {
-                        this.play();
-                    }
-                },
-            }"
-            x-on:scroll.window.passive="watchCover()"
-            x-on:click="if (! $event.target.closest('a, button')) toggleSound()"
-        @endif
-        class="sticky top-[min(0px,calc(100svh_-_var(--hero-height)))] isolate h-(--hero-height) overflow-hidden bg-black text-white [--hero-height:700px] md:[--hero-height:850px] lg:[--hero-height:max(100svh,760px)]"
-    >
-        {{-- Below the desktop the hero is taller than wide, so the 16:9 photo is shown wider than the screen (700px / 850px high). --}}
-        <x-site.img
-            :src="$publicUrl($hero['image'] ?? null) ?? asset('images/hero-earth.jpg')"
-            sizes="(max-width: 767px) 1250px, (max-width: 1023px) 1520px, 100vw"
-            alt=""
-            fetchpriority="high"
-            class="absolute inset-0 -z-10 size-full object-cover object-[35%_center]"
-        />
-        @if ($video)
-            <video
-                x-ref="video"
-                src="{{ $video }}"
-                muted
-                loop
-                playsinline
-                preload="none"
-                aria-hidden="true"
-                class="absolute inset-0 -z-10 size-full object-cover object-[35%_center] motion-reduce:hidden"
-            ></video>
-        @endif
+                        if (! this.playing) {
+                            this.play();
+                        }
+                    },
+                }"
+                x-on:scroll.window.passive="watchCover()"
+                x-on:click="if (! $event.target.closest('a, button')) toggleSound()"
+            @endif
+            class="sticky top-[min(0px,calc(100svh_-_var(--hero-height)))] isolate h-(--hero-height) overflow-hidden bg-black text-white [--hero-height:700px] md:[--hero-height:850px] lg:[--hero-height:max(100svh,760px)]"
+        >
+            {{-- Below the desktop the hero is taller than wide, so the 16:9 photo is shown wider than the screen (700px / 850px high). --}}
+            <x-site.img
+                :src="$publicUrl($hero['image'] ?? null) ?? asset('images/hero-earth.jpg')"
+                sizes="(max-width: 767px) 1250px, (max-width: 1023px) 1520px, 100vw"
+                alt=""
+                fetchpriority="high"
+                class="absolute inset-0 -z-10 size-full object-cover object-[35%_center]"
+            />
+            @if ($video)
+                <video
+                    x-ref="video"
+                    src="{{ $video }}"
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                    aria-hidden="true"
+                    class="absolute inset-0 -z-10 size-full object-cover object-[35%_center] motion-reduce:hidden"
+                ></video>
+            @endif
 
-        <div class="container-page h-full">
-            {{-- On phones the texts and the wordmark stack from the bottom, so a longer heading grows upwards instead of running into the wordmark. --}}
-            <div class="relative flex h-full flex-col justify-end gap-8 pb-10 md:block md:pb-0">
-                <div class="relative inset-x-0 md:absolute md:top-[220px] md:left-auto md:w-[420px] lg:top-auto lg:bottom-16 lg:w-[536px] lg:pr-16">
-                    {{-- A soft patch of blur behind the texts calms the busy city lights under them; its edges fade out, so it has no visible border. --}}
-                    <div class="pointer-events-none absolute -inset-x-10 -inset-y-12 -z-10 backdrop-blur-lg mask-radial-closest-side mask-radial-from-40% mask-radial-to-100% md:-inset-x-16 md:-inset-y-16" aria-hidden="true"></div>
-                    <div class="flex items-start gap-2 md:gap-3 lg:gap-5">
-                        <x-icons.arrow-up-right stroke-width="1.5" class="order-last size-8 shrink-0 motion-safe:animate-enter-right md:order-first lg:mt-[7px]" />
-                        <div class="flex flex-1 flex-col gap-2 md:gap-3 lg:gap-6">
-                            <h1 class="text-[32px] leading-[1.12] font-medium tracking-[-0.04em] text-shadow-soft motion-safe:animate-enter-right motion-safe:[animation-delay:120ms] md:text-[40px] lg:text-[52px] lg:leading-[1.1]">{{ $hero['title'] ?? '' }}</h1>
-                            @if (filled($hero['text'] ?? null))
-                                <p class="max-w-[235px] text-sm leading-[1.4] tracking-[-0.02em] text-white/65 text-shadow-soft motion-safe:animate-enter-right motion-safe:[animation-delay:260ms] md:max-w-[405px] md:text-2xl lg:max-w-none lg:leading-8">{{ $hero['text'] }}</p>
-                            @endif
+            <div class="container-page h-full">
+                {{-- On phones the texts and the wordmark stack from the bottom, so a longer heading grows upwards instead of running into the wordmark. --}}
+                <div class="relative flex h-full flex-col justify-end gap-8 pb-10 md:block md:pb-0">
+                    <div class="relative inset-x-0 md:absolute md:top-[220px] md:left-auto md:w-[420px] lg:top-auto lg:bottom-16 lg:w-[536px] lg:pr-16">
+                        {{-- A soft patch of blur behind the texts calms the busy city lights under them; its edges fade out, so it has no visible border. --}}
+                        <div class="pointer-events-none absolute -inset-x-10 -inset-y-12 -z-10 backdrop-blur-lg mask-radial-closest-side mask-radial-from-40% mask-radial-to-100% md:-inset-x-16 md:-inset-y-16" aria-hidden="true"></div>
+                        <div class="flex items-start gap-2 md:gap-3 lg:gap-5">
+                            <x-icons.arrow-up-right stroke-width="1.5" class="order-last size-8 shrink-0 motion-safe:animate-enter-right md:order-first lg:mt-[7px]" />
+                            <div class="flex flex-1 flex-col gap-2 md:gap-3 lg:gap-6">
+                                <h1 class="text-[32px] leading-[1.12] font-medium tracking-[-0.04em] text-shadow-soft motion-safe:animate-enter-right motion-safe:[animation-delay:120ms] md:text-[40px] lg:text-[52px] lg:leading-[1.1]">{{ $hero['title'] ?? '' }}</h1>
+                                @if (filled($hero['text'] ?? null))
+                                    <p class="max-w-[235px] text-sm leading-[1.4] tracking-[-0.02em] text-white/65 text-shadow-soft motion-safe:animate-enter-right motion-safe:[animation-delay:260ms] md:max-w-[405px] md:text-2xl lg:max-w-none lg:leading-8">{{ $hero['text'] }}</p>
+                                @endif
+                            </div>
                         </div>
+                        <x-site.quote-button variant="white" size="sm" class="mt-4 motion-safe:animate-enter-right motion-safe:[animation-delay:400ms] md:hidden" />
                     </div>
-                    <x-site.quote-button variant="white" size="sm" class="mt-4 motion-safe:animate-enter-right motion-safe:[animation-delay:400ms] md:hidden" />
+
+                    <x-icons.logo data-hero-logo class="relative h-auto w-[72%] shrink-0 md:absolute md:bottom-10 md:left-0 md:w-[48%] lg:bottom-16 lg:w-[42%] motion-safe:animate-enter-right motion-safe:[animation-delay:500ms]" />
+                    <p class="sr-only">EGS Group</p>
+
+                    @if ($video)
+                        <button
+                            type="button"
+                            x-on:click="toggleSound()"
+                            x-bind:aria-label="muted ? @js(__('Turn sound on')) : @js(__('Turn sound off'))"
+                            x-bind:aria-pressed="(! muted).toString()"
+                            aria-label="{{ __('Turn sound on') }}"
+                            class="absolute right-0 bottom-1 flex size-8 cursor-pointer items-center justify-center rounded-full bg-white/15 backdrop-blur transition hover:bg-white/30 motion-reduce:hidden lg:bottom-16 lg:size-11"
+                        >
+                            <x-icons.sound-off x-show="muted" class="size-5 lg:size-6" />
+                            <x-icons.sound-on x-show="! muted" x-cloak class="size-5 lg:size-6" />
+                        </button>
+                    @endif
                 </div>
-
-                <x-icons.logo data-hero-logo class="relative h-auto w-[72%] shrink-0 md:absolute md:bottom-10 md:left-0 md:w-[48%] lg:bottom-16 lg:w-[42%] motion-safe:animate-enter-right motion-safe:[animation-delay:500ms]" />
-                <p class="sr-only">EGS Group</p>
-
-                @if ($video)
-                    <button
-                        type="button"
-                        x-on:click="toggleSound()"
-                        x-bind:aria-label="muted ? @js(__('Turn sound on')) : @js(__('Turn sound off'))"
-                        x-bind:aria-pressed="(! muted).toString()"
-                        aria-label="{{ __('Turn sound on') }}"
-                        class="absolute right-0 bottom-1 flex size-8 cursor-pointer items-center justify-center rounded-full bg-white/15 backdrop-blur transition hover:bg-white/30 motion-reduce:hidden lg:bottom-16 lg:size-11"
-                    >
-                        <x-icons.sound-off x-show="muted" class="size-5 lg:size-6" />
-                        <x-icons.sound-on x-show="! muted" x-cloak class="size-5 lg:size-6" />
-                    </button>
-                @endif
             </div>
-        </div>
-    </section>
+        </section>
+    @endif
 
     {{-- Everything below the hero is one opaque sheet that scrolls up over it; a soft shadow on the hero marks its edge. --}}
     <div data-hero-cover class="relative z-10 bg-white shadow-[0_-16px_48px_rgb(0_0_0/0.35)]">

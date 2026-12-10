@@ -2,7 +2,7 @@
 
 {{--
     Dark: floats over the full-screen hero of the home page without a logo while the big wordmark at the bottom of the hero is in view;
-    once the page scrolling over the hero covers the wordmark, the logo shows up in the header. Past the top it gets a dark, blurred backdrop so the white icons stay readable.
+    once the page scrolling over the hero covers the wordmark (or the 3D hero fades it out as its story starts), the logo shows up in the header. Past the top it gets a dark, blurred backdrop so the white icons stay readable.
     Light: the white bar of the inner pages, which stays on top while the page scrolls.
     Both slide out of view while the page scrolls down and come back as soon as it scrolls up (or a link in them gets the focus).
     The blur lives on a backdrop layer and the menu next to the header, not inside it: the slide (a transform) and a backdrop filter
@@ -36,11 +36,16 @@
                 return false;
             }
 
+            if (heroLogo.checkVisibility?.({ visibilityProperty: true }) === false) {
+                return true;
+            }
+
             return heroCover.getBoundingClientRect().top <= heroLogo.getBoundingClientRect().top;
         },
     }"
     x-init="onScroll()"
     x-on:scroll.window.passive="onScroll()"
+    x-on:hero-logo-change.window="heroLogoCovered = isHeroLogoCovered()"
     x-on:keydown.escape.window="menuOpen = false"
     class="contents"
 >
