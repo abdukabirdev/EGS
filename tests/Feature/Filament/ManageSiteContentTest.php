@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\ButtonStyle;
+use App\Enums\HeroStyle;
 use App\Filament\Pages\ManageSiteContent;
 use App\Models\Setting;
 use App\Models\User;
@@ -116,6 +117,66 @@ test('switches every button of the site to the style chosen in the admin panel',
     $this->get(route('en.home'))
         ->assertSee('x-data="fluidGlass"', false)
         ->assertDontSee('x-data="tacticalButton"', false);
+});
+
+test('keeps the photo animation as the first screen until another one is chosen', function () {
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test(ManageSiteContent::class)
+        ->assertSchemaStateSet(['appearance.hero_style' => HeroStyle::Film])
+        ->fillForm([
+            'hero.title.en' => 'Hero',
+            'about.heading.en' => 'About heading',
+            'services.heading.en' => 'Services heading',
+            'advantages.heading.en' => 'Why heading',
+            'news.heading.en' => 'News heading',
+            'quote.heading.en' => 'Quote heading',
+            'footer.heading.en' => 'Footer heading',
+            'appearance.hero_style' => HeroStyle::Globe->value,
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(Setting::group('appearance')['hero_style'])->toBe(HeroStyle::Globe->value)
+        ->and(HeroStyle::current())->toBe(HeroStyle::Globe);
+
+    $this->get(route('en.home'))
+        ->assertDontSee('x-data="heroCrane"', false)
+        ->assertSee('data-hero-logo', false);
+});
+
+test('switches the first screen to the 3D animation', function () {
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test(ManageSiteContent::class)
+        ->fillForm([
+            'hero.title.en' => 'Hero',
+            'about.heading.en' => 'About heading',
+            'services.heading.en' => 'Services heading',
+            'advantages.heading.en' => 'Why heading',
+            'news.heading.en' => 'News heading',
+            'quote.heading.en' => 'Quote heading',
+            'footer.heading.en' => 'Footer heading',
+            'appearance.hero_style' => HeroStyle::Animation->value,
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(HeroStyle::current())->toBe(HeroStyle::Animation);
+
+    $this->get(route('en.home'))
+        ->assertSee('x-data="heroCrane"', false)
+        ->assertSee('data-story="crane"', false)
+        ->assertDontSee('data-photos=', false);
+});
+
+test('accepts only the known first screens', function () {
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test(ManageSiteContent::class)
+        ->fillForm(['appearance.hero_style' => 'video'])
+        ->call('save')
+        ->assertHasFormErrors(['appearance.hero_style']);
 });
 
 test('accepts only the known button styles', function () {

@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Enums\ButtonStyle;
+use App\Enums\HeroStyle;
 use App\Filament\Support\SeoFields;
 use App\Filament\Support\TranslatableTabs;
 use App\Models\Setting;
@@ -264,6 +265,12 @@ class ManageSiteContent extends ManageSettingsPage
                                     ->helperText('Меняет все кнопки сайта сразу: «Рассчитать стоимость», кнопки форм, Telegram и другие.')
                                     ->options(ButtonStyle::class)
                                     ->formatStateUsing(fn (ButtonStyle|string|null $state): ButtonStyle => $state instanceof ButtonStyle ? $state : (ButtonStyle::tryFrom((string) $state) ?? ButtonStyle::Tactical))
+                                    ->required(),
+                                Radio::make('appearance.hero_style')
+                                    ->label('Первый экран главной')
+                                    ->helperText('Если анимация не подойдёт, верните «Глобус». Видео и фото Земли загружаются на вкладке «Первый экран»; тексты и логотип общие для всех вариантов.')
+                                    ->options(HeroStyle::class)
+                                    ->formatStateUsing(fn (HeroStyle|string|null $state): HeroStyle => $state instanceof HeroStyle ? $state : (HeroStyle::tryFrom((string) $state) ?? HeroStyle::Film))
                                     ->required(),
                             ]),
                         Tab::make('Защита форм')
