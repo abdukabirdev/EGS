@@ -30,7 +30,6 @@
 
     --text-shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 24px rgb(0 0 0 / 0.45);
 
-    --animate-marquee: marquee 40s linear infinite;
     --animate-hop: hop 2.4s ease-in-out infinite;
     --animate-travel: travel 3.2s linear infinite;
     --animate-meridian: meridian 9s cubic-bezier(0.37, 0, 0.63, 1) infinite;
@@ -44,15 +43,6 @@
         from {
             opacity: 0;
             translate: 96px 0;
-        }
-    }
-
-    @keyframes marquee {
-        from {
-            transform: translateX(0);
-        }
-        to {
-            transform: translateX(-50%);
         }
     }
 

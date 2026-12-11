@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\BrandLogoStyle;
 use App\Enums\ButtonStyle;
 use App\Enums\HeroStyle;
 use App\Filament\Pages\ManageSiteContent;
@@ -177,6 +178,37 @@ test('accepts only the known first screens', function () {
         ->fillForm(['appearance.hero_style' => 'video'])
         ->call('save')
         ->assertHasFormErrors(['appearance.hero_style']);
+});
+
+test('switches the trusted brands logos between colour and grey', function () {
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test(ManageSiteContent::class)
+        ->assertSchemaStateSet(['appearance.brand_logo_style' => BrandLogoStyle::Colour])
+        ->fillForm([
+            'hero.title.en' => 'Hero',
+            'about.heading.en' => 'About heading',
+            'services.heading.en' => 'Services heading',
+            'advantages.heading.en' => 'Why heading',
+            'news.heading.en' => 'News heading',
+            'quote.heading.en' => 'Quote heading',
+            'footer.heading.en' => 'Footer heading',
+            'appearance.brand_logo_style' => BrandLogoStyle::Grey->value,
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(Setting::group('appearance')['brand_logo_style'])->toBe(BrandLogoStyle::Grey->value)
+        ->and(BrandLogoStyle::current())->toBe(BrandLogoStyle::Grey);
+});
+
+test('accepts only the known looks of the trusted brands logos', function () {
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test(ManageSiteContent::class)
+        ->fillForm(['appearance.brand_logo_style' => 'sepia'])
+        ->call('save')
+        ->assertHasFormErrors(['appearance.brand_logo_style']);
 });
 
 test('accepts only the known button styles', function () {

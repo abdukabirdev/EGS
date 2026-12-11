@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Enums\BrandLogoStyle;
 use App\Enums\ButtonStyle;
 use App\Enums\HeroStyle;
 use App\Filament\Support\SeoFields;
@@ -21,7 +22,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 
 /**
- * Edits the texts and images of the home page blocks, the site-wide footer, menu and contact details and the look of the buttons.
+ * Edits the texts and images of the home page blocks, the site-wide footer, menu and contact details, and the look of the buttons, the home page's first screen and the trusted brands' logos.
  */
 class ManageSiteContent extends ManageSettingsPage
 {
@@ -271,6 +272,12 @@ class ManageSiteContent extends ManageSettingsPage
                                     ->helperText('Если анимация не подойдёт, верните «Глобус». Видео и фото Земли загружаются на вкладке «Первый экран»; тексты и логотип общие для всех вариантов.')
                                     ->options(HeroStyle::class)
                                     ->formatStateUsing(fn (HeroStyle|string|null $state): HeroStyle => $state instanceof HeroStyle ? $state : (HeroStyle::tryFrom((string) $state) ?? HeroStyle::Film))
+                                    ->required(),
+                                Radio::make('appearance.brand_logo_style')
+                                    ->label('Логотипы «Нам доверяют»')
+                                    ->helperText('Лента логотипов на главной и на странице «О компании». Сами логотипы загружаются в разделе «Бренды».')
+                                    ->options(BrandLogoStyle::class)
+                                    ->formatStateUsing(fn (BrandLogoStyle|string|null $state): BrandLogoStyle => $state instanceof BrandLogoStyle ? $state : (BrandLogoStyle::tryFrom((string) $state) ?? BrandLogoStyle::Colour))
                                     ->required(),
                             ]),
                         Tab::make('Защита форм')

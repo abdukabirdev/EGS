@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\BrandLogoStyle;
 use App\Enums\ButtonStyle;
 use App\Enums\HeroStyle;
 use App\Models\Advantage;
@@ -307,5 +308,20 @@ test('scrolls the brands strip at the same pace however many logos there are', f
 
     $this->get(route('en.home'))
         ->assertOk()
-        ->assertSee('style="animation-duration: 36s"', false);
+        ->assertSee('x-data="brandMarquee(36)"', false);
+});
+
+test('shows the trusted brands in their own colours until grey logos are chosen in the admin panel', function () {
+    Brand::factory()->create();
+
+    $this->get(route('en.home'))
+        ->assertOk()
+        ->assertSee('x-data="brandMarquee(', false)
+        ->assertDontSee('grayscale', false);
+
+    Setting::factory()->create(['key' => 'appearance', 'value' => ['brand_logo_style' => BrandLogoStyle::Grey->value]]);
+
+    $this->get(route('en.home'))
+        ->assertOk()
+        ->assertSee('opacity-60 grayscale transition duration-300 hover:opacity-100 hover:grayscale-0', false);
 });

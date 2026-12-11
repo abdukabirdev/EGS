@@ -1,5 +1,6 @@
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
+import brandMarquee from './brand-marquee';
 import fluidGlass from './fluid-glass';
 import heroCrane from './hero-crane';
 import tacticalButton from './tactical-button';
@@ -46,6 +47,9 @@ document.addEventListener('alpine:init', () => {
 
     // The 3D crane scene of the home page hero; three.js itself loads only when the hero is on the page.
     window.Alpine.data('heroCrane', heroCrane);
+
+    // The "Trusted brands" marquee, which can also be wound by hand.
+    window.Alpine.data('brandMarquee', brandMarquee);
 
     /**
      * Switches the steps of a section, e.g. the logistics solutions.
