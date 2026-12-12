@@ -85,6 +85,13 @@
         scrollbar-gutter: stable;
     }
 
+    /* The stops of the film hero for a swipe on a touch screen (resources/js/hero-crane.js), on while the page is in its story. */
+    @media (pointer: coarse) {
+        html.film-snap {
+            scroll-snap-type: y mandatory;
+        }
+    }
+
     body {
         @apply bg-white font-sans text-ink antialiased;
     }

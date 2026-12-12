@@ -5,24 +5,49 @@
     (`story` "crane", App\Enums\HeroStyle::Animation) or the photos (`story` "film", HeroStyle::Film, public/images/hero).
     It opens as the classic first screen: the photo and the video of the Earth (`image`, `video`), the texts and the big
     wordmark. The scroll takes the texts away and dives into the coast of the photo, which melts into the story: one EGS box
-    on its way by sea, road and air to Tashkent. A ship comes into the port at dusk, a crane sets the box on a truck, the
-    truck drives to the airfield (most of the road is cut out under a time-lapse with a counter of the kilometres), the box
-    goes into a freighter and the plane takes off into the night. The screen goes dark, and the plane is in Tashkent at
-    sunrise, the box on a truck again. From Tashkent the view zooms out to the whole Earth again; the page rests on it for a
-    second and then glides on.
+    on its way by sea, rail, road and air to Tashkent. The photos tell it like a slideshow film over one day, in ten stills
+    of the real work, each a stop of the wheel, and cuts between them that go with the scroll: down from above the port
+    at dawn to the crane lifting the box, in through the glass of its cab and round to the crane driver's view, into the
+    blue of the box and out on a container train in the steppe, the box on a truck, in at its windscreen and round to
+    the driver's view of the road to the airport at sunset, into the airport's lights where a freighter is loaded through
+    its nose, up with the take-off, a dark flight, the box at customs in Tashkent at sunrise and at a warehouse. The 3D
+    scene plays it moving: the ship comes into the port, a crane sets the
+    box on a truck, the truck drives to the airfield (most of the road is cut out under a time-lapse with a counter of the
+    kilometres), the box goes into the freighter and the plane takes off, and in Tashkent the box is on a truck again.
+    From Tashkent the view zooms out to the whole Earth again; the page rests on it for a second and then glides on.
 
     Beside the scene a panel tells about the service of each step (from the solutions in the admin panel), a rail at the bottom
     shows the steps and jumps to them, and the Earth at the end carries the multimodal summary and the quote button. Until
     the scene is ready, and for good with reduced motion (or, for the 3D scene, without WebGL), it is the classic first
     screen. The scene's
     elements are driven by inline styles, so none of them uses Tailwind's translate or scale utilities.
+
+    A reload (or a step back to the page) in the middle of the story opens the page at its start; a reload under the story,
+    where the rest of the page is read, comes back to the same place. The browser does not put the scroll back itself: the
+    story makes the section tall only once its script runs, so the page stays hidden until the script has scrolled it back.
 --}}
+<script>
+    (() => {
+        try {
+            history.scrollRestoration = 'manual';
+            const saved = JSON.parse(sessionStorage.getItem('egs.hero.scroll') ?? 'null');
+            const type = performance.getEntriesByType('navigation')[0]?.type;
+
+            if (saved?.path === location.pathname && (type === 'reload' || type === 'back_forward')) {
+                const root = document.documentElement;
+                root.dataset.heroRestore = String(saved.offset);
+                root.style.opacity = '0';
+                setTimeout(() => root.style.removeProperty('opacity'), 2500);
+            }
+        } catch {}
+    })();
+</script>
 <section
     x-data="heroCrane"
     x-on:scroll.window.passive="measure()"
-    x-on:resize.window="measure()"
+    x-on:resize.window="measure(); placeSnaps()"
     class="group/hero relative isolate bg-[#0d1a33] text-white"
-    x-bind:class="live && '{{ $story === 'film' ? 'h-[1600svh]' : 'h-[1000svh]' }} -mb-[100svh]'"
+    x-bind:class="live && '{{ $story === 'film' ? 'h-[1375svh]' : 'h-[1000svh]' }} -mb-[100svh]'"
     x-bind:data-live="live"
     data-story="{{ $story }}"
     @if ($story === 'film')
@@ -30,6 +55,10 @@
     @endif
     aria-labelledby="hero-title"
 >
+    @if ($story === 'film')
+        {{-- The stops of a swipe on a touch screen, one at each still (placed by the script). --}}
+        <div x-ref="snaps" class="pointer-events-none absolute inset-x-0 top-0" aria-hidden="true"></div>
+    @endif
     <div
         x-ref="stage"
         class="relative h-(--hero-height) overflow-clip [--hero-height:700px] group-data-live/hero:sticky group-data-live/hero:top-0 group-data-live/hero:h-dvh md:[--hero-height:850px] lg:[--hero-height:max(100svh,760px)]"
@@ -163,23 +192,12 @@
                     >
                         <p class="font-mono text-xs leading-none text-white/65 uppercase">{{ Str::padLeft($loop->iteration, 2, '0') }} / {{ Str::padLeft($loop->count, 2, '0') }} · {{ $step['label'] }}</p>
                         <h2 class="text-[28px] leading-[1.1] font-medium tracking-[-0.04em] text-shadow-soft md:text-[40px] lg:text-[48px]">{{ $step['title'] }}</h2>
-                        @if (filled($step['summary']))
-                            <p class="line-clamp-3 text-sm leading-[1.45] tracking-[-0.01em] text-white/75 text-shadow-soft md:line-clamp-none md:text-lg">{{ $step['summary'] }}</p>
-                        @endif
-                        @if (filled($step['transit']) || filled($step['best_for']))
-                            <dl class="flex gap-6 border-t border-white/15 pt-3 md:gap-10 md:pt-4">
-                                @if (filled($step['transit']))
-                                    <div class="flex flex-col gap-1.5">
-                                        <dt class="font-mono text-[11px] leading-none text-white/55 uppercase">{{ __('Transit time') }}</dt>
-                                        <dd class="text-base leading-[1.3] tracking-[-0.02em] md:text-xl">{{ $step['transit'] }}</dd>
-                                    </div>
-                                @endif
-                                @if (filled($step['best_for']))
-                                    <div class="hidden flex-col gap-1.5 md:flex">
-                                        <dt class="font-mono text-[11px] leading-none text-white/55 uppercase">{{ __('Best for') }}</dt>
-                                        <dd class="text-base leading-[1.3] tracking-[-0.02em] md:text-xl">{{ $step['best_for'] }}</dd>
-                                    </div>
-                                @endif
+                        @if (filled($step['transit']))
+                            <dl class="border-t border-white/15 pt-3 md:pt-4">
+                                <div class="flex flex-col gap-2">
+                                    <dt class="font-mono text-[11px] leading-none text-white/55 uppercase">{{ $step['transit_label'] }}</dt>
+                                    <dd class="text-2xl leading-none tracking-[-0.03em] text-shadow-soft md:text-[32px]">{{ $step['transit'] }}</dd>
+                                </div>
                             </dl>
                         @endif
                         @if ($step['url'])

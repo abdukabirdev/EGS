@@ -58,7 +58,7 @@ test('opens the photo animation with the photo and the video of the Earth until 
         ->assertSee('toggleSound()', false);
 });
 
-test('tells the services of sea, port, road, air and the arrival in Tashkent beside the steps of the 3D animation', function () {
+test('tells the services of sea, rail, road, air and the arrival in Tashkent beside the steps of the film', function () {
     $ocean = Solution::factory()->create([
         'slug' => 'ocean-freight',
         'title' => ['en' => 'Ocean Freight'],
@@ -68,8 +68,8 @@ test('tells the services of sea, port, road, air and the arrival in Tashkent bes
     ]);
     Solution::factory()->create(['slug' => 'road-freight', 'title' => ['en' => 'Road Freight']]);
     Solution::factory()->create(['slug' => 'air-freight', 'title' => ['en' => 'Air Freight']]);
-    Solution::factory()->create(['slug' => 'customs-clearance', 'title' => ['en' => 'Customs Clearance']]);
-    Solution::factory()->create(['slug' => 'container-shipping', 'title' => ['en' => 'Container Shipping'], 'is_active' => false]);
+    Solution::factory()->create(['slug' => 'customs-clearance', 'title' => ['en' => 'Customs Clearance'], 'transit_time' => ['en' => '1–2 working days']]);
+    Solution::factory()->create(['slug' => 'rail-freight', 'title' => ['en' => 'Rail Freight'], 'is_active' => false]);
     Solution::factory()->create([
         'slug' => 'multimodal-logistics',
         'title' => ['en' => 'Multimodal Logistics'],
@@ -79,20 +79,32 @@ test('tells the services of sea, port, road, air and the arrival in Tashkent bes
     $response = $this->get(route('en.home'))
         ->assertOk()
         ->assertSeeInOrder([
-            'x-ref="step0"', '01 / 05 · Ocean', 'Ocean Freight', 'FCL and LCL via the ports.', 'Transit time', '30–45 days', 'Best for', 'Large volumes',
-            'x-ref="step1"', '02 / 05 · Port',
+            'x-ref="step0"', '01 / 05 · Ocean', 'Ocean Freight', 'Transit time', '30–45 days',
+            'x-ref="step1"', '02 / 05 · Rail',
             'x-ref="step2"', 'Road Freight',
             'x-ref="step3"', 'Air Freight',
-            'x-ref="step4"', '05 / 05 · Tashkent', 'Customs Clearance',
+            'x-ref="step4"', '05 / 05 · Tashkent', 'Customs Clearance', 'Clearance time', '1–2 working days',
             'x-ref="rail"', 'x-ref="finale"', 'Multimodal Logistics', 'Get a quote for your route within 2 working hours.', 'One contract, one manager and one price.',
         ], false);
 
     $content = $response->getContent();
-    $port = Str::betweenFirst($content, '02 / 05 · Port', 'x-ref="step2"');
+    $rail = Str::betweenFirst($content, '02 / 05 · Rail', 'x-ref="step2"');
+    $sea = Str::betweenFirst($content, '01 / 05 · Ocean', 'x-ref="step1"');
 
-    expect(Str::betweenFirst($content, '01 / 05 · Ocean', 'x-ref="step1"'))->toContain('href="'.route('en.solutions.show', $ocean).'"')
-        ->and($port)->not->toContain('Container Shipping')
-        ->and($port)->not->toContain('href=');
+    expect($sea)->toContain('href="'.route('en.solutions.show', $ocean).'"')
+        ->and($sea)->not->toContain('FCL and LCL via the ports.')
+        ->and($sea)->not->toContain('Large volumes')
+        ->and($rail)->not->toContain('Rail Freight')
+        ->and($rail)->not->toContain('href=');
+});
+
+test('names the port as the second step of the 3D animation, which has no train', function () {
+    Setting::factory()->create(['key' => 'appearance', 'value' => ['hero_style' => HeroStyle::Animation->value]]);
+
+    $this->get(route('en.home'))
+        ->assertOk()
+        ->assertSeeInOrder(['x-ref="step1"', '02 / 05 · Port', 'x-ref="step2"'], false)
+        ->assertDontSee('02 / 05 · Rail');
 });
 
 test('plays the hero background video uploaded in the admin panel', function () {

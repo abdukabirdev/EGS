@@ -105,12 +105,12 @@ new class extends Component
     }
 
     /**
-     * The services told beside the steps of the animation (sea, port, road, air and the arrival in Tashkent with customs
-     * clearance) and in its closing words; a step whose
-     * service is switched off in the admin panel keeps only its label.
+     * The services named beside the steps of the animation (sea, then rail in the film or the port in the 3D scene, road,
+     * air and the arrival in Tashkent with customs clearance), with their transit time (for customs, the time it takes),
+     * and told in its closing words; a step whose service is switched off in the admin panel keeps only its label.
      *
      * @return array{
-     *     steps: list<array{label: string, title: string, summary: string, transit: string, best_for: string, url: string|null}>,
+     *     steps: list<array{label: string, title: string, transit: string, transit_label: string, url: string|null}>,
      *     finale: array{title: string, summary: string, url: string|null}
      * }
      */
@@ -119,7 +119,7 @@ new class extends Component
     {
         $steps = [
             'ocean-freight' => __('Ocean'),
-            'container-shipping' => __('Port'),
+            ...($this->heroStyle === HeroStyle::Film ? ['rail-freight' => __('Rail')] : ['container-shipping' => __('Port')]),
             'road-freight' => __('Road'),
             'air-freight' => __('Air'),
             'customs-clearance' => __('Tashkent'),
@@ -131,9 +131,8 @@ new class extends Component
             'steps' => collect($steps)->map(fn (string $label, string $slug): array => [
                 'label' => $label,
                 'title' => $solutions->get($slug)?->translate('title') ?: $label,
-                'summary' => (string) $solutions->get($slug)?->translate('summary'),
                 'transit' => (string) $solutions->get($slug)?->translate('transit_time'),
-                'best_for' => (string) $solutions->get($slug)?->translate('best_for'),
+                'transit_label' => $slug === 'customs-clearance' ? __('Clearance time') : __('Transit time'),
                 'url' => $solutions->has($slug) ? localized_route('solutions.show', $solutions->get($slug)) : null,
             ])->values()->all(),
             'finale' => [

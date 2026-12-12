@@ -8,11 +8,12 @@
  * slides up over the pinned stage.
  *
  * It opens as the classic first screen: the photo and the video of the Earth, the texts and the big wordmark. The first turn
- * of the wheel takes the texts away and dives into the coast of the photo, which melts into the scene seen from high over
- * the port, and the story goes on from there. The stage shares the scroll out along the story (more of it where the camera
- * swings), and the story follows the scroll closely, so it moves while the page moves and stops when it stops. It ends the
- * way it began, the other way round: from high over Tashkent the view zooms out to the whole Earth with the closing words,
- * the page rests there for a second and then glides on to the rest of the page.
+ * of the wheel takes the texts away and dives into the coast of the photo, which melts into the port the story opens
+ * with, seen from high over it, and the story goes on from there. The stage shares the scroll out along the story (more
+ * of it where the camera swings), and the story follows the scroll closely, so it moves while the page moves and stops
+ * when it stops; the film's stills stand while the page scrolls over them, the cuts between them go with the scroll, and
+ * a gesture of the wheel stops at each still. It ends the way it began, the other way round: from high over Tashkent the view zooms out to the whole
+ * Earth with the closing words, the page rests there for a second and then glides on to the rest of the page.
  *
  * The scene is loaded on demand. Without WebGL or with reduced motion the section is the classic first screen. Otherwise
  * it takes the full height of the story at once, so the rest of the page never moves under the reader when the scene is
@@ -33,14 +34,55 @@ const STORY_END = 0.914;
 const REST = 1000;
 /** The point of the photo the opening dives into (shares of its width and height): the coast where the routes meet. */
 const FOCUS = { x: 0.388, y: 0.606 };
+/**
+ * Where that point is in the video of the Earth, whose camera drifts: the photo is its first frame, and the coast moves
+ * about a twentieth of the width to the left over its five seconds. Tracked in the video of the first screen (by the junction
+ * of the route lines on the coast), every quarter of a second, in shares of the frame. The video stops as the view dives,
+ * and the dive goes into the coast wherever the video has stopped; another video (of another length) is dived into at the
+ * point of the photo.
+ */
+const TRACK = {
+    duration: 5.04,
+    step: 0.25,
+    points: [
+        [0.388, 0.606], [0.3854, 0.6054], [0.3822, 0.6045], [0.3791, 0.6039], [0.376, 0.6032], [0.3729, 0.6027],
+        [0.3701, 0.6022], [0.3671, 0.602], [0.3644, 0.6014], [0.3618, 0.6012], [0.3592, 0.6008], [0.3564, 0.6003],
+        [0.3537, 0.5999], [0.3514, 0.5995], [0.3488, 0.5991], [0.3465, 0.5985], [0.3438, 0.5986], [0.3415, 0.5979],
+        [0.3394, 0.5975], [0.3372, 0.5974], [0.335, 0.597],
+    ],
+};
+/** How deep the view may be in the photo with the video still playing: a few pixels of scroll, no visible zoom yet. */
+const STILL = 0.002;
 /** How far the photo is enlarged by the end of the opening. */
 const ZOOM = 18;
-/** How quickly the story catches up with the scroll: the time for about two thirds of the way, in seconds. */
-const FOLLOW = 0.1;
+/** How quickly the 3D story catches up with the scroll: the time for about two thirds of the way, in seconds (the film keeps up exactly). */
+const FOLLOW = 0.07;
 /** Where the scroll waits until the scene is ready: deep in the photo of the Earth, before it starts to melt away. */
 const HOLD = OPENING_END * 0.62;
+/**
+ * The film's section is shorter than the one these shares were set for (1375svh against 1600svh), so its opening and
+ * closing take this much more of it, to stay as long on the page.
+ */
+const FILM_SHARES = 1.2;
+/**
+ * How long the wheel must rest before its next turn is a new gesture, in milliseconds. A gesture of the wheel (and the
+ * glide of the page after it, and a trackpad's fling) stops at the next still of the film; a new one goes on.
+ */
+const GESTURE_GAP = 180;
+/** How long the wheel must rest after a gesture was held at a still, before a new one goes on, in milliseconds. */
+const HELD_GAP = 400;
+/** Where a reload under the story finds the place it left (session storage; read first by x-site.hero-crane). */
+const SCROLL_KEY = 'egs.hero.scroll';
 
 const clamp01 = (value) => Math.min(Math.max(value, 0), 1);
+/** The shares of the scroll, with the opening and the closing shortened to `factor` of their length. */
+const sharesOf = (factor) => ({
+    openingEnd: OPENING_END * factor,
+    storyStart: STORY_START * factor,
+    closingStart: 1 - (1 - CLOSING_START) * factor,
+    storyEnd: 1 - (1 - STORY_END) * factor,
+    hold: HOLD * factor,
+});
 const span = (value, from, to) => clamp01((value - from) / (to - from));
 const smooth = (t) => t * t * (3 - 2 * t);
 const inOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -54,6 +96,8 @@ export default function heroCrane() {
         target: 0,
         progress: 0,
         lastTick: 0,
+        /** The shares of the scroll for this section's story (see sharesOf). */
+        shares: sharesOf(1),
         stage: null,
         story: null,
         visible: true,
@@ -66,7 +110,11 @@ export default function heroCrane() {
         samples: [],
         pixelRatio: 1,
         lowQuality: false,
-        focus: { x: 0, y: 0 },
+        /** Where the photo and the video of the Earth lie on the stage (they cover it), and the point they are enlarged round. */
+        cover: { left: 0, top: 0, width: 0, height: 0 },
+        origin: '',
+        /** How deep into the photo of the Earth the view is: 0 with the whole Earth in sight, 1 in the scene. */
+        dive: 0,
         muted: true,
         videoWanted: false,
         videoPlaying: false,
@@ -80,14 +128,30 @@ export default function heroCrane() {
         holding: false,
         /** How far the loading of the scene has come (0 to 1), while the scroll waits for it. */
         loaded: 0,
+        onPageHide: null,
+        /**
+         * The gesture of the wheel under way: when it last turned, which way, where it started, its last steps, and whether
+         * it has been held at a stop.
+         */
+        wheel: { last: 0, direction: 0, from: 0, recent: [], held: false },
+        /** The page's own hook into the wheel, put back when the hero goes (undefined while the film does not hook it). */
+        pageWheel: undefined,
+        onKey: null,
+        /** Whether a swipe on this touch screen stops at the stills (see placeSnaps). */
+        snapping: false,
 
         async init() {
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             this.film = this.$el.dataset.story === 'film';
+            this.shares = sharesOf(this.film ? FILM_SHARES : 1);
             this.startVideo(reducedMotion);
+            this.onPageHide = () => this.saveScroll();
+            window.addEventListener('pagehide', this.onPageHide);
 
             // The photos are drawn on a 2D canvas; the 3D scene needs WebGL 2.
             if (reducedMotion || (! this.film && ! this.supportsWebGL())) {
+                this.restoreScroll();
+
                 return;
             }
 
@@ -97,6 +161,7 @@ export default function heroCrane() {
             this.pixelRatio = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.75 : 1.5);
             this.live = true;
             await this.$nextTick();
+            this.restoreScroll();
 
             const resize = new ResizeObserver(() => this.resize());
             resize.observe(this.$refs.stage);
@@ -119,7 +184,7 @@ export default function heroCrane() {
             this.observers = [resize, near];
             this.resize();
             this.measure();
-            this.mayHold = this.target <= HOLD;
+            this.mayHold = this.target <= this.shares.hold;
             this.position = this.target;
             this.loop();
 
@@ -130,7 +195,6 @@ export default function heroCrane() {
                     this.story = await import('./hero-film/stage.js');
                     this.stage = await this.story.createStage({
                         canvas: this.$refs.canvas,
-                        wordmark,
                         base: this.$el.dataset.photos,
                         onProgress: (share) => (this.loaded = share),
                     });
@@ -163,6 +227,8 @@ export default function heroCrane() {
             this.ready = true;
             this.loaded = 1;
             this.release();
+            this.watchWheel();
+            this.placeSnaps();
             this.draw(performance.now());
             this.$refs.scene.classList.remove('opacity-0');
             this.loop();
@@ -177,9 +243,63 @@ export default function heroCrane() {
             }
 
             this.release();
+
+            if (window.lenis && this.pageWheel !== undefined) {
+                window.lenis.options.virtualScroll = this.pageWheel;
+            }
+
+            if (this.onKey) {
+                window.removeEventListener('keydown', this.onKey);
+            }
+
+            document.documentElement.classList.remove('film-snap');
+
             this.observers.forEach((observer) => observer.disconnect());
+            window.removeEventListener('pagehide', this.onPageHide);
             this.stage?.dispose();
             this.stage = null;
+        },
+
+        /**
+         * Keeps, for a reload, where the page is once the story is over: how far past the top of the rest of the page. In
+         * the middle of the story nothing is kept, and a reload opens the page at its start.
+         */
+        saveScroll() {
+            const top = document.querySelector('[data-hero-cover]')?.getBoundingClientRect().top;
+
+            try {
+                if (top !== undefined && top <= window.innerHeight) {
+                    sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ path: location.pathname, offset: Math.round(-top) }));
+                } else {
+                    sessionStorage.removeItem(SCROLL_KEY);
+                }
+            } catch {
+                // Without session storage a reload opens the page at its start.
+            }
+        },
+
+        /**
+         * After a reload under the story, the page scrolls back to the place it left (with the section at its full height
+         * already), and only then shows.
+         */
+        restoreScroll() {
+            const root = document.documentElement;
+            const offset = Number(root.dataset.heroRestore);
+            const cover = document.querySelector('[data-hero-cover]');
+
+            if (cover && root.dataset.heroRestore && Number.isFinite(offset)) {
+                const top = Math.max(0, window.scrollY + cover.getBoundingClientRect().top + offset);
+
+                if (window.lenis) {
+                    window.lenis.resize();
+                    window.lenis.scrollTo(top, { immediate: true, force: true });
+                } else {
+                    window.scrollTo(0, top);
+                }
+            }
+
+            delete root.dataset.heroRestore;
+            root.style.removeProperty('opacity');
         },
 
         /** The scene could not be made: the section is the classic first screen again. */
@@ -192,7 +312,9 @@ export default function heroCrane() {
             this.live = false;
             this.$refs.intro.removeAttribute('style');
             this.$refs.earth.removeAttribute('style');
-            this.$refs.earth.style.transformOrigin = '';
+            this.origin = '';
+            this.dive = 0;
+            this.updateVideo();
 
             this.showLogo(true);
         },
@@ -200,7 +322,7 @@ export default function heroCrane() {
         /** The scroll waits at the photo of the Earth until the scene is ready. */
         hold() {
             const lenis = window.lenis;
-            const top = Math.floor(window.scrollY + this.$el.getBoundingClientRect().top + this.distance() * HOLD);
+            const top = Math.floor(window.scrollY + this.$el.getBoundingClientRect().top + this.distance() * this.shares.hold);
             this.holding = true;
 
             if (lenis) {
@@ -263,12 +385,16 @@ export default function heroCrane() {
          * as it comes back.
          */
         storyProgress(position) {
-            return this.stage ? this.stage.progressAt((position - STORY_START) / (STORY_END - STORY_START)) : 0;
+            const { storyStart, storyEnd } = this.shares;
+
+            return this.stage ? this.stage.progressAt((position - storyStart) / (storyEnd - storyStart)) : 0;
         },
 
         /** The share of the section's scroll at which the story reaches a progress. */
         positionOf(progress) {
-            return STORY_START + (STORY_END - STORY_START) * this.stage.scrollAt(progress);
+            const { storyStart, storyEnd } = this.shares;
+
+            return storyStart + (storyEnd - storyStart) * this.stage.scrollAt(progress);
         },
 
         /**
@@ -286,8 +412,8 @@ export default function heroCrane() {
             let position = distance > 0 ? clamp01(-this.$el.getBoundingClientRect().top / distance) : 0;
 
             // Until the scene is ready, the scroll waits at the photo of the Earth.
-            if (! this.ready && this.mayHold && position > HOLD) {
-                position = HOLD;
+            if (! this.ready && this.mayHold && position > this.shares.hold) {
+                position = this.shares.hold;
 
                 if (! this.holding || ! window.lenis) {
                     this.hold();
@@ -295,9 +421,9 @@ export default function heroCrane() {
             }
 
             // Scrolled down onto the whole Earth from the zoom out to it (not jumped there from far up the story).
-            if (position >= 1 && this.target >= CLOSING_START && this.target < 1 && this.ready && ! this.rested) {
+            if (position >= 1 && this.target >= this.shares.closingStart && this.target < 1 && this.ready && ! this.rested) {
                 this.rest();
-            } else if (position < CLOSING_START) {
+            } else if (position < this.shares.closingStart) {
                 this.rested = false;
             }
 
@@ -305,6 +431,8 @@ export default function heroCrane() {
                 this.target = position;
                 this.loop();
             }
+
+            this.toggleSnaps();
         },
 
         /**
@@ -336,16 +464,222 @@ export default function heroCrane() {
             }, REST);
         },
 
-        /** Scrolls to a step of the story (a button of the rail). */
+        /**
+         * Jumps to a step of the story (a button of the rail): straight to its first still, rather than through every cut
+         * on the way.
+         */
         goTo(index) {
             const share = this.positionOf(this.story.stepProgress(index));
             const top = window.scrollY + this.$el.getBoundingClientRect().top + this.distance() * share;
 
             if (window.lenis) {
-                window.lenis.scrollTo(top, { force: true, duration: 2.4 });
+                window.lenis.scrollTo(top, { immediate: true, force: true });
             } else {
-                window.scrollTo({ top, behavior: 'smooth' });
+                window.scrollTo(0, top);
             }
+
+            this.measure();
+            this.position = this.target;
+            this.dirty = true;
+            this.loop();
+        },
+
+        /**
+         * Every still of the film is a stop: a gesture of the wheel, with the glide of the page after it, goes no further
+         * than the arrival of the next still (going up, than where the still before is whole again) and lands on it. The
+         * next gesture goes on, once the page has nearly come to the still (a gesture in the last of the glide into one
+         * goes on to the next). A new gesture is a turn of the wheel after it has rested (GESTURE_GAP), a turn the other
+         * way, or a trackpad's new swipe after the last one was held at a stop. Page Down, Page Up and the space bar go
+         * from stop to stop too, a swipe on a touch screen stops at the stills by the browser's scroll snapping
+         * (placeSnaps), and the rail goes where it goes. Nothing moves by time; time only tells one gesture from the next.
+         */
+        watchWheel() {
+            const lenis = window.lenis;
+
+            if (! lenis || ! this.film || ! this.story?.stops) {
+                return;
+            }
+
+            this.onKey = (event) => this.keyStop(event);
+            window.addEventListener('keydown', this.onKey);
+
+            const page = lenis.options.virtualScroll;
+            this.pageWheel = page;
+            lenis.options.virtualScroll = (data) => {
+                if (typeof page === 'function' && page(data) === false) {
+                    return false;
+                }
+
+                return this.detent(data);
+            };
+        },
+
+        /** Shortens a turn of the wheel that would carry the page past the stop of its gesture; false swallows it. */
+        detent(data) {
+            const { event } = data;
+            const delta = data.deltaY;
+
+            if (! this.ready || ! event.type.includes('wheel') || event.ctrlKey || ! delta) {
+                return true;
+            }
+
+            const lenis = window.lenis;
+            // When the wheel turned, not when the page got round to it: a slow frame must not split a gesture in two.
+            const now = event.timeStamp;
+            const direction = Math.sign(delta);
+            const { recent } = this.wheel;
+            const usual = recent.length ? recent.reduce((sum, value) => sum + value, 0) / recent.length : 0;
+            // A trackpad's new swipe: a step well above the steps of the fling of the last swipe, held at a stop, that were
+            // fading (a steady run of the notches of a wheel is not a fling, and a step of merged notches not a swipe).
+            const fading = recent.length >= 3 && recent.at(-1) < recent.at(-2) && recent.at(-2) < recent.at(-3);
+            const swipe = this.wheel.held && fading && Math.abs(delta) >= 20 && Math.abs(delta) >= usual * 2;
+            const gap = this.wheel.held ? HELD_GAP : GESTURE_GAP;
+
+            if (now - this.wheel.last > gap || direction !== this.wheel.direction || swipe) {
+                this.wheel.from = this.gestureStart();
+                this.wheel.held = false;
+                recent.length = 0;
+            }
+
+            recent.push(Math.abs(delta));
+
+            if (recent.length > 5) {
+                recent.shift();
+            }
+
+            this.wheel.last = now;
+            this.wheel.direction = direction;
+
+            const stop = this.stopAfter(this.wheel.from, direction);
+            const target = lenis.targetScroll;
+
+            if (stop === null || (direction > 0 ? target + delta <= stop : target + delta >= stop)) {
+                return true;
+            }
+
+            this.wheel.held = true;
+
+            if (Math.abs(stop - target) < 0.5) {
+                if (event.cancelable) {
+                    event.preventDefault();
+                }
+
+                return false;
+            }
+
+            data.deltaY = stop - target;
+
+            return true;
+        },
+
+        /**
+         * On a touch screen every still is a stop for a swipe too: a point the browser's scroll snaps to (CSS scroll
+         * snapping with `scroll-snap-stop: always`, so a fling goes no further than the next one) at the top of the story,
+         * at each still's arrival and at the end of the story. The snapping is on while the page is in the story.
+         */
+        placeSnaps() {
+            const holder = this.$refs.snaps;
+
+            if (! holder || ! this.film || ! this.ready || ! this.story?.stops || ! window.matchMedia('(pointer: coarse)').matches) {
+                return;
+            }
+
+            const distance = this.distance();
+            const shares = [0, this.shares.openingEnd, ...this.story.stops().slice(1).map(({ down }) => this.positionOf(down)), 1];
+
+            // The points are moved, not made again, when the screen changes (the address bar of a phone in a fling).
+            if (holder.children.length !== shares.length) {
+                holder.replaceChildren(...shares.map(() => {
+                    const point = document.createElement('div');
+                    point.className = 'absolute left-0 size-px snap-start snap-always';
+
+                    return point;
+                }));
+            }
+
+            shares.forEach((share, index) => {
+                holder.children[index].style.top = `${Math.round(distance * share)}px`;
+            });
+            this.snapping = true;
+            this.toggleSnaps();
+        },
+
+        /** Turns the snapping of a touch screen's scroll on while the page is in the story, from its top to its end. */
+        toggleSnaps() {
+            if (! this.snapping) {
+                return;
+            }
+
+            const top = this.$el.getBoundingClientRect().top;
+            document.documentElement.classList.toggle('film-snap', top <= 1 && -top < this.distance() - 2);
+        },
+
+        /**
+         * Where a new gesture starts from: where the page is heading, or, while it is still gliding into a still and more
+         * than a tenth of a screen from it, where it is, so the gesture first lands on that still.
+         */
+        gestureStart() {
+            const lenis = window.lenis;
+
+            return Math.abs(lenis.targetScroll - lenis.animatedScroll) > window.innerHeight * 0.1 ? lenis.animatedScroll : lenis.targetScroll;
+        },
+
+        /** Page Down, Page Up and the space bar in the story: to the next stop, or the one before. */
+        keyStop(event) {
+            const lenis = window.lenis;
+            const element = event.target;
+
+            if (! this.ready || ! lenis || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
+                return;
+            }
+
+            if (element instanceof HTMLElement && (element.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(element.tagName))) {
+                return;
+            }
+
+            const keys = { PageDown: 1, PageUp: -1, ' ': event.shiftKey ? -1 : 1 };
+            const direction = keys[event.key];
+
+            if (! direction) {
+                return;
+            }
+
+            // A key held down goes one still, not a still at every repeat.
+            if (event.repeat) {
+                if (this.stopAfter(window.lenis.targetScroll, direction) !== null) {
+                    event.preventDefault();
+                }
+
+                return;
+            }
+
+            const from = this.gestureStart();
+            const stop = this.stopAfter(from, direction);
+
+            // Past the story, or far from it (the keys pressed lower down the page), the page scrolls as usual.
+            if (stop === null || Math.abs(stop - from) > window.innerHeight * 2.2) {
+                return;
+            }
+
+            event.preventDefault();
+            lenis.scrollTo(stop);
+        },
+
+        /**
+         * The stop (in pixels of the page) a gesture that started at `from` may go no further than, in its direction; null
+         * past the story. Going down, the first still's stop is the end of the opening, where the Earth is gone.
+         */
+        stopAfter(from, direction) {
+            const top = window.scrollY + this.$el.getBoundingClientRect().top;
+            const distance = this.distance();
+            const stops = this.story.stops().map(({ down, up }, index) => top + distance * (direction > 0
+                ? (index === 0 ? this.shares.openingEnd : this.positionOf(down))
+                : this.positionOf(up)));
+
+            // A few pixels of slack: the page may rest a pixel or two off a stop it was sent to.
+            return direction > 0
+                ? stops.find((stop) => stop > from + 4) ?? null
+                : stops.findLast((stop) => stop < from - 4) ?? null;
         },
 
         resize() {
@@ -366,19 +700,47 @@ export default function heroCrane() {
         },
 
         /**
-         * Where the point the opening dives into lies on the screen: the photo covers the stage, a little left of its middle
-         * like the classic first screen (object-position 35%).
+         * Where the photo and the video of the Earth lie on the stage: they cover it, a little left of its middle like the
+         * classic first screen (object-position 35%).
          */
         placeFocus(width, height) {
             const photo = this.$refs.photo;
             const ratio = photo?.naturalWidth ? photo.naturalWidth / photo.naturalHeight : 16 / 9;
             const scale = Math.max(width / ratio, height);
-            const shown = { width: scale * ratio, height: scale };
-            this.focus = {
-                x: (width - shown.width) * 0.35 + FOCUS.x * shown.width,
-                y: (height - shown.height) * 0.5 + FOCUS.y * shown.height,
-            };
-            this.$refs.earth.style.transformOrigin = `${this.focus.x}px ${this.focus.y}px`;
+            this.cover = { left: (width - scale * ratio) * 0.35, top: (height - scale) * 0.5, width: scale * ratio, height: scale };
+            this.aim();
+        },
+
+        /** Enlarges the photo and the video round the point the opening dives into, where the frame on the screen shows it. */
+        aim() {
+            const point = this.focusPoint();
+            const origin = `${(this.cover.left + point.x * this.cover.width).toFixed(1)}px ${(this.cover.top + point.y * this.cover.height).toFixed(1)}px`;
+
+            if (origin !== this.origin) {
+                this.origin = origin;
+                this.$refs.earth.style.transformOrigin = origin;
+            }
+        },
+
+        /**
+         * The point the opening dives into, in shares of the frame: in the photo, or where the video shows it at the moment
+         * it has come to (it stands still while the view dives).
+         */
+        focusPoint() {
+            const video = this.$refs.video;
+
+            if (! video || ! (Math.abs(video.duration - TRACK.duration) < 0.1)) {
+                return FOCUS;
+            }
+
+            const last = TRACK.points.length - 1;
+            const at = Math.min(Math.max(video.currentTime / TRACK.step, 0), last);
+            const index = Math.min(Math.floor(at), last - 1);
+            const share = at - index;
+            const [fromX, fromY] = TRACK.points[index];
+            const [toX, toY] = TRACK.points[index + 1];
+
+            return { x: fromX + (toX - fromX) * share, y: fromY + (toY - fromY) * share };
         },
 
         loop() {
@@ -424,6 +786,13 @@ export default function heroCrane() {
                 return false;
             }
 
+            // The film is exactly where the scroll is: the page's own glide is all the smoothing it gets.
+            if (this.film) {
+                this.position = this.target;
+
+                return true;
+            }
+
             this.position = Math.abs(gap) < 0.00001 ? this.target : this.position + gap * (1 - Math.exp(-step / FOLLOW));
 
             return true;
@@ -463,12 +832,12 @@ export default function heroCrane() {
         draw(now) {
             this.lastDraw = now;
             // Until the scene is ready, the opening goes only as far as the photo of the Earth.
-            const position = this.ready ? this.position : Math.min(this.position, HOLD);
-            const opening = clamp01(position / OPENING_END);
-            const closing = clamp01((1 - position) / (1 - CLOSING_START));
-            // How deep into the photo of the Earth the view is: 0 with the whole Earth in sight, 1 in the scene.
+            const position = this.ready ? this.position : Math.min(this.position, this.shares.hold);
+            const opening = clamp01(position / this.shares.openingEnd);
+            const closing = clamp01((1 - position) / (1 - this.shares.closingStart));
             const dive = Math.min(opening, closing);
             const earth = 1 - smooth(span(dive, 0.72, 1));
+            this.dive = dive;
 
             // The scene is hidden under the photo until the photo starts to fade, and again once it is back.
             if (this.ready) {
@@ -480,15 +849,17 @@ export default function heroCrane() {
             }
 
             // The opening: the texts go, and the photo dives into the coast, blurs and melts into the scene. The closing
-            // plays it backwards, with the closing words in place of the texts.
+            // plays it backwards, with the closing words in place of the texts. The video stops first, so the frame the
+            // view dives into stands still and the dive goes into the coast where that frame shows it.
             const texts = 1 - smooth(span(opening, 0, 0.3));
             this.fade(this.$refs.intro, texts, (1 - texts) * -24);
+            this.updateVideo();
+            this.aim();
             const element = this.$refs.earth;
             element.style.opacity = String(earth);
             element.style.visibility = earth > 0 ? 'visible' : 'hidden';
             element.style.transform = `scale(${ZOOM ** (dive ** 1.7)})`;
             element.style.filter = dive > 0.5 ? `blur(${(8 * smooth(span(dive, 0.5, 1))).toFixed(2)}px)` : '';
-            this.updateVideo();
             this.showLogo(texts > 0);
 
             if (! this.ready) {
@@ -605,7 +976,10 @@ export default function heroCrane() {
             document.readyState === 'complete' ? start() : window.addEventListener('load', start, { once: true });
         },
 
-        /** Plays the video while the photo of the Earth is seen, and pauses it once the scene or the page has covered it. */
+        /**
+         * Plays the video while the whole Earth is seen, and pauses it once the view dives into it, or the scene or the page
+         * has covered it.
+         */
         updateVideo() {
             const video = this.$refs.video;
 
@@ -613,7 +987,7 @@ export default function heroCrane() {
                 return;
             }
 
-            const seen = this.visible && this.$refs.earth.style.visibility !== 'hidden';
+            const seen = this.visible && this.dive < STILL;
 
             if (seen && ! this.videoPlaying) {
                 this.videoPlaying = true;
