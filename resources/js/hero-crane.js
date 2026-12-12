@@ -13,7 +13,7 @@
  * of it where the camera swings), and the story follows the scroll closely, so it moves while the page moves and stops
  * when it stops; the film's stills stand while the page scrolls over them, the cuts between them go with the scroll, and
  * a gesture of the wheel stops at each still. It ends the way it began, the other way round: from high over Tashkent the view zooms out to the whole
- * Earth with the closing words, the page rests there for a second and then glides on to the rest of the page.
+ * Earth with the closing words, and the scroll goes straight on to the rest of the page, which slides up over it.
  *
  * The scene is loaded on demand. Without WebGL or with reduced motion the section is the classic first screen. Otherwise
  * it takes the full height of the story at once, so the rest of the page never moves under the reader when the scene is
@@ -30,8 +30,6 @@ const OPENING_END = 0.12;
 const STORY_START = 0.09;
 const CLOSING_START = 0.88;
 const STORY_END = 0.914;
-/** How long the page rests on the whole Earth at the end of the story before it glides on, in milliseconds. */
-const REST = 1000;
 /** The point of the photo the opening dives into (shares of its width and height): the coast where the routes meet. */
 const FOCUS = { x: 0.388, y: 0.606 };
 /**
@@ -85,7 +83,6 @@ const sharesOf = (factor) => ({
 });
 const span = (value, from, to) => clamp01((value - from) / (to - from));
 const smooth = (t) => t * t * (3 - 2 * t);
-const inOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 export default function heroCrane() {
     return {
@@ -118,8 +115,6 @@ export default function heroCrane() {
         muted: true,
         videoWanted: false,
         videoPlaying: false,
-        rested: false,
-        restTimer: 0,
         film: false,
         shownDistance: -1,
         streaks: [],
@@ -236,12 +231,6 @@ export default function heroCrane() {
 
         destroy() {
             cancelAnimationFrame(this.frame);
-
-            if (this.restTimer) {
-                clearTimeout(this.restTimer);
-                window.lenis?.start();
-            }
-
             this.release();
 
             if (window.lenis && this.pageWheel !== undefined) {
@@ -420,48 +409,12 @@ export default function heroCrane() {
                 }
             }
 
-            // Scrolled down onto the whole Earth from the zoom out to it (not jumped there from far up the story).
-            if (position >= 1 && this.target >= this.shares.closingStart && this.target < 1 && this.ready && ! this.rested) {
-                this.rest();
-            } else if (position < this.shares.closingStart) {
-                this.rested = false;
-            }
-
             if (Math.abs(position - this.target) > 0.000001) {
                 this.target = position;
                 this.loop();
             }
 
             this.toggleSnaps();
-        },
-
-        /**
-         * The page rests for a second on the whole Earth at the end of the story, then glides on until the rest of the page
-         * covers the stage. The wheel does nothing during the rest and can take over the glide. The page rests again only
-         * after the scroll has gone back into the story.
-         */
-        rest() {
-            const lenis = window.lenis;
-
-            if (! lenis || lenis.isStopped) {
-                return;
-            }
-
-            this.rested = true;
-            const top = window.scrollY + this.$el.getBoundingClientRect().top;
-            lenis.stop();
-            lenis.scrollTo(top + this.distance(), { immediate: true, force: true });
-
-            this.restTimer = setTimeout(() => {
-                this.restTimer = 0;
-                lenis.start();
-
-                // Lenis starts again a frame later; a glide asked for before that would be cut short.
-                const glide = () => (lenis.isStopped
-                    ? requestAnimationFrame(glide)
-                    : lenis.scrollTo(top + this.$el.offsetHeight - window.innerHeight, { duration: 1.6, easing: inOut }));
-                requestAnimationFrame(glide);
-            }, REST);
         },
 
         /**

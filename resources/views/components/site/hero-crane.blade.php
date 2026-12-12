@@ -14,7 +14,7 @@
     scene plays it moving: the ship comes into the port, a crane sets the
     box on a truck, the truck drives to the airfield (most of the road is cut out under a time-lapse with a counter of the
     kilometres), the box goes into the freighter and the plane takes off, and in Tashkent the box is on a truck again.
-    From Tashkent the view zooms out to the whole Earth again; the page rests on it for a second and then glides on.
+    From Tashkent the view zooms out to the whole Earth again, and the scroll goes straight on to the rest of the page.
 
     Beside the scene a panel tells about the service of each step (from the solutions in the admin panel), a rail at the bottom
     shows the steps and jumps to them, and the Earth at the end carries the multimodal summary and the quote button. Until
