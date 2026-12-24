@@ -1,0 +1,941 @@
+/*
+ * The promo page about multimodal transport (resources/views/multimodal.blade.php).
+ *
+ * The page is laid out for a window 1512 px wide. `--u` is one pixel of that layout, so everything keeps its place on a
+ * wider or a narrower desktop.
+ */
+
+:root {
+    --u: calc(100vw / 1512);
+    --blue: #1f4fd1;
+    --steppe: #e9b04a;
+    --white: #e9ecef;
+    --rust: #b8432b;
+    --paper: #f2f3ee;
+    --ink: #14161a;
+    --chalk: #ffffff;
+    --yellow: #f2b110;
+    --fg: var(--chalk);
+    --edge: calc(32 * var(--u));
+    --glide: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    background: var(--blue);
+    scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+    display: none;
+}
+
+body {
+    overflow-x: clip;
+    color: var(--fg);
+    font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+    font-size: calc(17 * var(--u));
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+}
+
+body[data-tone='dark'] {
+    --fg: var(--ink);
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+select {
+    font: inherit;
+    color: inherit;
+}
+
+:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+}
+
+::selection {
+    background: var(--yellow);
+    color: var(--ink);
+}
+
+.hidden-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ---- The layers, from the back: rooms, words, the canvas, texts, the bar ---- */
+
+.rooms,
+.room,
+.stage,
+.veil {
+    position: fixed;
+    inset: 0;
+}
+
+.stage {
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+[data-crane] .stage {
+    mask-image: linear-gradient(transparent calc(30 * var(--u)), #000 calc(104 * var(--u)));
+}
+
+.veil {
+    z-index: 2;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.room {
+    visibility: hidden;
+}
+
+.room-blue {
+    background: var(--blue);
+    visibility: visible;
+}
+
+.room-steppe {
+    background: var(--steppe);
+}
+
+.room-white {
+    background: var(--white);
+}
+
+.room-rust {
+    background: var(--rust);
+}
+
+.room-dusk {
+    /* The horizon of the scene lies where the glow ends. */
+    background: linear-gradient(#0f1e52, #21408c 30%, #6f5f96 52%, #cf6f5c 68%, #f2a159 80%, #f6b36a 100%);
+}
+
+.room-paper {
+    background: var(--paper);
+}
+
+.js .word,
+.js .copy,
+.js .gauges,
+.js .dims,
+.js .grip,
+.js .deal,
+.js .foot {
+    position: fixed;
+}
+
+.js .grip,
+.js .deal,
+.js .foot {
+    visibility: hidden;
+}
+
+/* ---- The words ---- */
+
+.word {
+    z-index: 1;
+    top: calc(92 * var(--u));
+    left: var(--edge);
+    width: calc(1448 * var(--u));
+    color: var(--fg);
+    font-weight: inherit;
+    pointer-events: none;
+}
+
+.word-line {
+    display: block;
+}
+
+.word-line svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    fill: currentColor;
+}
+
+.word-hero {
+    /* The wall goes up behind the bar on top, so the letters are cut under it. */
+    top: 0;
+    height: 100vh;
+    clip-path: inset(calc(74 * var(--u)) -100vw 0);
+    color: var(--chalk);
+}
+
+.word-wall {
+    position: absolute;
+    inset: calc(134 * var(--u)) 0 calc(42 * var(--u));
+}
+
+.word-wall .word-line:last-child {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+}
+
+#fura .word {
+    color: var(--ink);
+}
+
+.word-blue {
+    color: var(--blue);
+}
+
+#konteyner .word {
+    top: calc(142 * var(--u));
+}
+
+/* The rails of the train run along the top of this word, as on an embankment. */
+.word-low {
+    top: auto;
+    bottom: calc(34 * var(--u));
+    color: #ffe9d6;
+}
+
+.word-dusk {
+    top: calc(128 * var(--u));
+    color: #ffb271;
+}
+
+/* ---- Texts ---- */
+
+.copy {
+    z-index: 3;
+    pointer-events: none;
+}
+
+.copy a,
+.copy button {
+    pointer-events: auto;
+}
+
+.lead {
+    font-size: calc(38 * var(--u));
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+}
+
+.text {
+    max-width: 36em;
+    text-wrap: pretty;
+}
+
+.lead + .text {
+    margin-top: calc(18 * var(--u));
+}
+
+.whole {
+    white-space: nowrap;
+}
+
+/* The mask of a line leaves room for the tails of the letters. */
+.split-line-mask {
+    margin-bottom: -0.16em;
+    padding-bottom: 0.16em;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: calc(56 * var(--u));
+    padding: 0 calc(26 * var(--u));
+    border: 0;
+    border-radius: calc(4 * var(--u));
+    background: var(--yellow);
+    color: var(--ink);
+    font-size: calc(18 * var(--u));
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.25s;
+}
+
+.button:hover {
+    background: #ffc93d;
+}
+
+.button-blue {
+    background: var(--blue);
+    color: var(--chalk);
+}
+
+.button-blue:hover {
+    background: #2f63ee;
+}
+
+/* ---- The bar on top ---- */
+
+.top {
+    position: fixed;
+    z-index: 5;
+    top: 0;
+    right: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: calc(76 * var(--u));
+    padding: 0 var(--edge);
+    font-size: calc(16 * var(--u));
+    transition: color 0.4s;
+}
+
+.top-logo {
+    justify-self: start;
+}
+
+.top-logo svg {
+    display: block;
+    width: calc(92 * var(--u));
+    height: auto;
+}
+
+.top-logo path,
+.stamp path {
+    fill: currentColor;
+}
+
+.top-route {
+    display: flex;
+    gap: calc(4 * var(--u));
+}
+
+.top-route a {
+    position: relative;
+    display: block;
+    min-width: calc(104 * var(--u));
+    padding: calc(8 * var(--u)) 0 calc(12 * var(--u));
+}
+
+/* The way so far: each stretch fills while its section is read. */
+.top-route a::before,
+.top-route i {
+    position: absolute;
+    right: 0;
+    bottom: calc(4 * var(--u));
+    left: 0;
+    height: calc(3 * var(--u));
+    background: currentColor;
+    content: '';
+}
+
+.top-route a::before {
+    opacity: 0.28;
+    transition: opacity 0.25s;
+}
+
+.top-route a:hover::before {
+    opacity: 0.6;
+}
+
+.top-route i {
+    transform: scaleX(0);
+    transform-origin: left;
+}
+
+.top-quote {
+    justify-self: end;
+    padding: calc(8 * var(--u)) 0;
+    border-bottom: calc(2 * var(--u)) solid currentColor;
+    font-weight: 500;
+}
+
+/* ---- The hoist: the scrollbar of the page ---- */
+
+.hoist {
+    position: fixed;
+    z-index: 5;
+    top: calc(92 * var(--u));
+    right: calc(7 * var(--u));
+    bottom: calc(12 * var(--u));
+    width: calc(16 * var(--u));
+    pointer-events: none;
+}
+
+.hoist-cable {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 1px;
+    height: 100%;
+    background: currentColor;
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: background-color 0.4s;
+}
+
+.hoist-box {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: calc(11 * var(--u));
+    height: calc(34 * var(--u));
+    margin-left: calc(-5.5 * var(--u));
+    border-radius: 1px;
+    background: repeating-linear-gradient(currentColor 0 calc(2 * var(--u)), transparent calc(2 * var(--u)) calc(4 * var(--u)));
+    outline: calc(1.5 * var(--u)) solid currentColor;
+    pointer-events: auto;
+    cursor: grab;
+}
+
+.hoist-box::before {
+    position: absolute;
+    inset: calc(-14 * var(--u)) calc(-10 * var(--u));
+    content: '';
+}
+
+.hoist-box:active {
+    cursor: grabbing;
+}
+
+/* ---- Figures ---- */
+
+.facts {
+    display: flex;
+    gap: calc(56 * var(--u));
+}
+
+.fact {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: calc(12 * var(--u));
+}
+
+.fact dt {
+    max-width: 17em;
+    font-size: calc(16 * var(--u));
+    line-height: 1.32;
+}
+
+.fact dd {
+    display: flex;
+    align-items: baseline;
+    gap: calc(9 * var(--u));
+    font-size: calc(24 * var(--u));
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.fact small {
+    font-size: inherit;
+}
+
+.fact svg {
+    display: block;
+    height: calc(52 * var(--u));
+    overflow: visible;
+    fill: currentColor;
+}
+
+.fact b {
+    align-self: center;
+    font-size: calc(40 * var(--u));
+}
+
+/* ---- The start ---- */
+
+.copy-hero {
+    /* The middle of the gap between the two lines of the word. */
+    top: calc(50% + 46 * var(--u));
+    right: var(--edge);
+    left: var(--edge);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-right: calc(10 * var(--u));
+    color: var(--chalk);
+    font-size: calc(19 * var(--u));
+    line-height: 1.38;
+    translate: 0 -50%;
+}
+
+.copy-hero-way {
+    width: calc(236 * var(--u));
+}
+
+.copy-hero-deal {
+    width: calc(244 * var(--u));
+}
+
+.copy-hero-deal .button {
+    margin-top: calc(22 * var(--u));
+}
+
+/* ---- The truck ---- */
+
+.facts-road {
+    right: var(--edge);
+    bottom: calc(26 * var(--u));
+    left: var(--edge);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: calc(24 * var(--u));
+}
+
+.facts-road .fact {
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: flex-end;
+    gap: calc(18 * var(--u));
+}
+
+.facts-road dt {
+    max-width: 15em;
+}
+
+.copy-cab {
+    top: 50%;
+    left: var(--edge);
+    width: calc(430 * var(--u));
+    translate: 0 -50%;
+}
+
+.copy-cab .lead {
+    font-size: calc(58 * var(--u));
+    line-height: 1;
+}
+
+.copy-cab .text {
+    margin-top: calc(26 * var(--u));
+}
+
+.horn {
+    display: inline-flex;
+    align-items: center;
+    height: calc(56 * var(--u));
+    margin-top: calc(30 * var(--u));
+    padding: 0 calc(26 * var(--u));
+    border: 0;
+    border-radius: calc(4 * var(--u));
+    background: var(--ink);
+    color: var(--chalk);
+    font-size: calc(18 * var(--u));
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.horn:hover {
+    background: #2c3037;
+}
+
+.horn:active,
+.horn[data-on] {
+    background: var(--chalk);
+    color: var(--ink);
+}
+
+/* ---- The box ---- */
+
+.copy-box {
+    bottom: calc(40 * var(--u));
+    left: var(--edge);
+    width: calc(396 * var(--u));
+}
+
+.facts-box {
+    right: calc(44 * var(--u));
+    bottom: calc(40 * var(--u));
+}
+
+.grip {
+    z-index: 3;
+    top: calc(360 * var(--u));
+    right: calc(300 * var(--u));
+    bottom: calc(150 * var(--u));
+    left: calc(300 * var(--u));
+    cursor: grab;
+    touch-action: pan-y;
+}
+
+.grip:active {
+    cursor: grabbing;
+}
+
+.dims {
+    z-index: 3;
+    top: 0;
+    left: 0;
+    font-weight: 500;
+    pointer-events: none;
+}
+
+.dims span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    /* A halo in the colour of the room, as on a map: in a low window the label stands on the big word. */
+    --h: calc(2.4 * var(--u));
+    --k: calc(1.7 * var(--u));
+    text-shadow:
+        var(--h) 0 var(--white),
+        calc(-1 * var(--h)) 0 var(--white),
+        0 var(--h) var(--white),
+        0 calc(-1 * var(--h)) var(--white),
+        var(--k) var(--k) var(--white),
+        calc(-1 * var(--k)) var(--k) var(--white),
+        var(--k) calc(-1 * var(--k)) var(--white),
+        calc(-1 * var(--k)) calc(-1 * var(--k)) var(--white);
+    white-space: nowrap;
+    opacity: 0;
+}
+
+.hint {
+    top: calc(402 * var(--u));
+    left: var(--edge);
+}
+
+.hint span {
+    display: block;
+}
+
+/* ---- The pictures ---- */
+
+.caption {
+    bottom: calc(44 * var(--u));
+    left: var(--edge);
+    width: calc(560 * var(--u));
+    color: var(--chalk);
+}
+
+.caption .lead {
+    font-size: calc(54 * var(--u));
+    line-height: 1;
+}
+
+.caption-top {
+    top: calc(128 * var(--u));
+    bottom: auto;
+}
+
+/* ---- The wagon ---- */
+
+.copy-train {
+    top: calc(124 * var(--u));
+    right: calc(44 * var(--u));
+    left: var(--edge);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.copy-train .lead {
+    width: calc(420 * var(--u));
+    font-size: calc(58 * var(--u));
+    line-height: 1;
+}
+
+.gauges {
+    z-index: 1;
+    top: 50%;
+    right: calc(52 * var(--u));
+    left: calc(52 * var(--u));
+    display: flex;
+    justify-content: space-between;
+    margin-top: calc(-96 * var(--u));
+    color: #ffe9d6;
+    pointer-events: none;
+}
+
+.gauge:first-child {
+    width: calc(430 * var(--u));
+}
+
+.gauge:last-child {
+    width: calc(452 * var(--u));
+}
+
+.copy-plan {
+    inset: 0;
+    color: var(--chalk);
+}
+
+.copy-plan > * {
+    position: absolute;
+}
+
+.plan-from {
+    top: calc(50% + 66 * var(--u));
+    left: calc(52 * var(--u));
+}
+
+.plan-to {
+    top: calc(50% + 66 * var(--u));
+    right: calc(52 * var(--u));
+    width: calc(452 * var(--u));
+}
+
+/* In the corner under the lower train, clear of the cables, which spread towards the edge of the window. */
+.plan-text {
+    bottom: calc(24 * var(--u));
+    left: calc(52 * var(--u));
+    width: calc(350 * var(--u));
+    line-height: 1.32;
+}
+
+/* ---- The plane ---- */
+
+.copy-plane {
+    right: calc(44 * var(--u));
+    bottom: calc(34 * var(--u));
+    left: var(--edge);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    color: var(--chalk);
+}
+
+.copy-plane .lead {
+    font-size: calc(44 * var(--u));
+    white-space: nowrap;
+}
+
+.copy-plane .text {
+    width: calc(400 * var(--u));
+    margin-top: calc(14 * var(--u));
+}
+
+/* ---- The contract ---- */
+
+.deal {
+    z-index: 3;
+    top: calc(346 * var(--u));
+    right: calc(52 * var(--u));
+    bottom: calc(84 * var(--u));
+    left: var(--edge);
+    display: grid;
+    grid-template-columns: calc(500 * var(--u)) 1fr;
+    align-items: start;
+}
+
+.deal-text .lead {
+    font-size: calc(30 * var(--u));
+    line-height: 1.2;
+}
+
+.deal-text .facts {
+    margin-top: calc(36 * var(--u));
+}
+
+.papers {
+    position: relative;
+    justify-self: end;
+    width: calc(600 * var(--u));
+    height: calc(322 * var(--u));
+    margin-right: calc(56 * var(--u));
+}
+
+.paper {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: space-between;
+    padding: calc(11 * var(--u)) calc(22 * var(--u));
+    border-radius: calc(3 * var(--u));
+    box-shadow: 0 calc(1 * var(--u)) calc(2 * var(--u)) rgb(20 22 26 / 0.18), 0 calc(14 * var(--u)) calc(34 * var(--u)) rgb(20 22 26 / 0.12);
+    font-size: calc(19 * var(--u));
+    line-height: 1.2;
+    will-change: transform;
+}
+
+.paper b {
+    font-weight: 600;
+}
+
+.paper-cmr {
+    background: var(--steppe);
+}
+
+.paper-smgs {
+    background: var(--rust);
+    color: var(--chalk);
+}
+
+.paper-awb {
+    background: #21408c;
+    color: var(--chalk);
+}
+
+.contract {
+    display: block;
+    padding: calc(26 * var(--u)) calc(30 * var(--u));
+    background: #fff;
+    color: var(--ink);
+}
+
+.contract-title {
+    font-size: calc(24 * var(--u));
+    font-weight: 500;
+    letter-spacing: -0.02em;
+}
+
+.contract-row {
+    display: grid;
+    grid-template-columns: calc(96 * var(--u)) 1fr;
+    align-items: baseline;
+    margin-top: calc(20 * var(--u));
+    border-bottom: calc(1.5 * var(--u)) solid var(--blue);
+    color: var(--blue);
+}
+
+.contract-row select {
+    width: 100%;
+    height: calc(54 * var(--u));
+    border: 0;
+    border-radius: 0;
+    /* The arrow of the list, in the ink of the page. */
+    background: no-repeat right center / calc(16 * var(--u)) auto url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='M1.5 1.5 8 8l6.5-6.5' fill='none' stroke='%2314161a' stroke-width='2'/%3E%3C/svg%3E");
+    color: var(--ink);
+    font: inherit;
+    font-size: calc(24 * var(--u));
+    letter-spacing: -0.02em;
+    appearance: none;
+    outline: none;
+    cursor: pointer;
+}
+
+.contract-row select:invalid {
+    color: #6d7480;
+}
+
+.contract-row option {
+    color: var(--ink);
+    font-size: 16px;
+    letter-spacing: 0;
+}
+
+.contract-row:focus-within {
+    border-bottom-color: var(--ink);
+    box-shadow: 0 calc(1.5 * var(--u)) 0 var(--ink);
+}
+
+.contract-foot {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-top: calc(30 * var(--u));
+}
+
+.stamp {
+    position: absolute;
+    right: 0;
+    bottom: calc(-14 * var(--u));
+    width: calc(176 * var(--u));
+    padding: calc(14 * var(--u)) calc(18 * var(--u));
+    border: calc(3 * var(--u)) solid currentColor;
+    border-radius: calc(8 * var(--u));
+    color: var(--blue);
+    opacity: 0;
+    rotate: -9deg;
+    mix-blend-mode: multiply;
+}
+
+.stamp svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.foot {
+    z-index: 3;
+    right: calc(52 * var(--u));
+    bottom: calc(26 * var(--u));
+    left: var(--edge);
+    display: flex;
+    gap: calc(36 * var(--u));
+    color: var(--ink);
+    font-size: calc(16 * var(--u));
+}
+
+.foot a {
+    border-bottom: 1px solid rgb(20 22 26 / 0.35);
+    transition: border-color 0.2s;
+}
+
+.foot a:hover {
+    border-color: currentColor;
+}
+
+.foot a:last-child {
+    margin-left: auto;
+}
+
+/* ---- The scale: the loading screen ---- */
+
+.scale {
+    position: fixed;
+    z-index: 9;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 var(--edge);
+    background: var(--blue);
+    color: var(--chalk);
+    font-size: calc(24 * var(--u));
+    letter-spacing: -0.02em;
+}
+
+.js .scale {
+    display: flex;
+}
+
+.scale-figure {
+    height: calc(400 * var(--u));
+    margin: calc(26 * var(--u)) 0;
+}
+
+.scale-figure svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: currentColor;
+}
+
+/* ---- Without WebGL the texts stand on the plain rooms ---- */
+
+.no-stage .stage,
+.no-stage .grip,
+.no-stage .dims {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+    }
+}

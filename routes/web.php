@@ -4,6 +4,7 @@ use App\Http\Controllers\LegacyRedirectController;
 use App\Http\Controllers\LlmsTxtController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Middleware\SetLocale;
 use App\Models\Setting;
 use App\Support\Localization;
 use Illuminate\Http\RedirectResponse;
@@ -27,6 +28,9 @@ Localization::routes(function (): void {
     Route::livewire('/privacy', 'pages::legal')->defaults('document', 'privacy')->name('privacy');
     Route::livewire('/terms', 'pages::legal')->defaults('document', 'terms')->name('terms');
 });
+
+// The promo page about multimodal transport, in Russian only.
+Route::view('/multimodal', 'multimodal')->middleware(SetLocale::class.':ru')->name('multimodal');
 
 // Addresses of the previous website on this domain.
 Route::controller(LegacyRedirectController::class)->group(function (): void {

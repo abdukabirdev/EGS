@@ -30,7 +30,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
 
-        View::composer(['components.site.header', 'components.site.menu', 'components.site.footer'], SiteLayoutComposer::class);
+        View::composer(['components.site.header', 'components.site.menu', 'components.site.footer', 'multimodal'], SiteLayoutComposer::class);
 
         // Livewire requests of a page keep the language of the page's URL.
         Livewire::addPersistentMiddleware([SetLocale::class]);
