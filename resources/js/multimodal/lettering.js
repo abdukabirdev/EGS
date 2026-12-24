@@ -222,13 +222,15 @@ const GLYPHS = {
     1: (w, { v, t }) => [rect(w - v, 0, w, H), poly([[0, 236], [w - v, 0], [w - v * 0.9, 0], [w - v * 0.9, t * 1.12], [0, 236 + t * 1.06]])],
     2: (w, { v, t, r, ri }) => {
         const q = Math.min(r, 300);
-        const d = Math.min(w * 0.7, spread(v * 0.86, w - v, 420));
+        const d = Math.max(v, Math.min(w * 0.7, spread(v * 0.86, w - v, 420)));
+        // The stem runs into the slanted stroke without a step, however wide the stroke is.
+        const step = ((d - v) * (H - t + 1 - 469)) / (w - d);
 
         return [
             rect(0, 0, w, 470, [q, q, 0, 0]),
             rect(v, t, w - v, 470, [Math.min(ri, 130), Math.min(ri, 130), 0, 0], true),
             rect(0, 336, v, 470, [], true),
-            slant(w - Math.max(d, v), 469, 0, H - t + 1, d),
+            poly([[w - v, 469 - step], [w - v, 469], [w, 469], [d, H - t + 1], [0, H - t + 1]]),
             rect(0, H - t, w, H),
         ];
     },
@@ -246,19 +248,21 @@ const GLYPHS = {
             rect(0, 0, w * 0.95, t),
             rect(0, 0, v * 0.96, 520),
             rect(0, 372, w, H, [0, q, q, q]),
-            rect(v, 372 + t * 0.96, w - v, H - t, [Math.min(ri, 40), Math.min(ri, 130), Math.min(ri, 130), Math.min(ri, 130)], true),
+            rect(v, 372 + t * 0.96, w - v, H - t, [0, Math.min(ri, 130), Math.min(ri, 130), Math.min(ri, 130, H - t - 700)], true),
             rect(0, 372 + t * 0.96, v, 700, [], true),
         ];
     },
     6: (w, { v, t, r, ri }) => {
         const q = Math.min(r, 330);
         const qi = Math.min(ri, 130);
+        // The arm ends here; its two curves end above.
+        const arm = 292;
 
         return [
-            rect(0, 0, w, H, [q]),
-            rect(v, t, w - v, 404, [qi, qi, 0, 0], true),
+            rect(0, 0, w, H, [q, Math.min(q, arm), q, q]),
+            rect(v, t, w - v, 404, [qi, Math.min(qi, arm - t), 0, 0], true),
             // The gap between the arm and the bowl, whose shoulder is round again.
-            rect(w - v, 292, w, 620, [], true),
+            rect(w - v, arm, w, 620, [], true),
             rect(w - v, 404, w, 620, [0, 216, 0, 0]),
             rect(v, 404 + t * 0.94, w - v, H - t, [qi], true),
         ];
@@ -278,7 +282,7 @@ const GLYPHS = {
         return [
             rect(edge, 0, w - edge, 508, [q, q, q * 0.7, q * 0.7]),
             rect(0, 508, w, H, [q * 0.7, q * 0.7, q, q]),
-            rect(v * 0.7, 508 - h / 2, w - v * 0.7, 508 + h / 2),
+            rect(v * 0.5, 508 - h / 2, w - v * 0.5, 508 + h / 2),
             rect(v + edge, h, w - v - edge, 508 - h / 2, [qi], true),
             rect(v, 508 + h / 2, w - v, H - h, [qi], true),
         ];
