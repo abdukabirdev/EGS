@@ -146,7 +146,8 @@ class Page {
         drag.yaw = open ? this.pull.shown ?? 0 : 0;
         sway.x = this.sway.x;
         pointer.x = this.pointer.x * (t < 5.9 || t > 12.1 ? 1 : 0.35);
-        pointer.y = this.pointer.y * (t < 5.9 || t > 12.1 ? 1 : 0);
+        // Under the plane the horizon must stay above the texts, so the pointer hardly moves it.
+        pointer.y = this.pointer.y * (t < 5.9 ? 1 : t > 12.1 ? 0.3 : 0);
         const y = state.box.y;
 
         if (this.entry.drop < 1) {
