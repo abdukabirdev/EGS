@@ -173,12 +173,14 @@ export function createStory(state, { width, height }) {
     // ---- The plane ------------------------------------------------------------------------------------------------
 
     const sky = 12.16;
+    // In a low window the horizon goes up, so that the texts stay on the dark ground.
+    const lift = Math.max(0, 860 - tall) / tall;
     set('train', sky, { on: 0, second: 0 });
     set('plane', sky, { on: 1, x: -34, y: 24, z: -6, pitch: 9, bank: 3 });
-    set('cam', sky, { az: 66, el: -5, x: 6, y: 35, z: 0, dist: 96, fov: 38, sx: 0.02, sy: -0.06, roll: 0 });
+    set('cam', sky, { az: 66, el: -5, x: 6, y: 35, z: 0, dist: 96 * low, fov: 38, sx: 0.02, sy: lift - 0.06, roll: 0 });
     set('light', sky, { az: -104, el: 7, power: 4.6, warm: 1, sky: 1.5, env: 0.5, dusk: 0.8 });
     move('plane', sky, 1.12, { x: 0, y: 32, z: 0, pitch: 12, bank: -2 }, 'power1.out');
-    move('cam', sky, 1.12, { az: 52, el: -6, dist: 88 }, 'sine.inOut');
+    move('cam', sky, 1.12, { az: 52, el: -6, dist: 88 * low }, 'sine.inOut');
     // It climbs over the camera until its white belly is all there is.
     move('plane', 13.26, 0.56, { x: 66, y: 52, z: 30, pitch: 15, bank: -9 }, 'power1.in');
     move('cam', 13.26, 0.56, { el: -34, dist: 60, y: 42, x: 40, z: 22, fov: 46, sy: 0 }, 'power1.in');
